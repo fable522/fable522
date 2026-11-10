@@ -326,7 +326,7 @@ mix *= duck[:, None]
 mix = signal.sosfilt(signal.butter(2, 24, "high", fs=SR, output="sos"), mix, axis=0)
 mix *= (np.clip(tm / 0.4, 0, 1) * np.clip((69.92 - tm) / 0.9, 0, 1))[:, None]
 mix = np.tanh(mix * 1.5 / np.percentile(np.abs(mix), 99.97))  # soft-clip the two impacts, leave the rest linear
-mix *= 0.89 / np.abs(mix).max()
+mix *= 0.78 / np.abs(mix).max()  # -2 dBFS leaves headroom for AAC overshoot
 
 out_path = sys.argv[1] if len(sys.argv) > 1 else "score.wav"
 wavfile.write(out_path, SR, (mix * 32767).astype(np.int16))

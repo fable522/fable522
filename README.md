@@ -35,6 +35,10 @@ node render.mjs --times=10,27,60 --stills --out=out/still_%02d.jpg
 node render.mjs --from=1700 --to=1800 --out=out/clip.mp4
 ```
 
+A full render takes roughly 25 minutes on two CPU cores with software WebGL. Where long-running
+commands are not allowed, render resumable segments instead (`--from=N --budget=500` stops after
+500 s and prints the next frame) and join them with ffmpeg's concat demuxer.
+
 ## How it works
 
 - `film/film.js` — the film itself: camera spline, colour scripts per act, particle shapes and the
