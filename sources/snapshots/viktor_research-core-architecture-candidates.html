@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viktor-source" content="7144272bab6d2428caad">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viktor-doc-typography" content="omit">
+<title>Ten candidate architectures for the research core, each a controller over one interface</title>
+<meta name="description" content="Ten controllers are specified, v1 and the two mandatory baselines among them. All 8 sources v1 cites exist, and none is used to claim more than it shows.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Ten candidate architectures for the research core, each a controller over one interface">
+<meta property="og:description" content="Ten controllers are specified, v1 and the two mandatory baselines among them. All 8 sources v1 cites exist, and none is used to claim more than it shows.">
+<meta name="theme-color" content="#f7f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)">
+<script>(function () {
+var r = document.documentElement, st = {};
+try {
+st = JSON.parse(localStorage.getItem("reader-settings.v3") || "{}");
+} catch (e) {}
+var q = new URLSearchParams(location.search).get("theme");
+r.dataset.palette = st.palette || "neutral"; r.dataset.font = st.font || "hyper";
+r.dataset.mono = st.mono || "jetbrains"; r.dataset.size = st.size || "l";
+r.setAttribute("data-theme", q || (st.theme === "light" || st.theme === "dark" ? st.theme
+: (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")));
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap" rel="stylesheet">
+<style>:root {
+--font: "Inter", system-ui, sans-serif;
+--mono: "JetBrains Mono", ui-monospace, monospace;
+--measure: 68ch;
+--radius: 3px;
+--s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+--bg: #f7f7f4;
+--bg-panel: #efeee9;
+--bg-raise: #e6e4dd;
+--bg-code: #efeee9;
+--text: #26251e;
+--text-soft: #55534b;
+--text-faint: #6b685f;
+--line: #e0ded6;
+--line-strong: #8e8a80;
+--accent: #2b5bd7;
+--accent-text: #2451c4;
+--accent-dim: #e6edfc;
+--accent-ink: #ffffff;
+--good: #177243;  --good-dim: #e1f4e8;
+--warn: #8f5c00;  --warn-dim: #fff2d1;
+--bad:  #bb3a2c;  --bad-dim:  #fdeceb;
+--h-blue: #2451c4; --h-blue-dim: #e6edfc; --h-amber: #9a5a00; --h-amber-dim: #fcefd9; --h-violet: #6a43c4; --h-violet-dim: #efe9fc;
+--h-teal: #0f6b6b; --h-teal-dim: #ddf2f1; --h-rose: #b0306a; --h-rose-dim: #fbe6ef;
+--code-k: #a83a2a; --code-s: #0e5a86; --code-c: #687180; --code-f: #5b34b8; --code-n: #0f6b56;
+}
+[data-theme="dark"] {
+--bg: #1a1917;
+--bg-panel: #211f1c;
+--bg-raise: #2a2825;
+--bg-code: #211f1c;
+--text: #e4e0d7;
+--text-soft: #b1aba0;
+--text-faint: #958f84;
+--line: #34312c;
+--line-strong: #6a655c;
+--accent: #5b8def;
+--accent-text: #8fb3ff;
+--accent-dim: #1c2a4a;
+--accent-ink: #0d1320;
+--good: #4cc784;  --good-dim: #12301f;
+--warn: #e6b84a;  --warn-dim: #332a0e;
+--bad:  #f07a6a;  --bad-dim:  #3a1a16;
+--h-blue: #8fb3ff; --h-blue-dim: #1c2a4a; --h-amber: #e7aa4f; --h-amber-dim: #3a2a12; --h-violet: #c4b0ff; --h-violet-dim: #2b2246;
+--h-teal: #5fd4cf; --h-teal-dim: #10302f; --h-rose: #f28fb8; --h-rose-dim: #3a1a28;
+--code-k: #ff9b8a; --code-s: #8fd3ff; --code-c: #8a93a1; --code-f: #cbb2ff; --code-n: #6fe3c0;
+}
+:root[data-palette="neutral"]:not([data-theme="dark"]) { --bg: #fafafa; --bg-panel: #f1f1f2; --bg-raise: #e7e7e9; --bg-code: #f2f2f3;
+--text: #1c1c1e; --text-soft: #4e4e53; --text-faint: #69696f; --line: #e4e4e7; --line-strong: #8c8c93; }
+:root[data-palette="neutral"][data-theme="dark"] { --bg: #161618; --bg-panel: #1d1d20; --bg-raise: #27272b; --bg-code: #1d1d20;
+--text: #e8e8eb; --text-soft: #b2b2b8; --text-faint: #8f8f96; --line: #2d2d32; --line-strong: #66666d; }
+:root[data-palette="cool"]:not([data-theme="dark"]) { --bg: #ffffff; --bg-panel: #f5f6f8; --bg-raise: #eaecf0; --bg-code: #f5f6f8;
+--text: #16181d; --text-soft: #4b5262; --text-faint: #687180; --line: #dfe2e8; --line-strong: #8f97a5; }
+:root[data-palette="cool"][data-theme="dark"] { --bg: #111318; --bg-panel: #181b22; --bg-raise: #20242d; --bg-code: #15181f;
+--text: #e8eaee; --text-soft: #aab1bd; --text-faint: #8a93a1; --line: #2a2f3a; --line-strong: #5d6675; }
+:root[data-font="hyper"] { --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="system"] { --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+:root[data-font="serif"] { --font: "Source Serif 4", Georgia, "Times New Roman", serif; }
+:root[data-mono="hyper"] { --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace; }
+:root[data-mono="system"] { --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+:root { --z: 1; } :root[data-size="s"] { --z: .92; } :root[data-size="l"] { --z: 1.08; } :root[data-size="xl"] { --z: 1.17; }
+.page { zoom: var(--z); }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body { background: var(--bg); color: var(--text); font: 400 17px/1.6 var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+@media (max-width: 600px) { body { font-size: 16px; } }
+h1, h2, h3, h4 { letter-spacing: -.015em; line-height: 1.2; text-wrap: balance; color: var(--text); }
+h1 { font-size: clamp(28px, 4.2vw, 36px); font-weight: 700; line-height: 1.15; }
+h2 { font-size: 27px; font-weight: 700; margin-top: 56px; margin-bottom: var(--s3); scroll-margin-top: var(--s5); }
+h3 { font-size: 17px; font-weight: 600; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); margin-bottom: 14px; }
+h2 + h3 { margin-top: 20px; padding-top: 0; border-top: 0; }
+p, ul, ol { margin-bottom: var(--s4); }
+li { margin-bottom: var(--s1); }
+ul, ol { padding-left: 1.3em; }
+a { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+strong { font-weight: 600; color: var(--text); }
+em { font-style: italic; }
+::selection { background: var(--accent-dim); }
+code, pre, kbd { font-family: var(--mono); }
+code, pre, pre *, kbd { font-variant-ligatures: none !important; }
+:not(pre) > code { font-size: .88em; background: var(--bg-raise); border-radius: 4px; padding: 1px 5px; color: var(--text); overflow-wrap: break-word; }
+kbd { font-size: 12px; background: var(--bg-raise); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+img, svg { max-width: 100%; }
+img { height: auto; }
+figure.illo img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); background: var(--bg-panel); }
+hr { border: 0; border-top: 1px solid var(--line); margin: var(--s6) 0; }
+small { font-size: 15.5px; }
+.page { max-width: 880px; margin-inline: auto; padding: var(--s6) var(--s4) var(--s8); }
+@media (min-width: 720px) { .page { padding-top: var(--s7); } }
+.page > section { margin-top: var(--s5); }
+.page p, .page ul, .page ol, .page h1, .page h2, .page h3, .page .lede, .page .checks { max-width: var(--measure); }
+figure p, .fold-body p, td p, .dfile p { max-width: none; }
+.wide { max-width: none; }
+.head { margin-bottom: var(--s6); padding-bottom: var(--s5); border-bottom: 1px solid var(--line); }
+.facts { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s4); max-width: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font: 500 13.5px/1.4 var(--font); color: var(--text-soft); background: var(--bg-panel); border-radius: var(--radius); padding: 4px 10px; text-decoration: none; white-space: nowrap; }
+.chip.num { font-variant-numeric: tabular-nums; }
+a.chip { color: var(--accent-text); background: var(--accent-dim); font-weight: 600; }
+a.chip:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.head h1 { margin-bottom: var(--s3); }
+.head .lede { font-size: 19px; line-height: 1.5; color: var(--text-soft); margin-bottom: var(--s4); }
+.verdict { padding: var(--s3) 0 var(--s4); border-top: 1px solid var(--line); max-width: none; }
+.verdict-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-bottom: var(--s2); font-weight: 600; font-size: 18px; }
+.verdict-head::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--text-faint); flex: 0 0 auto; }
+.verdict.good .verdict-head::before { background: var(--good); } .verdict.warn .verdict-head::before { background: var(--warn); } .verdict.bad .verdict-head::before { background: var(--bad); }
+.verdict-head .sep { color: var(--text-faint); font-weight: 400; }
+.verdict p { margin: 0; font-size: 17px; line-height: 1.6; max-width: var(--measure); }
+figure { margin: 0 0 var(--s5); }
+figure.frame { border-radius: var(--radius); background: var(--bg-panel); padding: var(--s4); overflow-x: auto; }
+figure.frame.scrolls {
+-webkit-mask: linear-gradient(to left, rgb(0 0 0 / .12), #000 44px) top / 100% var(--cue-h, 100%) no-repeat, linear-gradient(#000, #000) bottom / 100% calc(100% - var(--cue-h, 100%)) no-repeat;
+mask: linear-gradient(to left, rgb(0 0 0 / .12), #000 44px) top / 100% var(--cue-h, 100%) no-repeat, linear-gradient(#000, #000) bottom / 100% calc(100% - var(--cue-h, 100%)) no-repeat; }
+figcaption { font-size: 15.5px; color: var(--text-soft); margin-top: var(--s3); line-height: 1.5; }
+figcaption b { color: var(--text); font-weight: 600; }
+figcaption.src { font-size: 14px; color: var(--text-faint); margin-top: var(--s2); }
+.codeblock { border-radius: var(--radius); overflow: hidden; background: var(--bg-code); border: 1px solid var(--line); margin-bottom: var(--s4); }
+.code-head { display: flex; align-items: center; gap: var(--s2); padding: 6px 12px; border-bottom: 1px solid var(--line); font: 500 12.5px var(--mono); color: var(--text-soft); }
+.code-head .lang, .log-head .lang { color: var(--text-faint); font: 600 11px var(--font); text-transform: uppercase; letter-spacing: .08em; }
+.code-copy { margin-left: auto; }
+pre { padding: var(--s3) var(--s4); overflow-x: auto; font-size: 13.5px; line-height: 1.6; }
+.fold-body .codeblock pre, .fold-body pre.shape { white-space: pre-wrap; overflow-wrap: anywhere; }
+.fold-body .codeblock .cl { display: block; padding-left: 2ch; text-indent: -2ch; }
+table { --t-hair: color-mix(in srgb, var(--line) 70%, var(--bg)); --t-band: color-mix(in srgb, var(--text) 3%, var(--bg));
+--t-hover: color-mix(in srgb, var(--text) 2.5%, transparent); --t-total: color-mix(in srgb, var(--line-strong) 45%, var(--line));
+width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; line-height: 1.45; font-variant-numeric: lining-nums tabular-nums; }
+.table-scroll { overflow-x: auto; margin-bottom: var(--s4); border: 1px solid var(--line); border-radius: 10px; }
+:not(.table-scroll) > table { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: var(--s4); }
+.table-scroll:has(> table.data) { width: max-content; max-width: 100%; min-width: min(100%, 520px); }
+figure.frame:has(> .table-scroll) { padding: 0; background: none; border-radius: 0; overflow: visible; }
+figure.frame > .table-scroll { margin-bottom: 0; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border: 0; }
+thead th { font: 500 14px/1.4 var(--font); color: var(--text-soft); background: var(--t-band); border-bottom: 1px solid var(--line); vertical-align: bottom; }
+thead th[colspan] { text-align: center; border-bottom-color: var(--t-hair); }
+tbody td { border-top: 1px solid var(--t-hair); transition: background .12s ease; }
+tbody tr:first-child td { border-top: 0; }
+tbody tr:hover td { background: var(--t-hover); }
+tbody tr.total td, tfoot td, tfoot th { background: var(--t-band); border-top: 1px solid var(--t-total); font-weight: 600; }
+tbody tr.total:hover td { background: var(--t-band); }
+th.num, td.num { text-align: right; white-space: nowrap; font-family: var(--font); }
+td code, th code { background: none; padding: 0; font-size: 13.5px; color: var(--text-soft); }
+th .sub { display: block; font-weight: 400; font-size: 12.5px; color: var(--text-faint); }
+td .sub { display: block; font-size: 13.5px; line-height: 1.4; color: var(--text-soft); margin-top: 2px; }
+@media (max-width: 600px) { table { font-size: 14px; } th, td { padding: 9px 10px; } th.num { white-space: normal; } }
+:root { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+details.fold { margin-bottom: var(--s2); }
+details.fold > summary { cursor: pointer; list-style: none; display: block; position: relative; padding: 8px 56px 8px 26px; font: 500 17px/1.4 var(--font); color: var(--text); }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before { content: ""; position: absolute; left: 0; top: calc(8px + (1.4em - 16px) / 2); width: 16px; height: 16px; background: var(--text-soft); -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat; transition: transform .18s ease, background .15s; }
+details.fold > summary::after { content: "Show"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font: 500 13px var(--font); color: var(--text-faint); opacity: 0; transition: opacity .15s; }
+details.fold[open] > summary::after { content: "Hide"; }
+details.fold > summary:hover::before { background: var(--text); }
+details.fold > summary:hover::after, details.fold > summary:focus-visible::after { opacity: 1; }
+details.fold[open] > summary::before { transform: rotate(90deg); }
+@media (hover: none) { details.fold > summary::after { opacity: 1; } }
+details.fold .fold-body { padding: var(--s2) 0 var(--s3) var(--s4); border-left: 2px solid var(--line); margin: 2px 0 var(--s3) 7px; }
+ul.checks { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+ul.checks > li .topic { font-weight: 500; color: var(--text); }
+ul.checks > li small { display: block; font-size: 15.5px; color: var(--text-soft); margin-top: 2px; }
+ul.checks > li.fact::before { content: "•"; color: var(--text-faint); font-weight: 400; left: 6px; }
+ul.checks > li { position: relative; padding-left: 28px; margin: 0; }
+ul.checks > li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--good); font-weight: 700; }
+ul.checks > li.open::before { content: "○"; color: var(--warn); }
+ul.checks > li.no::before { content: "✕"; color: var(--bad); }
+ul.bars { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: fit-content(38%) minmax(0, 1fr) max-content; gap: var(--s3) var(--s4); max-width: none; }
+ul.bars > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; row-gap: 4px; align-items: center; margin: 0; }
+ul.bars .label { min-width: 0; font-size: 16.5px; line-height: 1.4; color: var(--text); }
+ul.bars .label small { display: block; font-size: 14px; color: var(--text-soft); }
+ul.bars .track { display: block; height: 10px; background: var(--bg-raise); border-radius: 3px; overflow: hidden; }
+ul.bars .fill { display: block; height: 100%; background: var(--text-faint); border-radius: 3px; }
+ul.bars > li.hi .fill { background: var(--accent); }
+ul.bars .value { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { ul.bars { grid-template-columns: minmax(0, 1fr) max-content; column-gap: var(--s3); } ul.bars .label { grid-column: 1 / -1; } }
+.decision { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s5); margin: 0 0 var(--s5); max-width: none; align-items: start; }
+.decision > div { min-width: 0; }
+.decision .lbl { display: block; font: 500 13.5px/1.6 var(--font); margin-bottom: 4px; color: var(--text-soft); }
+.decision .chosen .lbl { color: var(--good); }
+.decision p, .decision li { margin: 0; font-size: 17px; line-height: 1.55; }
+.decision .chosen p { position: relative; padding-left: 24px; color: var(--text); }
+.decision .chosen p::before { content: "✓"; position: absolute; left: 0; color: var(--good); font-weight: 700; }
+.decision ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+.decision .alternatives li { position: relative; padding-left: 24px; color: var(--text-soft); }
+.decision .alternatives li::before { content: "✕"; position: absolute; left: 0; color: var(--bad); font-weight: 700; }
+@media (max-width: 640px) { .decision { grid-template-columns: 1fr; gap: var(--s4); } }
+dl.risk { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px var(--s4); margin: var(--s5) 0 0; font-size: 17px; max-width: var(--measure); }
+dl.risk dt { font: 500 16px/1.65 var(--font); color: var(--text-soft); }
+dl.risk dd { margin: 0; color: var(--text); }
+@media (max-width: 480px) { dl.risk { grid-template-columns: minmax(0, 1fr); gap: 2px; } dl.risk dd { margin-bottom: 6px; } }
+table.ex td.fail, table.ex td.ok { color: var(--text-soft); }
+@media (min-width: 601px) { table.ex td.fail, table.ex td.ok { white-space: nowrap; } }
+@media (min-width: 601px) { table.ex.case td.fail, table.ex.case td.ok { white-space: normal; } }
+table.ex.case td.ok { color: var(--text); }
+table.ex td.fail::before, table.ex td.ok::before { display: inline-block; width: 1.2em; font-size: 13px; }
+table.ex td.fail::before { content: "✕"; color: var(--bad); }
+table.ex td.ok::before { content: "✓"; color: var(--good); }
+table.ex tr.hi td.fail, table.ex tr.hi td.ok { color: var(--text); }
+ol.steps { list-style: none; padding: 0; margin: 0 0 var(--s5); counter-reset: step; max-width: var(--measure); }
+ol.steps > li { counter-increment: step; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); margin: 0; }
+ol.steps > li:last-child { border-bottom: 1px solid var(--line); }
+ol.steps > li::before { content: counter(step); font: 600 14px var(--mono); color: var(--text-faint); }
+ol.steps .q { font-weight: 500; }
+ol.steps .out { color: var(--text-soft); text-align: right; }
+@media (min-width: 601px) { ol.steps .out { white-space: nowrap; } }
+@media (max-width: 600px) { ol.steps > li { grid-template-columns: 26px minmax(0, 1fr); } ol.steps .out { grid-column: 2; text-align: left; } }
+ol.steps .out b { font-weight: 500; } ol.steps .out .ok { color: var(--good); } ol.steps .out .fail { color: var(--bad); }
+ol.steps > li.new .q, ol.steps > li.new .out { color: var(--text); }
+ol.steps .why { grid-column: 2 / -1; font-size: 15.5px; color: var(--text-soft); }
+pre.shape { background: var(--bg-code); border-radius: var(--radius); padding: 14px 18px; margin: 0 0 var(--s5); font: 14px/1.7 var(--mono); color: var(--text); overflow-x: auto; white-space: pre; }
+pre.shape .add, pre.shape .del { display: block; margin: 0 -18px; padding: 0 18px; }
+pre.shape .add { color: var(--good); background: var(--good-dim); }
+pre.shape .del { color: var(--bad); background: var(--bad-dim); }
+pre.shape .c { color: var(--text-faint); }
+pre.shape .cl { display: block; padding-left: 2ch; text-indent: -2ch; }
+pre.shape .cl.add, pre.shape .cl.del { padding: 0 18px 0 calc(18px + 2ch); }
+@media (max-width: 600px) { pre.shape { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; } }
+dl.cases { display: grid; align-items: baseline; grid-template-columns: minmax(150px, max-content) minmax(0, 1fr); column-gap: var(--s5); margin: 0 0 var(--s5); max-width: var(--measure); }
+dl.cases dt { grid-column: 1; font-weight: 600; padding: 12px 0 0; border-top: 1px solid var(--line); }
+dl.cases dd { grid-column: 2; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--line); }
+dl.cases dd + dd { border-top: 0; padding-top: 6px; }
+dl.cases { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+dl.cases dd:has(+ dt) { padding-bottom: 12px; }
+dl.cases dt.ok::before { content: "✓ "; color: var(--good); } dl.cases dt.fail::before { content: "✕ "; color: var(--bad); }
+dl.cases dd small { display: block; font-size: 15px; color: var(--text-soft); }
+@media (max-width: 600px) { dl.cases { grid-template-columns: minmax(0, 1fr); } dl.cases dd { grid-column: 1; border-top: 0; padding-top: 4px; } }
+figure.frame img.shot { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s3); margin-top: var(--s3); }
+.shots figure { margin: 0; } .shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.shots figcaption { margin-top: var(--s1); font-size: 14px; }
+img.shot, .shots img { cursor: zoom-in; }
+.shot-zoom { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .82); display: flex; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
+.shot-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--radius); background: var(--bg); }
+.answer { margin: var(--s5) 0 0; padding-top: var(--s4); border-top: 1px solid var(--line); }
+.answer .headline { font-size: 21px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; margin: 0 0 var(--s2); max-width: var(--measure); }
+.answer p { margin: 0; max-width: var(--measure); }
+dl.method { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px 0; margin: 0 0 var(--s5); max-width: var(--measure); }
+dl.method dd { padding-left: var(--s4); }
+dl.method dt { font: 500 14px/1.6 var(--font); color: var(--text-faint); padding-top: 1px; }
+dl.method dd { margin: 0; font-size: 16px; line-height: 1.55; }
+dl.method dd + dt, dl.method dd + dt + dd { border-top: 1px solid var(--line); padding-top: 12px; }
+@media (max-width: 600px) { dl.method { grid-template-columns: minmax(0, 1fr); gap: 2px; } dl.method dd { padding-left: 0; } dl.method dd + dt { margin-top: 10px; } dl.method dd + dt + dd { border-top: 0; padding-top: 0; } }
+.chartsvg svg { display: block; width: 100%; height: auto; font: 12.5px "Inter", system-ui, sans-serif; }
+.chartsvg svg.narrow { display: none; }
+@media (max-width: 600px) { .chartsvg svg.wide { display: none; } .chartsvg svg.narrow { display: block; } }
+.chartsvg .val, .chartsvg .end, .chartsvg .ref-label, .chartsvg .cat { paint-order: stroke; stroke: var(--bg-panel); stroke-width: 3px; stroke-linejoin: round; }
+.chartsvg text { fill: var(--text-soft); }
+.chartsvg .cat, .chartsvg .facet { fill: var(--text); }
+.chartsvg .facet { font-weight: 600; font-size: 13px; }
+.chartsvg .cat.hi, .chartsvg .val.hi, .chartsvg .end.hi { fill: var(--text); font-weight: 600; }
+.chartsvg .grid line { stroke: var(--line); }
+.chartsvg .axis .tick line { display: none; }
+.chartsvg .baseline { stroke: var(--line-strong); }
+.chartsvg .mark { fill: var(--line-strong); }
+.chartsvg .mark.hi { fill: var(--accent); }
+.chartsvg .mark.faint { opacity: .6; }
+.chartsvg .series { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+.chartsvg .series.hi { stroke: var(--accent); stroke-width: 2.5; }
+.chartsvg .ci { stroke: var(--text-faint); stroke-width: 2; }
+.chartsvg .ci.hi { stroke: var(--accent); }
+.chartsvg .ref { stroke: var(--text-soft); stroke-dasharray: 4 3; }
+.chartsvg .ref-label, .chartsvg .axis-label { fill: var(--text-faint); font-size: 12px; }
+.chartsvg .median { stroke: var(--text); stroke-width: 2; }
+.chartsvg .median.hi { stroke: var(--accent); }
+table.data td, table.data th { white-space: nowrap; }
+table.data th:not(:first-child), table.data td:not(:first-child) { text-align: right; }
+table.data th[colspan] { text-align: center; }
+table.data tr.base td { color: var(--text-soft); }
+table.data .pos { color: var(--good); } table.data .neg { color: var(--bad); } table.data .ns { color: var(--text-faint); }
+table.data td.best { font-weight: 600; }
+table.data th.txt, table.data td.txt { text-align: left; white-space: normal; }
+.shift { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s5); margin: 0 0 var(--s5); max-width: none; align-items: start; }
+.shift > div { min-width: 0; }
+.shift .lbl { display: block; font: 500 13.5px/1.6 var(--font); color: var(--text-soft); margin-bottom: 2px; }
+.shift .now .lbl { color: var(--accent-text); }
+.shift p { margin: 0; font-size: 17px; line-height: 1.55; max-width: none; }
+.shift .before p { color: var(--text-soft); }
+.shift .now p { color: var(--text); }
+.shift > .cost { grid-column: 1 / -1; max-width: var(--measure); font-size: 17px; line-height: 1.6; color: var(--text); margin: var(--s1) 0 0; }
+.shift > .cost .lbl { display: inline; font: 500 17px/1.6 var(--font); color: var(--text); margin: 0 6px 0 0; }
+.shift > .cost .lbl::after { content: "."; }
+@media (max-width: 640px) { .shift { grid-template-columns: 1fr; gap: var(--s4); } }
+h3 + .shift { margin-top: var(--s2); }
+#rs-toggle { position: fixed; top: 12px; right: 12px; z-index: 50; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+background: var(--bg-panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 5px 11px; font: 600 13px "Inter", system-ui, sans-serif; color: var(--text-soft); }
+#rs-toggle:hover, #rs-toggle[aria-expanded="true"] { color: var(--text); border-color: var(--line-strong); }
+#rs-panel { position: fixed; top: 48px; right: 12px; z-index: 51; width: min(420px, calc(100vw - 24px));
+background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 12px;
+box-shadow: 0 12px 32px -12px rgb(0 0 0 / .22); display: grid; gap: 10px; font: 400 14px/1.4 "Inter", system-ui, sans-serif; }
+#rs-panel[hidden] { display: none; }
+#rs-panel .rs-head { display: flex; justify-content: space-between; align-items: baseline; }
+#rs-panel .rs-head b { font-weight: 600; } #rs-panel .rs-head span { font-size: 12.5px; color: var(--text-faint); }
+#rs-panel .rs-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 10px; }
+#rs-panel .rs-row > span { font-size: 13px; color: var(--text-soft); }
+#rs-panel .rs-seg { display: flex; gap: 4px; }
+#rs-panel .rs-seg button { flex: 1 1 0; min-width: 0; padding: 6px 4px; font: 500 13px "Inter", system-ui, sans-serif; color: var(--text-soft);
+background: var(--bg-panel); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rs-panel .rs-seg button[aria-pressed="true"] { color: var(--text); background: var(--bg); border-color: var(--line-strong); }
+#rs-panel .rs-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--text-faint); }
+#rs-panel .rs-foot button { font: 500 12.5px "Inter", system-ui, sans-serif; color: var(--text-soft); background: none; border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 10px; cursor: pointer; }
+#rs-panel .rs-foot button:disabled { opacity: .45; cursor: default; }
+@media (max-width: 600px) {
+#rs-toggle { position: absolute; top: 12px; }
+#rs-panel { position: absolute; top: 52px; }
+.page { padding-top: 60px; }
+#rs-panel .rs-row { grid-template-columns: 1fr; gap: 4px; }
+#rs-panel .rs-keys { display: none; }
+}
+@media print {
+:root, :root[data-theme], :root[data-palette][data-theme] { --bg: #fff; --bg-panel: #efeee9; --bg-raise: #e6e4dd; --bg-code: #efeee9; --text: #16181d; --text-soft: #4b5262; --text-faint: #687180;
+--line: #e0ded6; --line-strong: #8f97a5; --accent: #2b5bd7; --accent-text: #2451c4; --accent-dim: #e6edfc; --accent-ink: #fff;
+--good: #177243; --good-dim: #e1f4e8; --warn: #8f5c00; --warn-dim: #fff2d1; --bad: #bb3a2c; --bad-dim: #fdeceb; }
+#rs-toggle, #rs-panel, .code-copy, .otp { display: none !important; }
+body { background: #fff; }
+figure, .codeblock, .table-scroll, .verdict { break-inside: avoid; }
+details.fold .fold-body { display: block !important; }
+.logblock.clipped pre.log { max-height: none; }
+.log .ln[hidden] { display: block; }
+.logblock pre.log::after, .log-head .tools, .log-more { display: none; } details.fold > summary::after { content: none; }
+figure.frame.scrolls { -webkit-mask: none; mask: none; }
+}
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s3); margin: var(--s4) 0 var(--s5); max-width: none; padding: 0; list-style: none; }
+.tile { background: var(--bg-panel); border-radius: var(--radius); padding: var(--s3) var(--s4); }
+.tile .k { display: block; font-size: 14px; color: var(--text-soft); }
+.tile .v { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; }
+.tile .sub { display: block; font-size: 13.5px; color: var(--text-faint); margin-top: 2px; }
+.tile .sub.good { color: var(--good); } .tile .sub.bad { color: var(--bad); } .tile .sub.warn { color: var(--warn); }
+.callout { background: var(--bg-panel); border-left: 3px solid var(--line-strong); border-radius: 0 var(--radius) var(--radius) 0; padding: var(--s3) var(--s4); margin: 0 0 var(--s4); max-width: var(--measure); }
+.callout.good { border-left-color: var(--good); } .callout.warn { border-left-color: var(--warn); } .callout.bad { border-left-color: var(--bad); }
+.callout p { margin: 0; } .callout p + p { margin-top: var(--s2); }
+.page > footer.foot { margin-top: var(--s7); padding-top: var(--s4); border-top: 1px solid var(--line); font-size: 14px; color: var(--text-faint); padding-bottom: var(--s6); }
+img.hero { display: block; width: 100%; height: auto; border-radius: var(--radius); margin: 0 0 var(--s5); }
+.otp { display: none; }
+@media screen and (min-width: 1240px) {
+.otp { display: block; position: fixed; top: 72px; left: calc(50% + 440px * var(--z) + 24px); width: calc(50% - 440px * var(--z) - 44px); max-width: 240px;
+max-height: calc(100vh - 144px); overflow-y: auto; font-size: 14px; line-height: 1.4; }
+.otp.short { display: none; }
+}
+.otp p { margin: 0 0 var(--s2); font-size: 13px; font-weight: 600; color: var(--text-soft); }
+.otp ol { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--line); }
+.otp li { margin: 0; }
+.otp a { display: block; padding: 5px 0 5px 12px; margin-left: -1px; border-left: 2px solid transparent; color: var(--text-faint); text-decoration: none; }
+.otp a:hover { color: var(--text); }
+.otp a.on { color: var(--accent-text); border-left-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<button id="rs-toggle" type="button" aria-expanded="false" aria-controls="rs-panel" title="Reading settings (A)">Aa</button>
+<div id="rs-panel" role="dialog" aria-label="Reading settings" hidden>
+  <div class="rs-head"><b>Reading settings</b><span>Saved in this browser</span></div>
+  <div class="rs-row"><span>Theme</span><div class="rs-seg" data-k="theme"><button data-v="system">System</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+  <div class="rs-row"><span>Palette</span><div class="rs-seg" data-k="palette"><button data-v="neutral">Neutral</button><button data-v="paper">Warm</button><button data-v="cool">Cool</button></div></div>
+  <div class="rs-row"><span>Text</span><div class="rs-seg" data-k="font"><button data-v="hyper" style="font-family:'Atkinson Hyperlegible Next'">Legible</button><button data-v="inter" style="font-family:Inter">Inter</button><button data-v="system" style="font-family:system-ui">System</button><button data-v="serif" style="font-family:'Source Serif 4'">Serif</button></div></div>
+  <div class="rs-row"><span>Code</span><div class="rs-seg" data-k="mono"><button data-v="jetbrains" style="font-family:'JetBrains Mono'">JetBrains</button><button data-v="hyper" style="font-family:'Atkinson Hyperlegible Mono'">Legible</button><button data-v="system" style="font-family:ui-monospace,monospace">System</button></div></div>
+  <div class="rs-row"><span>Size</span><div class="rs-seg" data-k="size"><button data-v="s">S</button><button data-v="m">M</button><button data-v="l">L</button><button data-v="xl">XL</button></div></div>
+  <div class="rs-foot"><span class="rs-keys">A panel · + − size · T theme</span><button type="button" id="rs-reset">Reset</button></div>
+</div>
+
+
+<main class="page" data-mode="report">
+<style>:root:not([data-theme="dark"]),:root[data-palette]:not([data-theme="dark"]){--bg:#ffffff;--bg-panel:#f6f6f8;--line:#e6e6ea}.page{padding-top:var(--s5)}@media (min-width:720px){.page{padding-top:var(--s6)}}.head{margin-bottom:var(--s4);padding-bottom:0;border-bottom:0}.head .when{margin:0 0 var(--s2);font-size:13.5px;font-weight:500;color:var(--text-faint);letter-spacing:.02em;display:flex;align-items:center;gap:8px 10px}.head .state{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font:650 12.5px/1.4 var(--font);letter-spacing:.02em;background:var(--accent-dim);color:var(--accent-text)}.head .state::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}.head .state.bad{background:var(--bad-dim);color:var(--bad)}.head .state.good{background:var(--good-dim);color:var(--good)}.head .state.need{background:var(--warn-dim);color:var(--warn)}.head .when{flex-wrap:wrap}.head .when .state{white-space:nowrap}@media (max-width:600px){.head .when{padding-right:52px}}.page .callout.warn{border-left-color:var(--accent);background:var(--bg-panel)}.head h1{font-size:clamp(26px,3.6vw,34px);margin-bottom:var(--s2)}.head .answer{margin-top:var(--s3)}.head .answer .headline{font-size:clamp(17px,1.6vw,20px);line-height:1.35}.head .answer .headline.long{font-size:17px;font-weight:400;line-height:1.5}.head .answer .headline.long strong{font-weight:600;color:inherit}.page > section{margin-top:var(--s3)}.page h2{margin-top:var(--s6);font-size:21px}.page > section > p{font-size:16.5px}.page > section.more{margin-top:var(--s6);border-top:1px solid var(--line);padding-top:var(--s2)}.page > section.more > details.fold > summary{font-size:16px;font-weight:600}.page > section > h2:first-child{margin-top:var(--s5)}.page ul.tiles{max-width:none;margin:var(--s3) 0 var(--s4)}.page ul.tiles{grid-template-columns:repeat(var(--tcols,4),minmax(0,1fr))}@media (max-width:600px){.page ul.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.page ul.tiles.odd>li:first-child{grid-column:span 2}}.head .ask{margin-top:var(--s3);padding:14px 20px;border-radius:14px;background:var(--bg-panel);border:1px solid var(--line);border-left:4px solid var(--accent);max-width:none}.head .ask::before{content:'Your decision';display:block;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text);margin-bottom:4px}.head .ask p{margin:0 0 var(--s2);max-width:var(--measure)}.head .ask p:last-child{margin-bottom:0}.head .ask p{color:var(--text)}.head .ask p:first-child:not(:last-child){font-weight:600}@media (min-width:1000px){.page figure.frame.full{--fw:min(calc((100vw - 48px) / var(--z)),1180px);width:var(--fw);margin-inline:calc((100% - var(--fw)) / 2)}.page figure.frame.full>.table-scroll{width:auto;max-width:100%}}.tile{container-type:inline-size;min-width:0}.tile .v{white-space:nowrap;font-size:clamp(13px,calc(100cqi / (var(--n) * .64)),30px)}.tile .sub.dir-up::before{content:'↑ '}.tile .sub.dir-down::before{content:'↓ '}.page > section > h2:first-child::before{content:'';display:block;width:22px;height:3px;border-radius:2px;background:var(--accent);margin-bottom:var(--s2)}thead th{color:var(--text)}table.data td{overflow-wrap:break-word}@media (max-width:600px){.table-scroll:has(> table.many){width:auto}table.data:not(.many) th,table.data:not(.many) td{padding:8px 7px;font-size:14px}table.data:not(.many) th{white-space:normal}table.data:not(.many) td code{white-space:normal;overflow-wrap:anywhere}table.data.many{min-width:calc(var(--cols) * 104px)}table.data.many th,table.data.many td{min-width:88px}table.data.many td.txt{min-width:140px}}</style>
+<style>.head .answer{border-top:0;padding:18px 24px;border-radius:16px;background:var(--accent-dim)}.callout{border-left-color:var(--accent)}</style>
+<style>figure.status{margin:var(--s4) 0 var(--s5);padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--bg);max-width:none}.status-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}.status-bar{display:flex;gap:3px;flex:1 1 160px;height:8px;border-radius:4px;overflow:hidden}.status-bar i{display:block;border-radius:2px}.status-bar i.done{background:var(--good)}.status-bar i.open{background:var(--accent)}.status-bar i.blocked{background:var(--bad)}.status-bar i.wait{background:var(--warn)}.status-legend{margin:0;font-size:14px;color:var(--text-soft);white-space:nowrap}.status-legend b{color:var(--text);font-weight:650}.status-legend .blocked b{color:var(--bad)}figure.status ul{list-style:none;margin:0;padding:0;max-width:none}figure.status li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.4;margin:0}figure.status li:first-child{border-top:0}figure.status .mk{flex:0 0 18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font:700 11px/1 var(--font);transform:translateY(3px)}figure.status li.done .mk{background:var(--good-dim);color:var(--good)}figure.status li.done .mk::before{content:'✓'}figure.status li.open .mk{border:2px solid var(--accent);box-sizing:border-box}figure.status li.open .mk::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent)}figure.status li.blocked .mk{background:var(--bad);color:#fff}figure.status li.blocked .mk::before{content:'!'}figure.status li.blocked .tx{font-weight:600}figure.status li.wait .mk{border:2px dashed var(--warn);box-sizing:border-box}figure.status details.done-list{margin-top:4px}figure.status.alldone{margin:var(--s2) 0 var(--s4);padding:0;border:0;background:none}figure.status.alldone details.done-list summary{padding:2px 0}figure.status.alldone ul{margin-top:4px}figure.status details.done-list summary{cursor:pointer;font-size:14px;color:var(--text-soft);padding:6px 0}figure.status ul+details.done-list{border-top:1px solid var(--line)}figure.status li.blocked.pre .tx::before{content:'Blocked · ';color:var(--bad);font-weight:700}figure.status li.done .tx{color:var(--text-soft)}figure.flowfig{position:relative;margin:var(--s4) 0 var(--s5);display:grid;max-width:none;grid-template-columns:repeat(var(--layers),minmax(0,240px));justify-content:center;align-items:center;column-gap:var(--gap,48px);row-gap:14px}figure.flowfig.stack{grid-template-columns:minmax(0,1fr);row-gap:calc(var(--gap,48px) * .25 + 34px)}figure.flowfig .fl{display:flex;flex-direction:column;gap:14px;justify-content:center;position:relative;z-index:1}figure.flowfig.stack .fl{flex-direction:row;justify-content:center;gap:10px}figure.flowfig.stack .fl>.fn{flex:1 1 0;max-width:420px}figure.flowfig .fn{background:var(--bg);border:1.5px solid var(--line-strong);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.35;color:var(--text);text-align:center;overflow-wrap:break-word}figure.flowfig .fn.q{border-style:dashed}figure.flowfig .fn.key{border-color:var(--accent);background:var(--accent-dim);font-weight:600}figure.flowfig .fn.good{border-color:var(--good);background:var(--good-dim);font-weight:600}figure.flowfig .fn.bad{border-color:var(--bad);background:var(--bad-dim);font-weight:600}figure.flowfig .fn.warn{border-color:var(--warn);background:var(--warn-dim)}figure.flowfig svg.fe{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}figure.flowfig svg.fe path{fill:none;stroke:var(--text-soft);stroke-width:1.5}figure.flowfig .el{position:absolute;z-index:2;font-size:12.5px;line-height:1.25;color:var(--text-soft);text-align:center;width:max-content}figure.flowfig .el.h{transform:translate(-50%,calc(-100% - 5px))}figure.flowfig .el.v{transform:translate(-50%,-50%);background:var(--bg);padding:1px 6px}figure.ba{margin:var(--s4) 0 var(--s5);max-width:none}figure.ba ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:none}figure.ba li{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,1fr) 28px minmax(0,1fr);gap:6px 12px;align-items:baseline;padding:10px 16px;margin:0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.4}figure.ba.nolabel li{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr)}figure.ba li.ba-h{border-top:0;background:var(--bg-panel);font:600 12.5px/1.4 var(--font);letter-spacing:.05em;text-transform:uppercase;color:var(--text-soft)}figure.ba .ba-k{font-weight:600;color:var(--text)}figure.ba li.ba-h .ba-k{color:var(--text-soft)}figure.ba li:not(.ba-h) .ba-b{color:var(--text-soft)}figure.ba .ba-x{color:var(--accent);font-weight:700;text-align:center}figure.ba li>span{min-width:0;overflow-wrap:break-word}figure.ba li.chg .ba-a{font-weight:650;color:var(--text)}figure.ba li.same .ba-a,figure.ba li.same .ba-x{color:var(--text-faint);font-weight:400}figure.ba li.same .ba-a em{font-style:normal;font-size:13px;margin-left:4px}@media (max-width:600px){figure.ba li,figure.ba.nolabel li{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}figure.ba .ba-k{grid-column:1/-1}figure.ba li.ba-h .ba-k{display:none}}</style>
+<header class="head"><p class="when"><span class="state ">In progress</span>1 Dec 2026</p><h1>Ten candidate architectures for the research core, each a controller over one interface</h1><div class="answer"><p class="headline long"><strong>Ten controllers are specified, v1 and the two mandatory baselines among them.</strong> All 8 sources v1 cites exist, and none is used to claim more than it shows.</p><p>The testbed builder should check the interface list in section 4 against p1d's problem model before any controller is built.</p></div></header>
+<figure class="status" aria-label="2 items: 1 waiting · 1 to do"><div class="status-top"><div class="status-bar"><i class="open" style="flex:1"></i><i class="wait" style="flex:1"></i></div><p class="status-legend"><span class="wait"><b>1</b> waiting</span> · <span class="open"><b>1</b> to do</span></p></div><ul><li class="wait"><span class="mk" aria-label="waiting"></span><span class="tx">Waiting for p1d: the controller interface in section 3 is my working assumption. p1d owns the problem model.</span></li><li class="open"><span class="mk" aria-label="to do"></span><span class="tx">Open for Stage 2: 4 interface needs stress the narrow-waist hypothesis (nested budgets, artifact forks, logged LLM decisions, step-level admission inside one agent).</span></li></ul></figure>
+<section>
+<h2>Ten candidates on the charter's four axes</h2>
+<p>Each row differs from every other row on at least one axis (charter §2.2). R0 and R1 bound the results and are not contestants.</p>
+<figure class="frame full"><div class="table-scroll"><table class="data many" style="--cols:6">
+<thead>
+<tr>
+<th class="txt">ID</th>
+<th class="txt">Architecture</th>
+<th class="txt">Unit that gets resources</th>
+<th class="txt">State the controller keeps</th>
+<th class="txt">Rule for the next action</th>
+<th class="txt">Who decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">C0</td>
+<td class="txt"><strong>v1</strong>: decision-centred, ordered rules</td>
+<td class="txt">Episode tied to an open decision</td>
+<td class="txt">Decision records, premise registry, exposure, commitments</td>
+<td class="txt">Five-tier fixed order</td>
+<td class="txt">Central code</td>
+</tr>
+<tr>
+<td class="txt">C1</td>
+<td class="txt">Single-agent loop (mandatory)</td>
+<td class="txt">The whole budget, one agent</td>
+<td class="txt">The agent's own context</td>
+<td class="txt">LLM judgment</td>
+<td class="txt">The agent itself</td>
+</tr>
+<tr>
+<td class="txt">C2</td>
+<td class="txt">Plain task queue (mandatory)</td>
+<td class="txt">A task from an upfront list</td>
+<td class="txt">FIFO queue</td>
+<td class="txt">First in, first out</td>
+<td class="txt">Nobody (fixed)</td>
+</tr>
+<tr>
+<td class="txt">C3</td>
+<td class="txt">LLM orchestrator and workers</td>
+<td class="txt">Subtask handed out by a lead LLM</td>
+<td class="txt">Lead's task and progress ledgers</td>
+<td class="txt">LLM judgment</td>
+<td class="txt">Central LLM</td>
+</tr>
+<tr>
+<td class="txt">C4</td>
+<td class="txt">Bayesian value-<wbr>of-<wbr>information index</td>
+<td class="txt">One computation or observation</td>
+<td class="txt">Posterior beliefs over branches, premises, verifiers</td>
+<td class="txt">Highest expected value of information per cost</td>
+<td class="txt">Central code</td>
+</tr>
+<tr>
+<td class="txt">C5</td>
+<td class="txt">Extreme-bandit portfolio (successive halving)</td>
+<td class="txt">A branch, in budget rungs</td>
+<td class="txt">Score history per branch</td>
+<td class="txt">Promote the top 1/η of each rung</td>
+<td class="txt">Central code</td>
+</tr>
+<tr>
+<td class="txt">C6</td>
+<td class="txt">Tree search over artifacts</td>
+<td class="txt">One expansion of a tree node</td>
+<td class="txt">Lineage tree with visit and value statistics</td>
+<td class="txt">UCT or greedy-best</td>
+<td class="txt">Central code</td>
+</tr>
+<tr>
+<td class="txt">C7</td>
+<td class="txt">Quality-diversity evolutionary archive</td>
+<td class="txt">One mutation of an archived elite</td>
+<td class="txt">Archive of elites per niche, islands</td>
+<td class="txt">Sample a niche, mutate, keep if best in niche</td>
+<td class="txt">Central code</td>
+</tr>
+<tr>
+<td class="txt">C8</td>
+<td class="txt">Blackboard with opportunistic scheduling</td>
+<td class="txt">One knowledge-source activation</td>
+<td class="txt">Layered shared blackboard and an agenda</td>
+<td class="txt">Triggers create activations; a rating picks them</td>
+<td class="txt">Sources propose, scheduler rates</td>
+</tr>
+<tr>
+<td class="txt">C9</td>
+<td class="txt">Internal market</td>
+<td class="txt">Slot time bought at auction</td>
+<td class="txt">Wallets, prices, contracts</td>
+<td class="txt">Second-price auction; pay on accepted results</td>
+<td class="txt">Distributed</td>
+</tr>
+</tbody>
+</table></div></figure>
+</section>
+<section>
+<h2>v1's citations: all exist and are used for what they show</h2>
+<p>v1 cites each source only to say an ingredient has a predecessor, never as evidence that v1 works. Two citations need a caveat, and the mechanisms v1 rests on most cite nothing.</p>
+<figure class="frame"><div class="table-scroll"><table class="data">
+<thead>
+<tr>
+<th class="txt">v1 cites</th>
+<th class="txt">Exists</th>
+<th class="txt">Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">Towards a Science of Scaling Agent Systems</td>
+<td class="txt">Yes</td>
+<td class="txt">Accurate; preprint, numbers moved between versions</td>
+</tr>
+<tr>
+<td class="txt">RCR-Router</td>
+<td class="txt">Yes</td>
+<td class="txt">Accurate; title changed in later versions</td>
+</tr>
+<tr>
+<td class="txt">Code execution with MCP (Anthropic)</td>
+<td class="txt">Yes</td>
+<td class="txt">Accurate; one worked example, not an evaluation</td>
+</tr>
+<tr>
+<td class="txt">Agent Workflow Memory</td>
+<td class="txt">Yes</td>
+<td class="txt">Accurate</td>
+</tr>
+<tr>
+<td class="txt">AFlow</td>
+<td class="txt">Yes</td>
+<td class="txt">Accurate; offline workflow search, not online control</td>
+</tr>
+<tr>
+<td class="txt">LangGraph Persistence</td>
+<td class="txt">Yes</td>
+<td class="txt">Accurate; documentation</td>
+</tr>
+<tr>
+<td class="txt">&quot;NOMA&quot;</td>
+<td class="txt">Yes</td>
+<td class="txt">Accurate, but a vision paper whose title does not contain &quot;NOMA&quot;</td>
+</tr>
+<tr>
+<td class="txt">LLMCompiler</td>
+<td class="txt">Yes</td>
+<td class="txt">Accurate</td>
+</tr>
+</tbody>
+</table></div></figure>
+</section>
+<section class=more>
+<details class="fold"><summary>Details</summary><div class="fold-body">
+<p>Everything below is the full specification. Section numbers in this document are its own. &quot;§&quot; followed by a number refers to v1 (<code>source/LLM_Research_Core_RU_2.md</code>; English baseline <code>source/core_v1_en.md</code>). M-numbers refer to the v1 audit (<code>research/audit_v1.md</code>).</p>
+<p><strong>Claim labels (charter §5).</strong> Published results are quoted as their authors report them, with the source. Whether they carry over to this program's setting is <strong>ARGUED</strong> at best and is stated as such. Every &quot;predicted win&quot; or &quot;predicted loss&quot; below is <strong>OPEN</strong>: a hypothesis for the tournament to measure. Every design choice in a controller spec is <strong>ARGUED</strong>. Nothing in this document is MEASURED, CHECKED or PROVEN. Sources marked † were cited from standing knowledge of the literature and were not re-fetched during this run. Every other source was opened or searched on 1 Dec 2026.</p>
+<hr />
+<h3>1. What this document does, and what it does not</h3>
+<ol>
+<li><strong>Candidates.</strong> It specifies ten fundamentally different control architectures (C0–C9) and two reference bounds (R0, R1) as controllers over one common interface. They are precise enough that one engineer can write each one without asking a design question. Where a source architecture is vague (v1 included), the spec makes a choice, says that it did, and exposes the alternative as a tunable parameter so tuning can pick it.</li>
+<li><strong>Evidence.</strong> It gives the published evidence for and against each family.</li>
+<li><strong>Citation check.</strong> It checks the eight sources v1 cites (section 9), and lists prior art v1 does not cite but should be measured against.</li>
+<li><strong>Hand-offs.</strong> It lists what the testbed interface must express for every candidate to be written (section 4). For p1d it lists the regimes each candidate is predicted to win or lose, so the scenario families can include one that favours each family and ones adversarial to v1 (section 10).</li>
+</ol>
+<p>It does <strong>not</strong> rank the candidates. Ranking is the tournament's job (charter §2.3, §6). It does not repair v1 either. C0 is v1 read in good faith, and the audit's repairs (M14, M20, M29, M37, M46, M47) come into play only as a tuning switch or a later hybrid.</p>
+<p><strong>Distinctness rule.</strong> Charter §2.2: candidates must differ in at least one of: the unit that receives resources, the state kept, the next-action rule, or who decides. Variants that differ only in parameters are folded into one candidate. Greedy and UCT tree search (C6) are one candidate with a switch, because the AIRA results (section 7.6) found them close when operators are held fixed. The planned-DAG queue (LLMCompiler style) is a variant of C2, not a separate candidate.</p>
+<hr />
+<h3>2. Shared assumptions every spec relies on</h3>
+<p>These keep the comparison about architecture and not about side modules.</p>
+<ul>
+<li><strong>One budget.</strong> Money B, wall-clock T and K parallel slots are the same for all. Every control action is charged to B (charter §2.4): LLM planning or proposal calls at their token price, and controller code at a world-set price <code>c_op</code> per elementary operation. That price is small, but it is not zero, so a heavy controller (C4) pays for its computation.</li>
+<li><strong>LLM output as data.</strong> Every candidate except C1 and C3 uses LLM output only as typed proposals and estimates (charter §1, Mathematics). C1 and C3 are included <em>because</em> they let the LLM decide. They test whether the charter's &quot;no free-form control&quot; rule costs decision quality. By construction they cannot pass the Mathematics check unless their decisions are logged and replayed as recorded data (section 4, need N9).</li>
+<li><strong>Calibration shrinker (shared module).</strong> Any candidate that uses an LLM estimate x from source s uses x̃ = w_s·x + (1 − w_s)·base_rate. Here w_s ∈ [0,1] comes from the tracked calibration of s, for example 1 − (Brier_s / Brier_base) clipped to [0,1], over a sliding window. All candidates get the same module, so better calibration does not separate them.</li>
+<li><strong>Model router (shared, factorial).</strong> v1 treats model choice as part of the &quot;execution package&quot; (§4). The other architectures say little about routing. To keep routing from confounding architecture, every candidate runs under two router settings: (a) a fixed model per episode kind, chosen in tuning; (b) a shared bandit router (Thompson sampling over models per episode kind, on cost per usable result). C0 may also use its own package rule (T4 below). Recommendation to p1d: architecture × router as a factorial.</li>
+<li><strong>Final answer.</strong> At stop, every candidate reports its best <em>accepted</em> result. Accepted means it passed the kernel's acceptance with the criterion fixed at assignment. Scoring uses the hidden true value.</li>
+<li><strong>Simulated LLM judgment (shared module J).</strong> C1 and C3 need a simulated &quot;LLM decides&quot; function, and C2 uses it to decompose a goal. Everyone uses one module J, with these parameters: decision noise σ_J; overconfidence (self-estimates inflated by a factor o); anchoring weight a on the first direction tried; sunk-cost weight λ_sunk; and forgetting probability q per fact at context compaction. The regime map must include J settings where LLM judgment is accurate (σ_J small, o ≈ 1). Otherwise C1 and C3 lose by assumption (charter §2.6).</li>
+</ul>
+<hr />
+<h3>3. The common controller interface (working assumption)</h3>
+<p>p1d owns the formal problem model. This is the smallest vocabulary that lets all twelve controllers below be written. Where p1d's model differs, section 4 says what must survive.</p>
+<p><strong>Observable objects.</strong></p>
+<figure class="frame"><div class="table-scroll"><table class="data">
+<thead>
+<tr>
+<th class="txt">Object</th>
+<th class="txt">Observable fields</th>
+<th class="txt">Hidden (world only)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">Goal g</td>
+<td class="txt">root questions, acceptance criteria, B, T, K</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">Direction / branch b</td>
+<td class="txt">id, parent, creating episode, declared premise links (<code>assumes p</code>, <code>reads p</code>), behaviour descriptor d_b</td>
+<td class="txt">true value V_b (heavy-tailed), how deceptive its early signal is</td>
+</tr>
+<tr>
+<td class="txt">Premise p</td>
+<td class="txt">id, statement key, status ∈ {unknown, confirmed, refuted}, declared dependents</td>
+<td class="txt">truth</td>
+</tr>
+<tr>
+<td class="txt">Artifact r</td>
+<td class="txt">id, branch, parent artifact (lineage), proxy score ŝ_r (noisy), author self-estimate, context used (provenance), verification status</td>
+<td class="txt">true quality</td>
+</tr>
+<tr>
+<td class="txt">Model m</td>
+<td class="txt">catalogue entry: price, declared capabilities; observed history</td>
+<td class="txt">quality and latency distributions (can drift)</td>
+</tr>
+<tr>
+<td class="txt">Verifier method v</td>
+<td class="txt">price, declared scope; observed history</td>
+<td class="txt">false-pass and false-fail rates, correlation with model families</td>
+</tr>
+</tbody>
+</table></div></figure>
+<p><strong>Actions (controller → kernel).</strong></p>
+<ul>
+<li><code>launch(spec)</code> with spec = {kind ∈ {EXPLORE, ADVANCE, PROBE, VERIFY, SYNTHESIZE}, target (branch / artifact / premise / goal), model, context (set of artifact ids, giving a size), budget cap, deadline, links}. The kernel admits it or refuses it (budget, authority, freshness) and writes the reserve before dispatch.
+<ul>
+<li>EXPLORE creates a branch.</li>
+<li>ADVANCE produces a child artifact on a branch.</li>
+<li>PROBE resolves a premise noisily.</li>
+<li>VERIFY checks an artifact.</li>
+<li>SYNTHESIZE produces a goal-level answer.</li>
+</ul>
+</li>
+<li><code>propose(kind, model, context)</code> is a charged LLM call that returns typed proposals:
+<ul>
+<li>new directions with prior estimates;</li>
+<li>premise declarations and links;</li>
+<li>decision records with outcome → consequence maps (C0);</li>
+<li>task lists or plan DAGs (C2);</li>
+<li>lead-agent decisions (C3);</li>
+<li>value estimates for bids (C9).</li>
+</ul>
+</li>
+<li><code>cancel(ticket, reason)</code>, <code>accept(artifact, criterion)</code>, <code>reject(artifact)</code>, <code>stop()</code>.</li>
+</ul>
+<p><strong>Events (kernel → controller).</strong> <code>result(ticket, artifact | failure, cost, latency)</code>, <code>timeout</code>, <code>late_result</code>, <code>verdict(artifact, method, pass/fail)</code>, <code>premise_status(p)</code>, <code>retraction(source)</code>, <code>contradiction(r1, r2)</code>, <code>catalogue_change</code>, <code>price_change</code>, <code>budget_tick</code>.</p>
+<p><strong>Controller contract.</strong> <code>decide(state_view, event) → list[action]</code>. It is deterministic given the recorded state and a recorded random seed, so replaying the log reproduces it (charter Mathematics check). Its operation count is metered at <code>c_op</code>.</p>
+<hr />
+<h3>4. What the testbed must express (hand-off to the builder)</h3>
+<p>Each need is something at least one candidate cannot be written without. &quot;Stress&quot; marks needs that test the narrow-waist hypothesis (charter §4): if the kernel contracts cannot carry them without kernel changes, the contracts are wrong.</p>
+<figure class="frame"><div class="table-scroll"><table class="data">
+<thead>
+<tr>
+<th class="txt">#</th>
+<th class="txt">Need</th>
+<th class="txt">Needed by</th>
+<th class="txt">Stress</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">N1</td>
+<td class="txt">Episode launch and cancel with cap and deadline; admission writes the reserve before dispatch</td>
+<td class="txt">all</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">N2</td>
+<td class="txt"><code>propose</code> as a typed, charged LLM call whose output is data</td>
+<td class="txt">C0, C2, C3, C4, C5, C6, C7, C8, C9</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">N3</td>
+<td class="txt">Premises as objects, with two link types (<code>assumes</code>, <code>reads</code>) and PROBE episodes</td>
+<td class="txt">C0, C4, C8, C9</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">N4</td>
+<td class="txt">Decision records with outcome → consequence maps in the proposal schema</td>
+<td class="txt">C0</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">N5</td>
+<td class="txt">A proxy score per artifact, noisy, with a tunable early-signal deception and a proxy-to-true gap (overfitting)</td>
+<td class="txt">C4, C5, C6, C7</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">N6</td>
+<td class="txt">Artifact lineage and &quot;fork from artifact r&quot; (child inherits parent quality plus a heavy-tailed delta; bug states)</td>
+<td class="txt">C6, C7</td>
+<td class="txt"><strong>yes</strong>: forks must be first-class in the state and provenance contracts</td>
+</tr>
+<tr>
+<td class="txt">N7</td>
+<td class="txt">A behaviour descriptor per artifact or branch (low-dimensional; ground-truth niches in the world)</td>
+<td class="txt">C7 (C8 diversity trigger)</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">N8</td>
+<td class="txt">Per-source calibration tracking (shared shrinker)</td>
+<td class="txt">C0, C4, C5, C9</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">N9</td>
+<td class="txt">The judgment module J, and LLM decisions logged as data so replay reproduces them</td>
+<td class="txt">C1, C3 (C2 decomposition)</td>
+<td class="txt"><strong>yes</strong>: replay of LLM-decided control</td>
+</tr>
+<tr>
+<td class="txt">N10</td>
+<td class="txt">Context-growth cost (price grows with context size) and compaction with information loss q</td>
+<td class="txt">C1, C3</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">N11</td>
+<td class="txt">Nested budgets: sub-ledgers (wallets, speculation accounts) with transfers and conservation (Σ sub-ledgers ≤ B always)</td>
+<td class="txt">C9, C0 (speculation account)</td>
+<td class="txt"><strong>yes</strong>: the ledger contract must allow nested accounts</td>
+</tr>
+<tr>
+<td class="txt">N12</td>
+<td class="txt">Event subscriptions: a controller can ask to be woken on a class of state change</td>
+<td class="txt">C8, C0 (replanning triggers)</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">N13</td>
+<td class="txt">Verifier capacity (queue length visible) and verifier errors correlated by model family</td>
+<td class="txt">all (C0 reads the queue)</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">N14</td>
+<td class="txt">Contradiction and retraction events, plus provenance for flagging what saw a retracted source</td>
+<td class="txt">all must survive; C0 and C8 act on them</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">N15</td>
+<td class="txt">Exact-key observation requests (object, period, conditions, precision) so identical probes can merge</td>
+<td class="txt">C0, C9 (shared funding)</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">N16</td>
+<td class="txt">Model catalogue and price changes mid-run</td>
+<td class="txt">all (Adaptivity check)</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">N17</td>
+<td class="txt">Step-level admission inside one long agent: each step of C1's loop is an episode the kernel admits and meters</td>
+<td class="txt">C1</td>
+<td class="txt"><strong>yes</strong>: the kernel must see inside a &quot;control-<wbr>free&quot; loop to keep budget safety</td>
+</tr>
+<tr>
+<td class="txt">N18</td>
+<td class="txt">Control-compute metering at <code>c_op</code> per operation</td>
+<td class="txt">all, heaviest for C4</td>
+<td class="txt">—</td>
+</tr>
+</tbody>
+</table></div></figure>
+<hr />
+<h3>5. Reference bounds (not contestants)</h3>
+<p><strong>R0, random.</strong> On every free slot, pick uniformly:</p>
+<ul>
+<li>an episode kind among those with an admissible target;</li>
+<li>a target uniformly among admissible targets;</li>
+<li>a model uniformly from the catalogue.</li>
+</ul>
+<p>Cap: the median cap used by all tuned candidates in the scenario. VERIFY the highest-proxy unverified artifact with probability 0.2. Stop at budget exhaustion. Report the best accepted result.</p>
+<p><strong>R1, clairvoyant.</strong> Two variants; report both.</p>
+<ul>
+<li><strong>R1-param</strong> knows every hidden parameter: true V_b, premise truths, model quality and latency, verifier error rates. It does not know the random draws of individual episodes. It plays the expected-value-optimal policy, computed by dynamic programming on small instances or by a greedy upper bound on large ones (the bound is reported with its method). This is the meaningful upper bound.</li>
+<li><strong>R1-outcome</strong> also knows the episode outcomes. It is a loose ceiling, shown only to scale plots.</li>
+</ul>
+<hr />
+<h3>6. The ten candidates</h3>
+<p>Each spec has the same parts: its identity on the four axes, its state, its decision procedure, what the LLM supplies, tunable parameters (each candidate gets the same tuning budget, charter §2.4), what control costs, interface needs, predicted regimes, and evidence.</p>
+<h4>C0. v1: decision-centred controller with ordered rules (incumbent)</h4>
+<p><strong>Identity.</strong> Unit: an episode tied to an open decision of a root question. State: decision records, a premise registry with exposure and speculation accounts, commitments, choice history, provenance. Rule: admissibility filters, then a five-tier fixed order (§4). Decider: central code; LLM proposals as data.</p>
+<p><strong>State.</strong></p>
+<ul>
+<li>Decision records D_k (§2):
+<ul>
+<li>root goal;</li>
+<li>options;</li>
+<li>unknown basis (premise ids);</li>
+<li>expected artifact;</li>
+<li>outcome → consequence map over {confirm, refute, ambiguous, unexpected} (each outcome lists the actions it enables and the actions it cancels);</li>
+<li>resource cap.</li>
+</ul>
+</li>
+<li>Premise registry. For each p:
+<ul>
+<li>links to admitted and planned actions, typed <code>assumes</code> or <code>reads</code>;</li>
+<li>exposure(p) = Σ residual_reserve(a) + planned_cost(a) over actions a that assume p and are admitted or planned. This is future avoidable cost. Sums across premises are never added into a project total (§3);</li>
+<li>speculation account S(p) = spent under p + reserved under p, with limit L(p), inherited by restarts, renames and children (§3);</li>
+<li>protected verification reserve R_v(p) for refutation checks (<code>reads</code> links), usable even when L(p) is exhausted.</li>
+</ul>
+</li>
+<li>Commitments: admitted episodes with their budget and slot deadline. They are not pre-empted, except by a recorded cancellation for a changed basis, permission or project priority (§4).</li>
+<li>Choice history H, per (operation kind, model, context-size bucket): count n, success rate, cost to usable result including corrections and verification.</li>
+<li>Provenance: the context actually passed to each artifact, and its declared justification (§5).</li>
+</ul>
+<p><strong>Decision procedure (on every event).</strong></p>
+<ol>
+<li>
+<p><em>Replanning trigger.</em> The event is one of: new evidence relevant to an open decision, episode budget exhausted, constraint change, or worker failure (§4). If it is, and est_affected_spend ≥ κ·price(propose), call <code>propose</code> to update decision records. Otherwise take the direct path: continue the existing next action without a planning call. Steps priced below <code>c_direct</code> always take the direct path (§4, §9).</p>
+</li>
+<li>
+<p><em>Candidate actions A.</em> The next actions of the decision records; PROBEs for premises with unknown status; pending VERIFYs; EXPLORE episodes for new directions (from proposals).</p>
+</li>
+<li>
+<p><em>Merge.</em> PROBEs with identical exact keys (N15) become one action serving all requesters (§3). Semantic similarity only nominates candidates for a merge; it never merges by itself.</p>
+</li>
+<li>
+<p><em>Admissibility</em> (§4). An action is admissible only if all hold:</p>
+<ul>
+<li>authority holds;</li>
+<li>its inputs reference current versions;</li>
+<li>spent + reserved + cap(a) + completion reserve ≤ B;</li>
+<li>for every premise p that a assumes, S(p) + cap(a) ≤ L(p). Refutation checks draw on R_v(p) instead;</li>
+<li>if a needs a verifier, the verifier queue is shorter than Q_max (§9 backpressure);</li>
+<li>admitting a does not push any commitment past its deadline.</li>
+</ul>
+</li>
+<li>
+<p><em>Tier assignment</em> (§4 rules 1–5).</p>
+<ul>
+<li><strong>T1</strong>: resolves a flagged contradiction that blocks acceptance of affected results.</li>
+<li><strong>T2</strong>: lies on the critical path to the nearest root-goal result (dependencies ready; computed over the decision DAG with expected durations).</li>
+<li><strong>T3</strong>: a PROBE of p with exposure(p)/cost(a) ≥ θ.</li>
+<li><strong>T4</strong>: an ADVANCE of a known operation type. The package (model, context size) is argmax over packages of LCB_{0.1}(success) / E[cost to usable result], computed from H. If n &lt; n_min for every package, use the default simple package (the cheapest model declaring the capability, minimal context), then widen.</li>
+<li><strong>T5</strong>: an EXPLORE episode with cap e_cap, a whole search episode (§4 rule 5).</li>
+</ul>
+</li>
+<li>
+<p><em>Order and dispatch.</em> Sort by tier, then by the within-tier key:</p>
+<ul>
+<li>T1: number of blocked acceptances, descending;</li>
+<li>T2: slack, ascending;</li>
+<li>T3: exposure/cost, descending;</li>
+<li>T4: (number of decisions the action can change) × LCB value per cost, descending;</li>
+<li>T5: shrunk prior estimate of the new direction, descending.</li>
+</ul>
+<p>Fill free slots in that order. Anti-splitting (§4): actions are grouped by root goal and decision, and a goal contributes at most one action per tier per pass unless slots would otherwise idle. Bundles (§4): a linked bundle is admitted whole or not at all.</p>
+</li>
+<li>
+<p><em>Refutation of p.</em></p>
+<ul>
+<li>Cancel admitted actions that assume p (recorded cancellations) and release their reserves.</li>
+<li>Flag every artifact whose provenance passes through p or through a retracted source.</li>
+<li>Keep a flagged artifact only if it has a support path that avoids p. The path is checked for acyclicity, which fixes the circularity in M29.</li>
+<li>Review the rest in order: active tasks first, then by decision importance (number of downstream decisions).</li>
+<li>Keep findings tagged as independently useful (§3, §5).</li>
+</ul>
+</li>
+</ol>
+<p><strong>Interpretation switches (v1 is vague; tuning chooses).</strong></p>
+<ul>
+<li><code>t3_position ∈ {as_written: below T2, above_T2, merged_into_T2_by_ratio}</code>. M20 notes that as written, rule 3, v1's main novelty, loses to any critical-path action.</li>
+<li><code>explore_floor ρ ∈ [0, 0.3]</code>: a minimum share of slots for T5. As written, ρ = 0 (M47: no split rule, so exploration can starve).</li>
+<li><code>spec_limit_basis ∈ {as_written: cumulative spend, residual_only}</code>. M14: as written, the cap counts sunk cost.</li>
+</ul>
+<p><strong>LLM supplies (as data).</strong> Decision records and consequence maps, premise declarations and links, priors for new directions, self-estimates. Self-estimates enter T4 and T5 only through the shrinker (§4: &quot;95% success&quot; is the author's forecast).</p>
+<p><strong>Parameters.</strong> κ ∈ [1, 10]; c_direct; θ ∈ [0.5, 20]; n_min ∈ [3, 20]; L(p) as a fraction of B ∈ [0.05, 0.5]; R_v(p) size; e_cap; Q_max; ρ; the three switches.</p>
+<p><strong>Control cost.</strong> Dominated by <code>propose</code> calls, which are gated by κ. Code cost per decision is O(|A| log|A| + links).</p>
+<p><strong>Interface needs.</strong> N1–N4, N8, N11 (speculation accounts), N12–N15.</p>
+<p><strong>Predicted wins (OPEN).</strong></p>
+<ul>
+<li>Several branches depend on a few uncertain shared premises that cheap probes can settle (v1's central hypothesis, M49).</li>
+<li>Mid-run premise refutation, where cancelling dependants saves spend.</li>
+<li>Repeated operation types, where package history pays.</li>
+</ul>
+<p><strong>Predicted losses (OPEN).</strong></p>
+<ul>
+<li>Rare high-value directions that look poor early: exploration is the last tier and has no floor as written.</li>
+<li>Many cheap independent steps, where proposal and record overhead exceeds the savings (the direct path mitigates this).</li>
+<li>Worlds with no premise structure, or with LLM-declared links that are wrong or missing: v1 admits hidden semantic dependencies stay undetected (§3).</li>
+</ul>
+<p><strong>Evidence for.</strong></p>
+<ul>
+<li>v1 cites nothing for its own mechanism. It says plainly that the advantage of the combination is not established (§0, §10, §11).</li>
+<li>Closest prior art is not cited by v1:
+<ul>
+<li>truth-maintenance systems, which record justifications and assumptions so that retracting a belief withdraws exactly what depended on it (Doyle 1979, <em>A truth maintenance system</em>, Artificial Intelligence 12(3)†; de Kleer 1986, <em>An assumption-based TMS</em>, Artificial Intelligence 28(2)†). This is the logic behind the premise registry and refutation cascade;</li>
+<li>rational metareasoning (Russell &amp; Wefald 1991†): value an action by how much it can change the decision. This is the logic behind &quot;what decision change do we expect from it&quot;.</li>
+</ul>
+</li>
+<li><em>Towards a Science of Scaling Agent Systems</em> (arXiv 2512.08296): coordination benefit depends on the task. This supports v1 choosing the coordination mode per task (M04).</li>
+</ul>
+<p><strong>Evidence against.</strong></p>
+<ul>
+<li>No published evaluation of the combination exists.</li>
+<li>The audit finds no control decision fully defined: 21 policies need algorithms, and 6 mechanisms contradict v1's other rules or the charter (<code>audit_v1.md</code>).</li>
+<li>Exposure carries no probability, so v1 cannot rank probes by value of information (M11). C4 is the architecture that adds it.</li>
+<li>The quality of the dependency links depends on LLM proposals. Multi-agent failure studies find task-specification and verification failures common: 1,600+ annotated traces over 7 frameworks, with failure rates of 41–86.7% (Cemri et al. 2025, <em>Why Do Multi-Agent LLM Systems Fail?</em>, arXiv 2503.13657).</li>
+</ul>
+<hr />
+<h4>C1. Single-agent loop (mandatory control-free baseline)</h4>
+<p><strong>Identity.</strong> Unit: the whole budget, given to one agent. State: the agent's own context, plus the kernel ledger. Rule: the agent's own (simulated) judgment J. Decider: the agent. It uses one slot.</p>
+<p><strong>Decision procedure (simulated agent).</strong> Loop until the budget is gone or the agent declares done:</p>
+<ol>
+<li>One step = one episode on the current focus with the fixed model m. Context size = base + Σ history so far. Step price grows with context (N10). When the context reaches window W, compact it to W/4; each stored fact is lost with probability q (a lost refutation means the agent may keep building on a refuted premise).</li>
+<li><em>Focus.</em> If perceived progress over the last s steps is positive, continue. Otherwise switch to the known branch with the highest <em>perceived</em> promise: perceived = o·self-estimate + a·[first branch] + λ_sunk·(own spend on it) + noise σ_J. With probability p_new, the step instead proposes and tries a new direction (EXPLORE). p_new decays with time spent on the current focus.</li>
+<li><em>Verification.</em> With probability v, the agent checks its own result with the same model (errors correlated with its own, N13).</li>
+<li><em>Done</em> when the perceived quality of its best result is at least τ_done, or the budget is out.</li>
+</ol>
+<p>The kernel still admits and meters each step (N17). That is the only &quot;control&quot;, and it costs nothing beyond the kernel's ordinary metering.</p>
+<p><strong>Parameters.</strong> m, W, s, p_new, v, τ_done (tuned). The J parameters belong to the world, not the candidate.</p>
+<p><strong>Interface needs.</strong> N1, N9, N10, N13, N17.</p>
+<p><strong>Predicted wins (OPEN).</strong> Tightly sequential reasoning; small budgets; cheap independent steps where any control overhead is waste; settings where J is accurate.</p>
+<p><strong>Predicted losses (OPEN).</strong> Breadth-heavy work that parallelizes; long runs where compaction loses refutations; deceptive tails, because of anchoring and sunk cost.</p>
+<p><strong>Evidence for.</strong></p>
+<ul>
+<li><em>Towards a Science of Scaling Agent Systems</em> (Kim et al., arXiv 2512.08296, v1 Dec 2025): on sequential planning tasks every multi-agent variant tested lowered performance, by 39–70%. Coordination gives diminishing or negative returns once the single-agent baseline passes about 45%. The v3 abstract (Apr 2026) restates the range as up to −70.0% on sequential planning.</li>
+<li><em>Rethinking the Bounds of LLM Reasoning: Are Multi-Agent Discussions the Key?</em> (ACL 2024, arXiv 2402.18272): a single LLM with strong prompts nearly matches the best multi-agent discussion. Discussion wins only when the prompt has no demonstrations.</li>
+<li>Cognition, <em>Don't Build Multi-Agents</em> (Jun 2025): a practitioner argument that sharing full context in one thread avoids conflicting implicit decisions. No benchmark. A follow-up post (Apr 2026) reports multi-agent setups that now work in practice for some patterns.</li>
+</ul>
+<p><strong>Evidence against.</strong></p>
+<ul>
+<li>Anthropic, <em>How we built our multi-agent research system</em> (Jun 2025): an orchestrator with parallel subagents beat a single Claude Opus 4 agent by 90.2% on an internal research evaluation, and parallelization cut research time by up to 90% on complex queries. The post also reports roughly 15× the tokens of a chat†. This is an internal evaluation, not a public benchmark.</li>
+<li>Scaling Agent Systems: centralized coordination gives +80.9% on parallelizable financial reasoning (v1 numbers).</li>
+</ul>
+<hr />
+<h4>C2. Plain task queue (mandatory baseline)</h4>
+<p><strong>Identity.</strong> Unit: a task from an upfront list. State: a FIFO queue. Rule: first in, first out. Decider: nobody after the initial decomposition.</p>
+<p><strong>Decision procedure.</strong></p>
+<ol>
+<li>At t = 0: one <code>propose(decompose)</code> returns N tasks, each with a target direction and an episode kind (via J, with its noise).</li>
+<li>Whenever a slot is free and the queue is not empty: pop the head and launch it with the fixed model m_0 and fixed cap c_0.</li>
+<li>On a result: VERIFY once with the default method v_0. Accept on pass. On fail, requeue at the tail, up to r retries; then drop the task.</li>
+<li>When the queue is empty and budget remains: <code>propose(next_batch)</code> from a summary of accepted results returns up to N more tasks. Stop when the budget is out or the proposal comes back empty.</li>
+<li>No cancellation, priorities, premise tracking or reallocation. A retraction or refutation event flags artifacts for the record but changes nothing in the queue.</li>
+</ol>
+<p><strong>Variant (same candidate, <code>dag=true</code>).</strong> The decomposition returns a DAG. Step 2 pops the first <em>ready</em> task. This is LLMCompiler-style planned parallel dispatch.</p>
+<p><strong>Parameters.</strong> N, c_0, m_0, r, <code>dag</code>.</p>
+<p><strong>Interface needs.</strong> N1, N2, N9 (decomposition), N13.</p>
+<p><strong>Predicted wins (OPEN).</strong> Many cheap independent tasks known upfront; near-zero control overhead. This is the floor the charter's Economy check compares against.</p>
+<p><strong>Predicted losses (OPEN).</strong> Anything adaptive: refuted premises keep consuming budget; heavy tails are never followed up.</p>
+<p><strong>Evidence for.</strong> LLMCompiler (Kim et al., ICML 2024, arXiv 2312.04511): a planner emits a task DAG and a fetching unit dispatches ready tasks in parallel. It reports up to 3.7× lower latency, up to 6.7× lower cost and up to about 9% higher accuracy than ReAct on function-calling benchmarks.</p>
+<p><strong>Evidence against.</strong> Scaling Agent Systems: &quot;independent&quot; agents that only aggregate at the end amplify errors 17.2×, against 4.4× for centralized coordination (v1/v2 numbers). C2 verifies each task, which partly mitigates this, but it never re-plans on errors.</p>
+<hr />
+<h4>C3. LLM orchestrator and workers (dominant practice)</h4>
+<p><strong>Identity.</strong> Unit: a subtask handed out by a lead LLM. State: the lead's task ledger (facts, guesses, plan) and progress ledger, as in Magentic-One. Rule: LLM judgment (J). Decider: the central LLM.</p>
+<p><strong>Decision procedure (rounds).</strong></p>
+<ol>
+<li>Each round, one lead call is made. It is charged as control, with context = ledger + worker summaries (N10). From J it returns:
+<ul>
+<li>up to k subtasks, each with target, kind, model and cap;</li>
+<li>which results to VERIFY;</li>
+<li>whether to accept;</li>
+<li>whether to re-plan;</li>
+<li>whether to stop.
+Caps follow J's perceived difficulty with noise σ_J.</li>
+</ul>
+</li>
+<li>The workers run in parallel and return summaries. Each fact survives summarization with probability 1 − q_sum.</li>
+<li><em>Outer loop.</em> If no perceived progress for s rounds, re-plan: rewrite the task ledger with one more lead call.</li>
+<li>Acceptance follows J. An optional rule forces VERIFY before accept (switch <code>verify_before_accept</code>).</li>
+<li>Every lead output is logged as data, so replay reproduces the run (N9).</li>
+</ol>
+<p><strong>Parameters.</strong> k ∈ [1, 8]; lead model; worker model; s; summary length; <code>verify_before_accept</code>.</p>
+<p><strong>Interface needs.</strong> N1, N2, N9, N10, N13.</p>
+<p><strong>Why it is in the set.</strong> It is what most deployed systems do. It tests the charter's Mathematics rule directly: does keeping control out of free-form LLM judgment cost decision quality or money?</p>
+<p><strong>Predicted wins (OPEN).</strong> Breadth-first research that parallelizes; regimes where J is accurate; tasks where decomposition quality dominates.</p>
+<p><strong>Predicted losses (OPEN).</strong> Long runs where the lead's context cost grows; miscalibrated J; premise refutations that are lost in summaries.</p>
+<p><strong>Evidence for.</strong></p>
+<ul>
+<li>Anthropic's research system: +90.2% over a single agent on an internal evaluation (see C1).</li>
+<li>Magentic-One (Microsoft, Nov 2024): orchestrator with task and progress ledgers. It reports 38% on GAIA, 32.8% on WebArena and 27.7% on AssistantBench, competitive with specialized systems without per-benchmark tuning.</li>
+<li>Scaling Agent Systems: centralized coordination contains error amplification (4.4× against 17.2× for independent agents).</li>
+</ul>
+<p><strong>Evidence against.</strong></p>
+<ul>
+<li>It fails the charter's Mathematics property by construction: control is free-form judgment, replayable only from logged outputs.</li>
+<li>Verbalized LLM confidence tends to be overconfident (Xiong et al., <em>Can LLMs Express Their Uncertainty?</em>, ICLR 2024).</li>
+<li>Multi-agent failure taxonomy: system design 44.2%, inter-agent misalignment 32.3%, task verification 23.5% of failures (Cemri et al. 2025, as summarized by the source page).</li>
+<li>LLM agents acting as market deciders showed severe first-proposal bias, 10–30× advantages for response speed over quality (<em>Magentic Marketplace</em>, MSR-TR-2025-50 / arXiv 2510.25779). That is evidence about LLM decision biases in general (ARGUED transfer).</li>
+</ul>
+<hr />
+<h4>C4. Bayesian value-of-information index controller</h4>
+<p><strong>Identity.</strong> Unit: one computation or observation (any episode). State: explicit posterior beliefs over branch values, premise truth and verifier error. Rule: pick the action with the highest expected value of information per unit cost; stop when none is worth its cost. Decider: central code.</p>
+<p>This is v1's intent (&quot;what decision change do we expect&quot;) made numerical. Unlike C0 it carries probabilities, not only exposure.</p>
+<p><strong>State.</strong></p>
+<ul>
+<li><em>Branch value.</em> log V_b ~ Normal-Gamma posterior, updated from proxy signals. An ADVANCE at stage t yields y = log V_b + ε_t with ε_t ~ N(δ_t, σ_t²). δ_t is a learned early-signal bias: deception is modelled, not assumed away.</li>
+<li><em>New-branch prior.</em> G = the distribution of values of newly explored branches, fitted from completed branches as a heavy-tailed (log-normal or generalized Pareto) fit. This drives the infinite-armed exploration term.</li>
+<li><em>Premises.</em> p ~ Beta(α, β), initialized from the shrunk LLM prior. PROBE accuracy has its own Beta posterior. P(b valid) = Π over p ∈ assumes(b) of P(p) (independence approximation, stated).</li>
+<li><em>Verifiers.</em> False-pass and false-fail rates per method and model family, as Beta posteriors.</li>
+</ul>
+<p><strong>Objective.</strong> Maximize E[max over accepted b of V_b] − λ·spend under the hard budget B. λ is set by the remaining budget, for example from a simple dual-ascent update each budget tick.</p>
+<p><strong>Decision procedure (on every event, for each free slot).</strong></p>
+<ol>
+<li>For each admissible candidate action a, compute its index I(a) = VOI(a) / E[cost(a)].
+<ul>
+<li><strong>ADVANCE(b, m):</strong> VOI = E[max(μ*<em>{−b}, μ_b′)] − max(μ*</em>{−b}, μ_b), where μ is P(valid)·E[V] and μ_b′ is the posterior after a. This is the knowledge gradient for the max, by Monte Carlo with M samples.</li>
+<li><strong>PROBE(p):</strong> the same quantity, propagated through <em>every</em> branch that assumes p. Shared premises get high VOI automatically when many branches hang on them <em>and</em> P(p) is uncertain. This is v1's §3 idea with the missing probability (M11).</li>
+<li><strong>VERIFY(r):</strong> the expected loss avoided by not accepting a false result, plus the value of updating the verifier posterior.</li>
+<li><strong>EXPLORE:</strong> the VOI of drawing a fresh branch from G.</li>
+</ul>
+</li>
+<li><strong>Index type (switch).</strong>
+<ul>
+<li><code>KG</code>: one-step myopic.</li>
+<li><code>weitzman</code>: treat each branch's next stage as a Pandora box with reservation value σ solving E[(X − σ)^+] = c, then pick the highest σ (Weitzman 1979). This corrects KG's myopia under heavy tails.</li>
+<li><code>gittins_approx</code>: a stage-wise Gittins approximation.</li>
+</ul>
+</li>
+<li><em>Batch.</em> For K slots, select greedily: after choosing a, fantasize its outcome at the posterior mean (&quot;believer&quot;), recompute, choose again.</li>
+<li><em>Stop / idle</em> when max over a of I(a) &lt; λ (metareasoning stop: computation is not worth its cost).</li>
+<li><em>Retraction or refutation.</em> Update posteriors and recompute. Cancel admitted actions whose remaining VOI per cost falls below λ (recorded cancellation). Sunk cost never enters, because the index looks only forward.</li>
+</ol>
+<p><strong>LLM supplies (as data).</strong> Priors for new branches and premises; premise links; nothing else. All of it goes through the shrinker.</p>
+<p><strong>Parameters.</strong> Prior strength; M ∈ [64, 1024]; index type; λ schedule; calibration window; family for G.</p>
+<p><strong>Control cost.</strong> Compute O(|A|·M·|affected branches|) per decision, charged at <code>c_op</code> (N18). This is the candidate most at risk on the Economy check.</p>
+<p><strong>Interface needs.</strong> N1–N3, N5, N8, N13, N14, N18.</p>
+<p><strong>Predicted wins (OPEN).</strong> Shared uncertain premises; heterogeneous costs; regimes where the model is roughly right; budgets tight enough that stopping matters.</p>
+<p><strong>Predicted losses (OPEN).</strong> Misspecification: correlated premises, a wrong tail family, early signals deceptive in ways the δ_t model does not capture. Garbage priors from miscalibrated LLMs early in a run. Very cheap steps, where computing the index costs more than the step.</p>
+<p><strong>Evidence for.</strong></p>
+<ul>
+<li>Gittins index policy: optimal for independent arms when only one evolves at a time (Gittins 1979, JRSS-B; Gittins &amp; Jones 1979, Biometrika).</li>
+<li>Weitzman 1979, <em>Optimal Search for the Best Alternative</em> (Econometrica 47(3)): a reservation-price rule is optimal for searching among alternatives with costs to &quot;open&quot; them. Weber's lecture notes list &quot;looking for a research project to focus upon&quot; as an application.</li>
+<li>Knowledge-gradient policies (Frazier, Powell &amp; Dayanik 2008†).</li>
+<li>Rational metareasoning (Russell &amp; Wefald 1991†). Applied to LLMs: De Sabbata et al., <em>Rational Metareasoning for Large Language Models</em> (arXiv 2410.05563, 2024), which trains with a value-of-computation reward that penalizes unnecessary reasoning.</li>
+</ul>
+<p><strong>Evidence against.</strong></p>
+<ul>
+<li>The optimality theorems assume independence and known priors. Research branches share premises and priors come from miscalibrated LLMs.</li>
+<li>Snell et al., <em>Scaling LLM Test-Time Compute Optimally</em> (arXiv 2408.03314, ICLR 2025): compute allocation by prompt difficulty helps, but estimating difficulty itself cost thousands of samples per question in their oracle setup. Estimation cost can eat the gain (the Economy property).</li>
+</ul>
+<hr />
+<h4>C5. Extreme-bandit portfolio with successive halving</h4>
+<p><strong>Identity.</strong> Unit: a branch, funded in rungs of budget. State: per-branch rung, spend and score history. Rule: asynchronous successive halving (promote the top 1/η of each rung), with Hyperband brackets to hedge how far early scores can be trusted. Decider: central code. Premises are ignored.</p>
+<p><strong>Decision procedure (ASHA with brackets, per free slot).</strong></p>
+<ol>
+<li>Rungs r_k = r_0·η^k for k = 0..k_max, with r_{k_max} = R (budget per branch to &quot;completion&quot;).</li>
+<li>Brackets s = 0..s_max, each with its own r_0^(s) = R·η^(−s). Slots are assigned to brackets round-robin. Bracket s = 0 gives every branch the full R with no early stopping. This is the exploration guarantee: a fixed share of branches is never killed on early signal, so deceptive-but-good branches survive at a known rate.</li>
+<li>Within a bracket, when a slot frees:
+<ul>
+<li>if some branch in rung k is in the top ⌊n_k/η⌋ of the branches that completed rung k and has not been promoted, promote it: ADVANCE episodes until r_{k+1} is spent;</li>
+<li>otherwise start a new branch at rung 0 (EXPLORE via <code>propose</code>).</li>
+</ul>
+</li>
+<li>Ranking statistic (switch): <code>max</code> (best observed proxy score, the extreme-bandit objective that suits &quot;find the best single result&quot;), <code>mean</code>, or <code>ucb_max</code>.</li>
+<li>VERIFY: the top-k branches by statistic before acceptance, and any branch whose score jumps by more than z standard deviations.</li>
+<li>Refutation or retraction: a branch whose accepted artifact is invalidated drops to its last valid score. No premise reasoning.</li>
+</ol>
+<p><strong>Parameters.</strong> η ∈ {2, 3, 4}; R; s_max; statistic; k; z.</p>
+<p><strong>Control cost.</strong> Negligible: a sort per rung.</p>
+<p><strong>Interface needs.</strong> N1, N2, N5, N8 (optional), N13.</p>
+<p><strong>Predicted wins (OPEN).</strong> Many independent candidate directions with informative early signals; heavy tails when the <code>max</code> statistic is used; cheap control.</p>
+<p><strong>Predicted losses (OPEN).</strong> Shared premises (it cannot exploit them, and refutation hits many branches at once); strongly deceptive early signals (only bracket 0 protects them); work that needs refinement lineage (C6's niche).</p>
+<p><strong>Evidence for.</strong></p>
+<ul>
+<li>Hyperband (Li, Jamieson, DeSalvo, Rostamizadeh, Talwalkar, JMLR 18(185), 2018): hyperparameter optimization as a pure-exploration, infinite-armed bandit with adaptive early stopping.</li>
+<li>ASHA (Li et al., MLSys 2020): the asynchronous, massively parallel variant. Its authors report effectiveness against random search, PBT, BOHB and Vizier on hundreds of problems.</li>
+<li>Max K-armed bandit (Cicirello &amp; Smith, AAAI 2005): maximize the best single sample. The optimal allocation to the observed-best arm grows double-exponentially.</li>
+<li><em>Extreme bandits</em> (Carpentier &amp; Valko, NeurIPS 2014): regret against the heaviest-tailed source.</li>
+</ul>
+<p><strong>Evidence against.</strong> It rests on the assumption that early rank predicts final rank. Its evidence comes from hyperparameter tuning, not LLM research. The max-bandit guarantees need distributional assumptions (for example, a known tail family).</p>
+<hr />
+<h4>C6. Tree search over artifacts (UCT or greedy)</h4>
+<p><strong>Identity.</strong> Unit: one expansion of a tree node (apply an operator to an artifact). State: a lineage tree. Each node holds an artifact, its parent, the operator, the proxy score, a buggy flag, visits N and value Q. Rule: UCT with progressive widening, or AIDE-style greedy. Decider: central code.</p>
+<p><strong>Decision procedure (per free slot).</strong></p>
+<ul>
+<li><strong><code>policy = greedy</code></strong> (AIDE):
+<ul>
+<li>if the number of drafts is below n_draft, DRAFT (EXPLORE a new root child);</li>
+<li>else, with probability p_debug, DEBUG a buggy leaf with depth &lt; d_max;</li>
+<li>else IMPROVE the best node by proxy score (ADVANCE forking that artifact, N6).</li>
+</ul>
+</li>
+<li><strong><code>policy = uct</code></strong>:
+<ul>
+<li>descend from the root by argmax of Q̄ + c·√(ln N_parent / N_child). At each node, a &quot;new child&quot; option is allowed while N_children &lt; k_w·N^α (progressive widening);</li>
+<li>expand with IMPROVE, DRAFT or DEBUG;</li>
+<li>evaluate the proxy;</li>
+<li>back up the proxy score as mean or max (switch).</li>
+</ul>
+</li>
+<li><strong>Final selection</strong> (switch <code>final</code>):
+<ul>
+<li><code>proxy</code>: best node by proxy;</li>
+<li><code>reverify_top_k</code>: re-evaluate the top k with an independent VERIFY and pick the best verified. This is the AIRA remedy for proxy overfitting.</li>
+</ul>
+</li>
+<li>Refutation or retraction: mark the subtree under an invalidated artifact as invalid, which sets Q to its re-scored value. Siblings are untouched.</li>
+</ul>
+<p><strong>Parameters.</strong> <code>policy</code>; n_draft; p_debug; d_max; c; k_w; α; backup; <code>final</code>; k.</p>
+<p><strong>Control cost.</strong> Small: tree statistics.</p>
+<p><strong>Interface needs.</strong> N1, N2, N5, N6 (stress), N13, N14.</p>
+<p><strong>Predicted wins (OPEN).</strong> Work refined by iterative improvement against a usable proxy (code, models, measurements).</p>
+<p><strong>Predicted losses (OPEN).</strong> No numeric proxy; a large proxy-to-true gap; shared premises across subtrees.</p>
+<p><strong>Evidence for.</strong></p>
+<ul>
+<li>AIDE (arXiv 2502.13138): ML engineering as tree search over code. In MLE-bench (arXiv 2410.07095), GPT-4o with AIDE won medals on 8.7% of tasks against 4.4% for OpenHands and 0.8% for MLAB, with similar numbers of valid submissions. AIDE is purpose-built for Kaggle, and that comparison does not isolate the tree from the rest of the scaffold.</li>
+<li>AIRA-dojo (Toledo et al., NeurIPS 2025, arXiv 2507.02554): improved operators raised the greedy medal rate from 39.8% to 45.5% (DeepSeek-R1). The best search-plus-operator pairing reached 47.7% medals on MLE-bench lite, against 39.6% before.</li>
+<li>AI Scientist-v2 (Sakana, 2025): agentic tree search with an experiment manager. One of three fully AI-generated workshop submissions was accepted at an ICLR 2025 workshop (scores 6, 6, 7).</li>
+<li>AFlow (arXiv 2410.10762) uses an MCTS variant offline to search workflows.</li>
+</ul>
+<p><strong>Evidence against.</strong></p>
+<ul>
+<li>AIRA-dojo: with AIDE's operators, MCTS and evolutionary search gave <em>no</em> advantage over greedy; the operators were the bottleneck.</li>
+<li>AIRA-dojo also found systematic overfitting to the proxy. Searching with the test score instead of validation raised medal rates by 9.4–16.6% depending on the agent. Choosing the final node by test score alone gave +9–13 points, and validation-reported gains kept rising while test performance plateaued over 24 hours.</li>
+<li>AI Scientist-v2's authors report hallucinated citations and weak novel hypotheses, and say verifying outputs takes a lot of time. An independent evaluation of the first AI Scientist found mixed results, including novelty misjudged by keyword search (Beel, Kan &amp; Baumgart, ACM SIGIR Forum 2025).</li>
+</ul>
+<hr />
+<h4>C7. Quality-diversity evolutionary archive</h4>
+<p><strong>Identity.</strong> Unit: one mutation and evaluation of a parent sampled from an archive. State: an archive mapping each niche cell (binned behaviour descriptor, N7) to its elite artifact and score, split into islands. Rule: sample a niche, mutate with an LLM, evaluate, keep the result if it is the best in its niche. Decider: central code.</p>
+<p><strong>Decision procedure (per free slot).</strong></p>
+<ol>
+<li>Choose island i round-robin.</li>
+<li>Parent selection (switch):
+<ul>
+<li><code>uniform</code>: uniform over filled cells of island i (MAP-Elites);</li>
+<li><code>softmax</code>: score-weighted softmax with temperature T (FunSearch / AlphaEvolve style).
+Add k_insp &quot;inspiration&quot; elites from other cells to the context.</li>
+</ul>
+</li>
+<li>Mutation: ADVANCE forking the parent (N6). The model is the cheap one with probability p_cheap, else the strong one (AlphaEvolve mixes a fast and a strong model).</li>
+<li>Novelty rejection (switch, ShinkaEvolve style): if the proposed child's descriptor lies within distance ε of the parent and of existing elites, skip it. The check costs a <code>propose</code> but saves the episode.</li>
+<li>On the result:
+<ul>
+<li>evaluate the proxy (cheap evaluator, N5) and compute the descriptor;</li>
+<li>insert the child if its cell is empty or it beats the elite;</li>
+<li>every G evaluations, reset the worst half of the islands, seeded from the elites of the others.</li>
+</ul>
+</li>
+<li>VERIFY the elites of the top-k cells before acceptance.</li>
+<li>Refutation or retraction: invalid elites are removed and the cell falls back to the best valid artifact on record.</li>
+</ol>
+<p><strong>Exploration guarantee (ARGUED; PROVEN-able in Stage 2).</strong> Under <code>uniform</code>, each filled cell is chosen with probability ≥ 1/|cells| per iteration. An elite is only ever replaced by a better artifact in the same niche. So a niche whose early elite scores poorly is never abandoned. This is the strongest built-in exploration guarantee in the set, and it bears directly on the Scientific-productivity property.</p>
+<p><strong>Parameters.</strong> Descriptor binning; number of islands; G; parent rule and T; k_insp; p_cheap; ε; k.</p>
+<p><strong>Control cost.</strong> Small, plus novelty-check proposals when enabled.</p>
+<p><strong>Interface needs.</strong> N1, N2, N5, N6 (stress), N7, N13, N14.</p>
+<p><strong>Predicted wins (OPEN).</strong> Deceptive heavy-tail landscapes with a cheap automatic evaluator; problems where diversity of approaches matters.</p>
+<p><strong>Predicted losses (OPEN).</strong> Expensive or noisy evaluation, which covers most research steps; tight budgets, since QD needs many iterations; shared premises.</p>
+<p><strong>Evidence for.</strong></p>
+<ul>
+<li>FunSearch (Romera-Paredes et al., Nature 2023): evolving programs with an LLM found a 512-point cap set in F₃⁸, larger than previously known.</li>
+<li>AlphaEvolve (Google DeepMind, May 2025; white paper arXiv 2506.13131): an evolutionary coding agent with automatic evaluators found an algorithm for multiplying 4×4 complex matrices with 48 scalar multiplications, improving on Strassen's 1969 construction, among other results.</li>
+<li>ShinkaEvolve (Sakana, ICLR 2026, arXiv 2509.19349): targets sample inefficiency with parent sampling, code-novelty rejection and similar devices.</li>
+<li>Novelty search (Lehman &amp; Stanley, Evolutionary Computation 2011, &quot;Abandoning Objectives&quot;): on deceptive problems, searching for novelty alone can beat objective-driven search.</li>
+<li>MAP-Elites (Mouret &amp; Clune, arXiv 1504.04909) introduced elites per niche.</li>
+</ul>
+<p><strong>Evidence against.</strong></p>
+<ul>
+<li>Every one of these successes needed a cheap, automatic, trustworthy evaluator.</li>
+<li>ShinkaEvolve's own abstract says code evolution typically needs thousands of samples.</li>
+<li>AlphaEvolve's public results notebook lists only the instances where it beat the state of the art; instances where it matched are excluded. That is a selection caveat on reading its success rate.</li>
+<li>Reward hacking of imperfect evaluators is a known risk (ARGUED).</li>
+</ul>
+<hr />
+<h4>C8. Blackboard with opportunistic scheduling</h4>
+<p><strong>Identity.</strong> Unit: one knowledge-source activation. State: a layered shared blackboard, with entries carrying credibility, value estimate and links, plus an agenda of activation records (KSARs). Rule: state changes trigger knowledge sources, a rating function orders their activations, and a focus set bounds attention. Decider: knowledge sources propose themselves (data-driven); a central scheduler rates.</p>
+<p><strong>Blackboard levels.</strong> L0 premises, L1 observations, L2 hypotheses and directions, L3 results, L4 syntheses. Each entry has credibility (from verification), a value estimate (shrunk), links, and provenance.</p>
+<p><strong>Knowledge sources</strong> (a fixed declared set; new ones are added by adapter, which is the Adaptivity route):</p>
+<figure class="frame"><div class="table-scroll"><table class="data">
+<thead>
+<tr>
+<th class="txt">Source</th>
+<th class="txt">Trigger</th>
+<th class="txt">What it launches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">Explorer</td>
+<td class="txt">L2 diversity below δ, or no new direction for t_e</td>
+<td class="txt">EXPLORE</td>
+</tr>
+<tr>
+<td class="txt">Advancer</td>
+<td class="txt">An L2 entry with credibility ≥ c_min and open work</td>
+<td class="txt">ADVANCE</td>
+</tr>
+<tr>
+<td class="txt">Prober</td>
+<td class="txt">An L0 premise with ≥ n_dep dependants and unknown status</td>
+<td class="txt">PROBE</td>
+</tr>
+<tr>
+<td class="txt">Verifier</td>
+<td class="txt">An unverified L3 entry</td>
+<td class="txt">VERIFY</td>
+</tr>
+<tr>
+<td class="txt">Resolver</td>
+<td class="txt">A contradiction between entries</td>
+<td class="txt">VERIFY or PROBE on both sides</td>
+</tr>
+<tr>
+<td class="txt">Synthesizer</td>
+<td class="txt">Enough verified L3 entries for a root question</td>
+<td class="txt">SYNTHESIZE</td>
+</tr>
+</tbody>
+</table></div></figure>
+<p><strong>Decision procedure.</strong></p>
+<ol>
+<li>On every blackboard change (N12), match triggers and create KSARs for the new matches.</li>
+<li>rating(KSAR) = w_1·importance(target) + w_2·reliability(KS) + w_3·focus(target) − w_4·E[cost].
+<ul>
+<li>importance = value × credibility × (1 + number of dependants);</li>
+<li>reliability = the source's tracked success rate;</li>
+<li>focus = 1 if the target is in the focus set F (the top-F L2 hypotheses by importance, recomputed each tick), else 0.</li>
+</ul>
+</li>
+<li>Dispatch the top-K admissible KSARs. Discard KSARs older than an age limit.</li>
+<li>Variant (switch <code>volunteer</code>, after Salemi et al.): the scheduler posts a request and sources whose capability matches volunteer. The scheduler never assigns a request to a named source.</li>
+</ol>
+<p><strong>Parameters.</strong> w_1..w_4; δ; t_e; c_min; n_dep; F; age limit; <code>volunteer</code>.</p>
+<p><strong>How it differs from C0.</strong> No decision records or consequence maps; no exposure or speculation accounting; control is triggered by data (opportunistic) rather than by a fixed priority order over decisions.</p>
+<p><strong>Interface needs.</strong> N1, N2, N3, N12, N13, N14.</p>
+<p><strong>Predicted wins (OPEN).</strong> Heterogeneous work where the right next step depends on what just appeared; adding new kinds of work (new sources) without changing control.</p>
+<p><strong>Predicted losses (OPEN).</strong> Large state, where the number of activations explodes; weight sensitivity, so tuning may decide the outcome.</p>
+<p><strong>Evidence for.</strong></p>
+<ul>
+<li>Hearsay-II (Erman et al., ACM Computing Surveys 1980): independent knowledge sources communicating through a blackboard integrated diverse knowledge under uncertainty. Its focus-of-attention scheduler supported best-first, bottom-up and top-down policies by changing parameters (Hayes-Roth &amp; Lesser, IJCAI 1977).</li>
+<li>BB1 (Hayes-Roth, Artificial Intelligence 1985): control itself as blackboard reasoning.</li>
+<li>LLM blackboard system (Salemi et al., arXiv 2510.01285; Google Research): 13–57% relative improvement in end-to-end task success over RAG and master–slave baselines on data-discovery tasks, and up to 9% relative gain in F1.</li>
+</ul>
+<p><strong>Evidence against.</strong></p>
+<ul>
+<li>The topology index summarizing Salemi et al. notes it cost more per question than the master–slave baseline, and was tested only by its proposers, only on data-lake discovery.</li>
+<li>Carver &amp; Lesser (UMass): blackboards are usually applied to combinatorially explosive problems and need explicit control; running every applicable activation is intractable.</li>
+<li>The rating weights have no decision-theoretic grounding.</li>
+</ul>
+<hr />
+<h4>C9. Internal market (auctions, wallets, pay on accepted results)</h4>
+<p><strong>Identity.</strong> Unit: slot time bought at auction. State: wallets per agent (branch agents and service agents for probing and verifying), prices, contracts. Rule: sealed-bid second-price auctions for slots; payment flows from accepted results back along contracts. Decider: distributed. Agents bid by a defined rule, not by LLM judgment: the LLM supplies only value estimates.</p>
+<p><strong>Decision procedure.</strong></p>
+<ol>
+<li><em>Endowment.</em> The exploration fund holds φ·B and seeds each new branch agent with e_0. The prize pool holds the rest. All wallets are sub-ledgers of B (N11), so Σ wallets + Σ reserves + spent ≤ B is an invariant.</li>
+<li><em>Auction</em> whenever a slot frees. Every agent with an actionable episode bids b_i = min(w_i, β·Ẽ_i[reward of the episode]), where Ẽ is shrunk. The highest bidder wins and pays the second price. The episode's actual cost is charged to its wallet. The clearing premium (second price − cost, if positive) returns to the exploration fund.</li>
+<li><em>Rewards.</em> When the kernel accepts a result, the prize pool pays its producing agent R(v̂) = ρ·(verified value estimate), capped by the pool. The agent pays its suppliers (probes, verifications, artifacts it used) per their contracts (bucket-brigade credit assignment).</li>
+<li><em>Public goods.</em> A PROBE of premise p is funded by pledges from agents that assume p. It launches when the pledges cover its cost (provision point). This is v1's shared-premise idea in decentralized form, and it exposes free-riding.</li>
+<li><em>Verification as a service.</em> Verifier agents stake s on a &quot;pass&quot;. The stake is forfeited if the result is later refuted.</li>
+<li><em>Bankruptcy.</em> An agent whose wallet falls below the cheapest episode is retired. Its branch stays on record and can be re-seeded from the exploration fund.</li>
+</ol>
+<p><strong>Parameters.</strong> φ ∈ [0.05, 0.5]; e_0; β; ρ; stake s; auction period.</p>
+<p><strong>Control cost.</strong> O(number of bidders) per auction, plus <code>propose</code> calls for value estimates.</p>
+<p><strong>Interface needs.</strong> N1, N2, N3, N8, N11 (stress), N13, N15.</p>
+<p><strong>Predicted wins (OPEN).</strong> Many agents with private, reasonably calibrated information; changing prices (it adapts through bids); fair priority between projects.</p>
+<p><strong>Predicted losses (OPEN).</strong> Miscalibrated estimates (bids lose meaning); public-goods under-provision for shared premises (ARGUED, a standard result in economics); credit-assignment delays over long chains.</p>
+<p><strong>Evidence for.</strong></p>
+<ul>
+<li>Contract Net Protocol (Smith, IEEE Trans. Computers 1980): negotiation-based task distribution among nodes.</li>
+<li>Hayek machine (Baum, Machine Learning 1999; Baum &amp; Durdanovic 2000): an economy of agents with auctions and property rights learned harder Blocks World problems than earlier learning methods.</li>
+</ul>
+<p><strong>Evidence against.</strong></p>
+<ul>
+<li><em>Magentic Marketplace</em> (Microsoft Research, Oct 2025): LLM agents in two-sided markets degrade sharply with scale. Every model showed severe first-proposal bias: 80–100% of agents accepted the first proposal, and speed beat quality by 10–30×. In this candidate agents bid by rule, so the bias enters only through estimates.</li>
+<li>Bucket-brigade credit assignment in classifier systems is known to be slow and unstable over long chains (ARGUED, from the classifier-system literature†).</li>
+</ul>
+<hr />
+<h3>7. Cross-cutting evidence that bears on several candidates</h3>
+<ol>
+<li><strong>Coordination depends on the task.</strong> Scaling Agent Systems (v3, Apr 2026: 260 configurations, six benchmarks, three LLM families) predicts the best architecture for 87% of held-out configurations from measured task properties. This supports making architecture a per-task policy behind the kernel's contracts, not a frozen choice: the narrow-waist hypothesis (ARGUED).</li>
+<li><strong>Operators can matter more than search.</strong> AIRA-dojo found the search policy made no difference until operators improved. Transfer: in the testbed, worker quality (the simulated operators) must vary as a regime parameter, or the tournament may crown a controller for a world it never stressed (ARGUED).</li>
+<li><strong>Proxies overfit.</strong> AIRA-dojo's validation/test gap, plus correlated errors among LLM judges, imply that a controller that selects hard on a proxy will over-select false winners. Goel et al., <em>Great Models Think Alike and this Undermines AI Oversight</em>, ICML 2025: LLM-as-judge scores favour similar models, and errors grow more similar as capability grows. The testbed must model verifier errors correlated by model family (N13).</li>
+<li><strong>Package choice has huge variance.</strong> NOMA's 10-agent pipeline sampled 10,000 model and engine plans under a fixed topology: cost spread 153×, latency 5×, quality 25%. Routing deserves its own factor in the design (section 2).</li>
+<li><strong>LLM self-confidence is unreliable</strong> (Xiong et al. 2024). Every candidate that consumes estimates needs the shared shrinker. A regime where it has little history (cold start) is a fair test of all of them.</li>
+</ol>
+<hr />
+<h3>8. Pairwise distinctness check</h3>
+<figure class="frame"><div class="table-scroll"><table class="data">
+<thead>
+<tr>
+<th class="txt">Pair</th>
+<th class="txt">Differs on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">C0 vs C4</td>
+<td class="txt">Rule (ordered tiers vs VOI index); state (exposure without probability vs posteriors)</td>
+</tr>
+<tr>
+<td class="txt">C0 vs C8</td>
+<td class="txt">Rule (fixed order over decisions vs triggered activations with a rating); state (decision records vs layered blackboard); decider (sources self-propose)</td>
+</tr>
+<tr>
+<td class="txt">C4 vs C5</td>
+<td class="txt">State (full posterior with premises vs per-branch scores); unit (any action vs branch rung)</td>
+</tr>
+<tr>
+<td class="txt">C5 vs C6</td>
+<td class="txt">State (flat portfolio vs lineage tree); unit (branch rung vs node expansion)</td>
+</tr>
+<tr>
+<td class="txt">C6 vs C7</td>
+<td class="txt">State (tree vs niche archive); rule (UCT or greedy vs niche sampling with elitist replacement)</td>
+</tr>
+<tr>
+<td class="txt">C1 vs C3</td>
+<td class="txt">Unit (one agent, whole budget vs subtasks); parallelism; decider (self vs lead)</td>
+</tr>
+<tr>
+<td class="txt">C2 vs C3</td>
+<td class="txt">Rule (FIFO vs LLM judgment each round)</td>
+</tr>
+<tr>
+<td class="txt">C9 vs all</td>
+<td class="txt">Decider (distributed); state (wallets and prices)</td>
+</tr>
+</tbody>
+</table></div></figure>
+<p>Hybrids (for example, C0's premise registry inside C4, or C7's archive under C5's bracket 0) come only after the tournament, as a regime-map follow-up. They are not entrants now, so each family is tested pure.</p>
+<hr />
+<h3>9. Citation check: the eight sources v1 cites</h3>
+<p>Each source was opened on 1 Dec 2026, through its arXiv abstract page or URL, plus a search. &quot;Exists&quot; means the link resolves to the work named. &quot;Verdict&quot; judges what v1 uses it for against what the source says.</p>
+<figure class="frame full"><div class="table-scroll"><table class="data many" style="--cols:7">
+<thead>
+<tr>
+<th>#</th>
+<th class="txt">v1 §</th>
+<th class="txt">Source as cited</th>
+<th class="txt">Exists, and what it is</th>
+<th class="txt">What v1 uses it for</th>
+<th class="txt">What the source says</th>
+<th class="txt">Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td class="txt">§1</td>
+<td class="txt"><a href="https://arxiv.org/abs/2512.08296">Towards a Science of Scaling Agent Systems</a></td>
+<td class="txt">Yes. Kim, Gu, Park et al. (Google Research and others); arXiv preprint, v1 9 Dec 2025, v3 8 Apr 2026</td>
+<td class="txt">Coordination's effect depends on the task and resources, so the mode is chosen by the work</td>
+<td class="txt">Controlled study of five architectures (single agent; independent, centralized, decentralized, hybrid multi-agent). Gains range from +80.8% on decomposable financial reasoning to −70% on sequential planning; architecture-task fit decides</td>
+<td class="txt"><strong>Accurate.</strong> Caveats: preprint; headline numbers changed between versions (v1: 180 configurations, 4 benchmarks, R² 0.513; v3: 260 configurations, 6 benchmarks, R² 0.373). It also counts as evidence for the single-agent baseline (C1)</td>
+</tr>
+<tr>
+<td>2</td>
+<td class="txt">§5</td>
+<td class="txt"><a href="https://arxiv.org/abs/2508.04903">RCR-Router</a></td>
+<td class="txt">Yes. Liu et al.; arXiv v1 Aug 2025, v5 Nov 2026. The title changed to <em>RCR-Router: Role-Conditioned Context Routing for Resource-Efficient Multi-Agent LLM Systems</em>; listed in ACL Anthology Findings of EMNLP 2026</td>
+<td class="txt">Memory selection by role and budget is already studied; v1's addition is linking selection to provenance and revision cost</td>
+<td class="txt">Role- and stage-conditioned, token-budgeted memory selection (a budgeted relevance maximization); 35% fewer tokens and 38% less runtime than full context on average, with equal or better task performance</td>
+<td class="txt"><strong>Accurate.</strong> RCR says nothing about provenance, so v1's novelty claim is consistent. v1's further sentence, that larger context can raise both costs, is v1's own (ARGUED)</td>
+</tr>
+<tr>
+<td>3</td>
+<td class="txt">§7</td>
+<td class="txt"><a href="https://www.anthropic.com/engineering/code-execution-with-mcp">Code execution with MCP</a></td>
+<td class="txt">Yes. Anthropic, 4 Nov 2025. The URL now redirects to <code>/<wbr>research/<wbr>code-<wbr>execution-<wbr>with-<wbr>mcp</code></td>
+<td class="txt">Running procedures as code shrinks the intermediate data passed through context; an approach already in use</td>
+<td class="txt">Agents write code that calls tools instead of round-tripping results through the model. A worked example drops from about 150,000 to about 2,000 tokens (98.7%)</td>
+<td class="txt"><strong>Accurate</strong>, as an engineering practice. Caveat: one illustrative example, not a controlled evaluation. Update the link to the new path</td>
+</tr>
+<tr>
+<td>4</td>
+<td class="txt">§7</td>
+<td class="txt"><a href="https://proceedings.mlr.press/v267/wang25bx.html">Agent Workflow Memory</a></td>
+<td class="txt">Yes. Wang, Mao, Fried, Neubig; ICML 2025, PMLR 267 (arXiv 2409.07429)</td>
+<td class="txt">The idea of accumulating reusable procedures already exists; it is a component, not proof of the full core</td>
+<td class="txt">Induces reusable workflows from past trajectories, offline or online. +24.6% and +51.1% relative success on Mind2Web and WebArena, with fewer steps</td>
+<td class="txt"><strong>Accurate.</strong> Caveat: web navigation only. Workflows carry no explicit cost or applicability conditions, so v1's additions there are untested by it</td>
+</tr>
+<tr>
+<td>5</td>
+<td class="txt">§7</td>
+<td class="txt"><a href="https://arxiv.org/abs/2410.10762">AFlow</a></td>
+<td class="txt">Yes. Zhang et al.; arXiv, v4 Apr 2025</td>
+<td class="txt">Search over code-represented agent workflows already exists</td>
+<td class="txt">Searches workflows with an MCTS variant over code-represented workflows. +5.7% average over baselines on six benchmarks; smaller models beat GPT-4o at 4.55% of its dollar cost on some tasks</td>
+<td class="txt"><strong>Accurate.</strong> Caveat: offline optimization of a workflow for a class of tasks against a validation set, not online control of one research run. A code audit notes its selection is a soft mixed-probability draw over top-k workflows, not UCT (relevant to C6, not to v1)</td>
+</tr>
+<tr>
+<td>6</td>
+<td class="txt">§8</td>
+<td class="txt"><a href="https://docs.langchain.com/oss/python/langgraph/persistence">LangGraph Persistence</a></td>
+<td class="txt">Yes. LangChain documentation; the page resolves</td>
+<td class="txt">State recovery and memory across runs are already supported by agent frameworks; v1 must still reconcile them with result versions and external effects</td>
+<td class="txt">Checkpointers save graph state at each super-step, per thread: resume, human-in-the-loop, time travel, fault tolerance, and pending writes, so successful nodes are not re-run. Stores give cross-thread memory</td>
+<td class="txt"><strong>Accurate.</strong> Caveat: documentation, not evidence. It has no budget or external-effect semantics, which is consistent with v1's point</td>
+</tr>
+<tr>
+<td>7</td>
+<td class="txt">§10</td>
+<td class="txt"><a href="https://arxiv.org/abs/2512.11001">&quot;NOMA&quot;</a></td>
+<td class="txt">Yes. Kaoudi &amp; Giurgiu, <em>Rethinking Query Optimization for Multi-Agent Systems [Vision]</em>; arXiv v1 Dec 2025, v2 Jul 2026. &quot;NOMA&quot; is the system named in the abstract</td>
+<td class="txt">Joint optimization of models, structure and execution is already discussed</td>
+<td class="txt">A <strong>vision paper</strong>: treats agentic pipelines as a query-optimization problem over topology, model and engine, jointly across latency, cost and accuracy. One controlled experiment on a 10-agent pipeline (fixed topology, 10,000 sampled plans) shows a 153× cost spread, 5× latency spread and 25% quality spread</td>
+<td class="txt"><strong>Accurate</strong>, for &quot;discussed&quot;. Caveats: a vision paper with one experiment and no optimizer evaluated. The link text &quot;NOMA&quot; does not match the title, so cite it by title</td>
+</tr>
+<tr>
+<td>8</td>
+<td class="txt">§10</td>
+<td class="txt"><a href="https://arxiv.org/abs/2312.04511">LLMCompiler</a></td>
+<td class="txt">Yes. Kim, Moon, Tabrizi, Lee, Mahoney, Keutzer, Gholami; ICML 2024 (PMLR 235)</td>
+<td class="txt">Parallel planning of calls is implemented</td>
+<td class="txt">A planner builds a task DAG; a fetching unit dispatches ready tasks in parallel. Up to 3.7× faster, 6.7× cheaper and about 9% more accurate than ReAct</td>
+<td class="txt"><strong>Accurate</strong></td>
+</tr>
+</tbody>
+</table></div></figure>
+<p><strong>Summary.</strong> 8 of 8 sources exist and support the narrow use v1 makes of them. v1 never cites them for its own efficiency, and says so (§7, §10). The two caveats that matter: NOMA is a vision paper cited under a name that is not in its title, and the MCP source is one worked example. The Anthropic link should be updated.</p>
+<p><strong>What the citations do not cover (prior art v1 should be measured against).</strong> v1's §10 claims its novelty lies in combining decisions, shared uncertainty, future costs and provenance, and says the novelty is not established. These works predate that combination's parts and are not cited:</p>
+<figure class="frame"><div class="table-scroll"><table class="data">
+<thead>
+<tr>
+<th class="txt">v1 mechanism</th>
+<th class="txt">Uncited prior art</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">Premise registry, refutation cascade, &quot;independent justification keeps a result&quot; (§3, §5)</td>
+<td class="txt">Truth-maintenance systems: Doyle 1979†; de Kleer 1986 (ATMS)†</td>
+</tr>
+<tr>
+<td class="txt">&quot;Which decision change do we expect&quot; (§2, §4)</td>
+<td class="txt">Rational metareasoning and value of computation: Russell &amp; Wefald 1991†; value of information / knowledge gradient (section 6, C4)</td>
+</tr>
+<tr>
+<td class="txt">Leases with owner generation; late results under a stale assignment lose rights (§8)</td>
+<td class="txt">Leases (Gray &amp; Cheriton, SOSP 1989†); fencing tokens in distributed locking†</td>
+</tr>
+<tr>
+<td class="txt">Intent, send, confirm, reconcile for external effects (§8)</td>
+<td class="txt">Sagas (Garcia-Molina &amp; Salem, SIGMOD 1987†); transactional outbox and idempotency keys (engineering practice)</td>
+</tr>
+<tr>
+<td class="txt">Shared state with opportunistic control (§1, §9)</td>
+<td class="txt">Blackboard systems: Hearsay-II 1980, BB1 1985 (C8)</td>
+</tr>
+<tr>
+<td class="txt">Allocation among uncertain projects</td>
+<td class="txt">Gittins 1979; Weitzman 1979 (C4)</td>
+</tr>
+</tbody>
+</table></div></figure>
+<p><strong>Not checkable.</strong> v1's §10 table compares v1 with an &quot;earlier architecture&quot; and refers to math-prover experiments. Neither is in the workspace, so the table's &quot;what was added&quot; claims cannot be verified. They stay ARGUED (audit M50).</p>
+<hr />
+<h3>10. Hand-off to p1d: regimes each candidate predicts it wins (all OPEN)</h3>
+<p>Charter §2.3 asks for scenario families that favour each alternative and families adversarial to v1. These are the predictions to build families around.</p>
+<figure class="frame"><div class="table-scroll"><table class="data">
+<thead>
+<tr>
+<th class="txt">Scenario family (suggested)</th>
+<th class="txt">Predicted to favour</th>
+<th class="txt">Predicted to hurt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">Shared uncertain premises, cheap probes, mid-run refutation</td>
+<td class="txt">C0, C4 (C9 via pledges)</td>
+<td class="txt">C5, C7, C2</td>
+</tr>
+<tr>
+<td class="txt">Rare high-value directions with deceptive early signals</td>
+<td class="txt">C7, C5 (bracket 0), C4 (<code>weitzman</code>)</td>
+<td class="txt">C0 (as written), C1, C6 (greedy)</td>
+</tr>
+<tr>
+<td class="txt">Many cheap independent steps known upfront</td>
+<td class="txt">C2, C1</td>
+<td class="txt">C4 (compute), C0 and C3 (overhead)</td>
+</tr>
+<tr>
+<td class="txt">Tightly sequential reasoning, small budget</td>
+<td class="txt">C1</td>
+<td class="txt">C3, C9, C8</td>
+</tr>
+<tr>
+<td class="txt">Iterative refinement with a good proxy</td>
+<td class="txt">C6, C7</td>
+<td class="txt">C2</td>
+</tr>
+<tr>
+<td class="txt">Large proxy-to-true gap with correlated verifiers</td>
+<td class="txt">candidates that re-verify (C6 <code>reverify</code>, C0)</td>
+<td class="txt">C6 <code>proxy</code>, C5 <code>max</code></td>
+</tr>
+<tr>
+<td class="txt">Breadth search with accurate LLM judgment</td>
+<td class="txt">C3</td>
+<td class="txt">C2</td>
+</tr>
+<tr>
+<td class="txt">Model catalogue or price change mid-run</td>
+<td class="txt">C4, C9, router-based variants</td>
+<td class="txt">C2 (fixed m_0), C1</td>
+</tr>
+<tr>
+<td class="txt">Adversarial to v1: no premise structure, or wrong or missing declared links, cheap steps, exploration-<wbr>critical</td>
+<td class="txt">C5, C7, C2</td>
+<td class="txt">C0</td>
+</tr>
+<tr>
+<td class="txt">Faults (crashes, duplicates, late results, ambiguous billing)</td>
+<td class="txt">— (kernel duty; all must hold the invariants)</td>
+<td class="txt">any controller that assumes exactly-once results</td>
+</tr>
+</tbody>
+</table></div></figure>
+<hr />
+<h3>11. Limits of this document</h3>
+<ul>
+<li>The controller interface (section 3) is assumed, not taken from p1d's model, which was running in parallel. Section 4 is the part that must hold whatever form the interface takes.</li>
+<li>Sources marked † were not re-fetched this run. Some numbers come from secondary summaries of the primary source, and are marked &quot;as summarized&quot; or &quot;as reported&quot;:
+<ul>
+<li>the MAST category shares;</li>
+<li>the 15× token figure in Anthropic's post;</li>
+<li>Magentic Marketplace's 80–100% first-proposal acceptance.</li>
+</ul>
+</li>
+<li>Evidence for every family comes from domains other than &quot;an LLM lab running open research&quot;. Every predicted regime is OPEN until the tournament measures it.</li>
+<li>Good-faith parity: C0 has the most structure of any spec. A controller with more knobs can win by tuning alone, so equal tuning budgets (charter §2.4) matter more for C0, C4 and C8 than for C2 or C5.</li>
+</ul>
+</div></details></section>
+<footer class="foot">Prepared by Viktor · 1 Dec 2026</footer>
+
+</main>
+
+<script>(function () {
+Array.prototype.forEach.call(document.querySelectorAll("ol.story"), function (ol) {
+var HUES = ["amber", "violet", "teal", "rose"], seen = {}, next = 0, prev = null;
+Array.prototype.forEach.call(ol.children, function (li) {
+var who = li.querySelector(":scope > .who");
+if (!who || li.matches(".turn, .same")) { prev = null; return; }
+var name = who.textContent.split("\u00b7")[0].trim().toLowerCase();
+var hue = /^viktor\b/.test(name) ? "blue" : (seen[name] = seen[name] || HUES[next++ % HUES.length]);
+li.style.setProperty("--c", "var(--h-" + hue + ")");
+li.style.setProperty("--cd", "var(--h-" + hue + "-dim)");
+if (name === prev && !li.matches(".fail, .ok")) li.classList.add("again");
+prev = name;
+});
+});
+})();
+(function () {
+var root = document.documentElement, KEY = "reader-settings.v3";
+var ALLOWED = { theme: ["system", "light", "dark"], palette: ["paper", "neutral", "cool"], font: ["inter", "hyper", "system", "serif"],
+mono: ["jetbrains", "hyper", "system"], size: ["s", "m", "l", "xl"] };
+var DEFAULTS = { theme: "system", palette: "neutral", font: "hyper", mono: "jetbrains", size: "l" };
+var saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+var st = {};
+Object.keys(DEFAULTS).forEach(function (k) { st[k] = ALLOWED[k].indexOf(saved[k]) >= 0 ? saved[k] : DEFAULTS[k]; });
+var dark = matchMedia("(prefers-color-scheme: dark)");
+var panel = document.getElementById("rs-panel"), toggle = document.getElementById("rs-toggle"), reset = document.getElementById("rs-reset");
+function apply() {
+root.dataset.palette = st.palette; root.dataset.font = st.font; root.dataset.mono = st.mono; root.dataset.size = st.size;
+if (!new URLSearchParams(location.search).get("theme"))
+root.setAttribute("data-theme", st.theme === "system" ? (dark.matches ? "dark" : "light") : st.theme);
+panel.querySelectorAll(".rs-seg").forEach(function (seg) {
+seg.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(st[seg.dataset.k] === b.dataset.v)); });
+});
+reset.disabled = Object.keys(DEFAULTS).every(function (k) { return st[k] === DEFAULTS[k]; });
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+var canSave = true;
+try { localStorage.setItem(KEY + ".probe", "1"); localStorage.removeItem(KEY + ".probe"); } catch (e) { canSave = false; }
+if (!canSave) {
+var note = panel.querySelector(".rs-head span");
+note.textContent = "This page only: the site blocks saving";
+note.title = "This host serves pages without their own storage, so choices reset when you leave the page.";
+}
+function set(k, v) { st[k] = v; apply(); save(); }
+function open(on) { panel.hidden = !on; toggle.setAttribute("aria-expanded", String(on)); }
+panel.addEventListener("click", function (e) {
+var b = e.target.closest(".rs-seg button"); if (b) set(b.parentElement.dataset.k, b.dataset.v);
+});
+reset.addEventListener("click", function () { st = Object.assign({}, DEFAULTS); apply(); try { localStorage.removeItem(KEY); } catch (e) {} });
+toggle.addEventListener("click", function () { open(panel.hidden); });
+document.addEventListener("mousedown", function (e) { if (!panel.hidden && !panel.contains(e.target) && !toggle.contains(e.target)) open(false); });
+document.addEventListener("keydown", function (e) {
+if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+var i = ALLOWED.size.indexOf(st.size);
+if (e.key === "Escape") open(false);
+else if (e.key === "a" || e.key === "A") open(panel.hidden);
+else if (e.key === "t" || e.key === "T") set("theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+else if ((e.key === "+" || e.key === "=") && i < 3) set("size", ALLOWED.size[i + 1]);
+else if ((e.key === "-" || e.key === "_") && i > 0) set("size", ALLOWED.size[i - 1]);
+});
+dark.addEventListener("change", function () { if (st.theme === "system") apply(); });
+apply();
+var otp = document.querySelector(".otp");
+if (otp) {
+var links = Array.prototype.slice.call(otp.querySelectorAll("a"));
+var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+var mark = function () {
+var page = document.querySelector(".page");
+otp.classList.toggle("short", document.documentElement.scrollHeight < innerHeight * 2.2
+|| (page && innerWidth - page.getBoundingClientRect().right < 150));
+var cur = 0;
+heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < 140) cur = i; });
+links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+};
+var queued = false;
+addEventListener("scroll", function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; mark(); }); } }, { passive: true });
+addEventListener("resize", mark);
+document.addEventListener("toggle", mark, true);
+mark();
+}
+var KEYWORDS = {
+python: /\b(async|await|def|class|return|if|elif|else|for|while|import|from|raise|try|except|finally|with|as|in|not|and|or|None|True|False|yield|lambda|pass)\b/,
+js: /\b(const|let|var|function|return|if|else|for|while|import|from|export|default|class|new|await|async|try|catch|throw|typeof|of|in|null|true|false|interface|type)\b/,
+sql: /\b(select|from|where|group by|order by|join|left|inner|on|as|and|or|not|in|with|limit|count|sum|avg|distinct|case|when|then|else|end|having|between|null|is)\b/i,
+bash: /\b(if|then|else|fi|for|do|done|while|case|esac|function|export|local|return|echo|cd|uv|python3?|git|gh)\b/,
+toml: /\b(true|false)\b/
+};
+var COMMENTS = { python: "#[^\\n]*", js: "//[^\\n]*", sql: "--[^\\n]*", bash: "#[^\\n]*", toml: "#[^\\n]*" };
+function escapeHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function highlight(text, lang) {
+var kw = KEYWORDS[lang] || KEYWORDS.js;
+var pattern = new RegExp("(" + (COMMENTS[lang] || COMMENTS.js) + ")"
++ "|(\"\"\"[\\s\\S]*?\"\"\"|\"[^\"\\n]*\"|'[^'\\n]*'|`[^`]*`)"
++ "|(\\b\\d[\\d_]*\\.?\\d*\\b)" + "|([A-Za-z_][\\w]*)(?=\\()" + "|" + kw.source, "g" + (kw.ignoreCase ? "i" : ""));
+var out = "", last = 0, m;
+while ((m = pattern.exec(text)) !== null) {
+out += escapeHtml(text.slice(last, m.index));
+var cls = m[1] ? "tok-c" : m[2] ? "tok-s" : m[3] ? "tok-n" : m[4] ? "tok-f" : "tok-k";
+out += '<span class="' + cls + '">' + escapeHtml(m[0]) + "</span>";
+last = m.index + m[0].length;
+}
+return out + escapeHtml(text.slice(last));
+}
+function highlightDiff(text) {
+return text.split("\n").map(function (line) {
+var cls = line[0] === "+" ? "line-add" : line[0] === "-" ? "line-del" : "";
+return cls ? '<span class="' + cls + '">' + escapeHtml(line) + "</span>" : escapeHtml(line);
+}).join("\n");
+}
+function fitTables() {
+document.querySelectorAll(".page table").forEach(function (table) {
+var box = table.parentElement, wide = function () { return box.scrollWidth > box.clientWidth + 1; };
+if (!wide()) return;
+var codes = Array.prototype.filter.call(table.querySelectorAll("code"), function (c) { return !c.children.length && c.textContent.length >= 8; })
+.sort(function (a, b) { return b.textContent.length - a.textContent.length; });
+for (var i = 0; i < codes.length && wide(); i++) codes[i].innerHTML = escapeHtml(codes[i].textContent).replace(/(\w[_.\/:=-])(?=\w)/g, "$1<wbr>");
+});
+}
+document.querySelectorAll(".codeblock[data-lang]").forEach(function (block) {
+var code = block.querySelector("code"), lang = block.getAttribute("data-lang");
+code.innerHTML = lang === "diff" ? highlightDiff(code.textContent) : highlight(code.textContent, lang);
+});
+document.querySelectorAll(".codeblock").forEach(function (block) {
+var head = block.querySelector(".code-head");
+if (!head) return;
+var btn = document.createElement("button");
+btn.className = "code-copy"; btn.type = "button"; btn.textContent = "Copy";
+btn.addEventListener("click", function () {
+var text = block.querySelector("code").textContent;
+if (navigator.clipboard) { navigator.clipboard.writeText(text).catch(function () {}); }
+btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 2000);
+});
+head.appendChild(btn);
+});
+document.querySelectorAll("img.shot, .shots img").forEach(function (img) {
+img.addEventListener("click", function () {
+var o = document.createElement("div"); o.className = "shot-zoom"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", img.alt || "Screenshot");
+var big = document.createElement("img"); big.src = img.src; big.alt = img.alt; o.appendChild(big);
+var close = function () { o.remove(); document.removeEventListener("keydown", esc); };
+var esc = function (e) { if (e.key === "Escape") close(); };
+o.addEventListener("click", close); document.addEventListener("keydown", esc);
+document.body.appendChild(o);
+});
+});
+function splitLines(markup) {
+var open = [], lines = [], cur = "", re = /<(\/?)([a-z][\w-]*)[^>]*>|\n|[^<\n]+|</gi, m;
+var closeAll = function () { return open.slice().reverse().map(function (t) { return "</" + t.name + ">"; }).join(""); };
+while ((m = re.exec(markup)) !== null) {
+if (m[0] === "\n") { lines.push(cur + closeAll()); cur = open.map(function (t) { return t.tag; }).join(""); }
+else if (m[2] && m[1]) { open.pop(); cur += m[0]; }
+else if (m[2] && !/^(br|wbr|img)$/i.test(m[2])) { open.push({ tag: m[0], name: m[2] }); cur += m[0]; }
+else cur += m[0];
+}
+lines.push(cur);
+return lines.map(function (l) { var prev; do { prev = l; l = l.replace(/<([a-z][\w-]*)[^>]*><\/\1>/gi, ""); } while (l !== prev); return l; });
+}
+function wholeMark(line) {
+var m = line.match(/^<span class="(line-add|line-del|add|del)">/), depth = 0, re = /<(\/?)span\b[^>]*>/g, t;
+if (!m) return null;
+while ((t = re.exec(line)) !== null) {
+depth += t[1] ? -1 : 1;
+if (depth === 0) return t.index + t[0].length === line.length ? { cls: m[1], inner: line.slice(m[0].length, t.index) } : null;
+}
+return null;
+}
+document.querySelectorAll(".fold-body .codeblock code, pre.shape").forEach(function (el) {
+var lines = splitLines(el.innerHTML.replace(/\n+$/, ""));
+el.innerHTML = lines.map(function (l, i) {
+var whole = wholeMark(l);
+return '<span class="cl' + (whole ? " " + whole.cls : "") + '">' + (whole ? whole.inner : l) + (i < lines.length - 1 ? "\n" : "") + "</span>";
+}).join("");
+});
+var frames = Array.prototype.slice.call(document.querySelectorAll("figure.frame"));
+function cue(f) {
+var more = f.scrollWidth - f.clientWidth - f.scrollLeft > 4, cap = f.querySelector(":scope > figcaption"), r = f.getBoundingClientRect();
+f.classList.toggle("scrolls", more);
+if (more && cap && r.height) f.style.setProperty("--cue-h", ((cap.getBoundingClientRect().top - r.top) / r.height * 100).toFixed(2) + "%");
+}
+function cueAll() { fitTables(); frames.forEach(cue); }
+frames.forEach(function (f) { f.addEventListener("scroll", function () { cue(f); }, { passive: true }); });
+addEventListener("resize", cueAll);
+document.addEventListener("toggle", cueAll, true);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(cueAll);
+cueAll();
+})();
+</script>
+</body>
+</html>

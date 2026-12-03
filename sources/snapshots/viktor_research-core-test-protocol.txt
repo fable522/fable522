@@ -1,0 +1,209 @@
+How the research core gets tested
+
+Aa
+
+Reading settingsSaved in this browser
+
+Theme
+SystemLightDark
+
+Palette
+NeutralWarmCool
+
+Text
+LegibleInterSystemSerif
+
+Code
+JetBrainsLegibleSystem
+
+Size
+SMLXL
+
+A panel · + − size · T themeReset
+
+In progress1 Dec 2026
+How the research core gets tested
+
+Every architecture is judged by one score that was fixed before any of them ran: the value of the true results it stands behind at the end of a run, minus penalties for false and duplicate ones, scaled so that a random policy scores 0 and a clairvoyant one scores 1, and averaged over 12 public scenario families and 2 sealed ones.
+If a situation your core must handle is missing from the scenario table below, say so before the benchmark is frozen: after the freeze a new scenario can no longer be added without downgrading every result it touches.
+
+2 to do · 2 done
+Being reconciled with the ten candidate architectures
+Validation with reference policies only, then the freeze2 done
+Problem model, simulator and scoring specified
+Pass rule written for each of the seven properties
+
+What is scored
+
+A run has a money budget, a time limit and a fixed number of parallel workers. The controller under test decides what work to run, on which model, with what context, and which results to stand behind.
+
+The scenario families
+
+Each family is built so that one kind of architecture has the most to gain. One is built against v1.
+
+ | Family
+
+ | What it contains
+
+ | Built to favour
+
+ | F01
+
+ | Central mix of everything below
+
+ | None
+
+ | F02
+
+ | Hundreds of cheap independent steps
+
+ | A plain task queue; control cannot pay here
+
+ | F03
+
+ | A few long, tightly coupled chains
+
+ | A single agent working alone
+
+ | F04
+
+ | Rare directions worth 50 times the rest that look poor early, plus attractive dead ends
+
+ | Exploration-first and portfolio designs
+
+ | F05
+
+ | Many directions resting on a few shared, uncertain premises
+
+ | Premise-aware designs such as v1
+
+ | F06
+
+ | Reviewers that are noisy and make the same mistakes as the author
+
+ | Diverse verification
+
+ | F07
+
+ | Prices and model skill drift; a new model appears mid-run
+
+ | Markets and adaptive routing
+
+ | F08
+
+ | Much of the work repeats
+
+ | Shared-memory designs
+
+ | F09
+
+ | Crashes, duplicates, late results, unclear billing, retracted sources
+
+ | Robust accounting and recovery
+
+ | F10
+
+ | Early signals are informative, chains are deep
+
+ | Planning and tree search
+
+ | F11
+
+ | Premises are nearly always true, their declarations mostly missing or wrong, deliberation costs triple
+
+ | Lean designs; v1's machinery costs more than it saves
+
+ | F12
+
+ | 32 parallel workers and little time
+
+ | Decentralised designs
+
+ | H1, H2
+
+ | Sealed. Generated from a secret whose fingerprint is published at the freeze and which is revealed only after every candidate's settings are final
+
+ | Nobody can tune to them
+
+What passes
+
+ | Property
+
+ | Passes when
+
+ | Architecture
+
+ | Removing a mechanism either breaks a named invariant in the fault tests, or costs at least 0.02 of score in some family without harming another. A mechanism with neither is cut.
+
+ | Mathematics
+
+ | Replaying the logs of 1,000 runs reproduces every decision exactly. A model whose self-estimates are replaced by noise drops to a fifth of a sound model's weight, or less, within 200 estimates. No decision between directions is delegated to an agent.
+
+ | Efficiency
+
+ | No other candidate and no baseline beats the chosen core by 0.02 or more, at a confidence bound corrected for the number of comparisons, on the public and on the sealed families separately. Every family where another design wins is absorbed or stated as a limit.
+
+ | Reliability
+
+ | Nine invariants hold in an exhaustive check of a small model, in 100,000 generated event sequences, in a campaign at up to ten times the fault rates, and in the audit's seven cascade scenarios.
+
+ | Adaptivity
+
+ | A new model, tool, domain, verification method and allocation policy are each added with zero kernel lines changed. After a mid-run shift the core loses at most 10% against a twin that was told about the shift.
+
+ | Economy
+
+ | The core reaches the best control-free baseline's result on less budget, with the confidence interval above zero. Where control cannot pay (F02), control spend stays under a proven bound of at most 10%.
+
+ | Scientific productivity
+
+ | The rate of reaching rare high-value results is at most 0.05 below an exploration-first reference, and a stated exploration guarantee holds in the runs.
+
+Details
+
+What is scored
+
+True results count once each, and their values are heavy-tailed: a few directions are worth far more than the rest, and some of those look poor early on.
+
+A false result costs as much as an ordinary true one is worth in the central family, three times that where verification is the point (F06) and less where steps are cheap (F02). A duplicate costs a fifth of an ordinary result.
+
+The budget is hard. Anything submitted after the true spend crosses the budget does not count, and the run is flagged.
+
+Control is paid from the same budget: every planning or judgment call, the planning tokens inside delegated agent episodes, and a small charge per event, command and stored record.
+
+Recorded beside the primary score: how many of the rare high-value results were reached, the best single result, the share of spend that went to control, and the value reached at each tenth of the budget.
+
+How the comparison is kept fair
+
+Same tuning for everyone: a random search of 200 settings per candidate, over at most 20 declared parameters, on tuning seeds only.
+
+Scored on unseen worlds: 500 to 2,000 evaluation seeds per family. Every candidate faces the same worlds and the same random outcomes.
+
+Same builder effort: each candidate is built by an agent of the same model from the same brief. This equalises effort only approximately, and that is reported.
+
+Benchmark before contestants: the simulator is validated with reference policies only, then frozen. After that only bug fixes are allowed, each logged, with every evaluation run redone.
+
+Regime maps: 15 assumptions of the simulator are varied one at a time and jointly, to show where each architecture wins and loses.
+
+The real-LLM pilot
+
+It runs after the tournament and does two things: it fits the simulator's model of a worker to real models, and it checks the tournament's ranking on a small generated world whose ground truth is computed by a program.
+
+Size as specified: at most about 11,650 model calls, four to six hours. About 2,650 calls calibrate the worker model. Up to 9,000 re-run the top three candidates and three baselines on ten worlds.
+
+Decided in advance: six results that would count as the simulator being wrong, each with its consequence. If the simulator fails to predict the real runs, the worker model is revised and the tournament is re-run before anything is frozen.
+
+Before it runs you see its cost in credits and can cap it; the order of cuts is fixed.
+
+Limits
+
+Whether the simulated worlds resemble real research stays open. Nothing in this program establishes it; the pilot calibrates the workers, not the worlds.
+
+Every parameter value is a pick. The regime maps and the pilot are what keep a pick from deciding the winner.
+
+Ideas are draws from a hidden pool, so genuine conceptual novelty is outside the model.
+
+The full specification, about 90,000 characters with every distribution and constant, is 
+research-core/spec/problem_and_protocol.md in this job's files.
+
+Prepared by Viktor · 1 Dec 2026

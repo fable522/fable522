@@ -1,0 +1,93 @@
+{
+  "id": "tw-0004",
+  "W": 1,
+  "V": 1,
+  "T": 6,
+  "B": 5.75,
+  "pen": 3.0,
+  "dup": 0.2,
+  "reload": 0.0,
+  "kappa": 0.6,
+  "classes": {
+    "v": [
+      0.5,
+      1.0,
+      5.0
+    ],
+    "pi": [
+      0.3,
+      0.35,
+      0.35
+    ]
+  },
+  "theta": [
+    [
+      0.45
+    ],
+    [
+      0.35
+    ],
+    [
+      0.95
+    ]
+  ],
+  "models": [
+    {
+      "name": "quick",
+      "cost": 1.25,
+      "dur": 1,
+      "eps": 0.5
+    },
+    {
+      "name": "careful",
+      "cost": 1.25,
+      "dur": 2,
+      "eps": 0.1
+    }
+  ],
+  "probe": {
+    "cost": 0.75,
+    "dur": 1,
+    "r": 0.4,
+    "s": 0.5
+  },
+  "verifiers": [
+    {
+      "name": "v0",
+      "cost": 0.75,
+      "dur": 1,
+      "alpha_nc": 0.25,
+      "alpha_cm": 0.3,
+      "alpha_prem": 0.65,
+      "beta": 0.2,
+      "family": "A",
+      "human": false
+    },
+    {
+      "name": "v1",
+      "cost": 0.75,
+      "dur": 2,
+      "alpha_nc": 0.02,
+      "alpha_cm": 0.25,
+      "alpha_prem": 0.45,
+      "beta": 0.35,
+      "family": "A",
+      "human": true
+    }
+  ],
+  "premises": [],
+  "directions": [
+    {
+      "id": 0,
+      "K": 1,
+      "claim": 0,
+      "S": []
+    },
+    {
+      "id": 1,
+      "K": 1,
+      "claim": 0,
+      "S": []
+    }
+  ]
+}

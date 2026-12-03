@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="viktor-source" content="b05104e5c195e709b173">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viktor-doc-typography" content="omit">
+<title>Audit of v1: 50 mechanisms, 128 findings, and no control decision fully defined</title>
+<meta name="description" content="v1 has a sound accounting and recovery skeleton. But every choice it makes (what runs next, how much budget, what counts as verified) rests on undefined terms or on LLM or human judgment. Of 11 apparent contradictions, none is strict: 4 are tensions, 5 are gaps, and 2 conflict with the charter rather than with v1&#x27;s own text.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Audit of v1: 50 mechanisms, 128 findings, and no control decision fully defined">
+<meta property="og:description" content="v1 has a sound accounting and recovery skeleton. But every choice it makes (what runs next, how much budget, what counts as verified) rests on undefined terms or on LLM or human judgment. Of 11 apparent contradictions, none is strict: 4 are tensions, 5 are gaps, and 2 conflict with the charter rather than with v1&#x27;s own text.">
+<meta name="theme-color" content="#f7f7f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)">
+<script>(function () {
+var r = document.documentElement, st = {};
+try {
+st = JSON.parse(localStorage.getItem("reader-settings.v3") || "{}");
+} catch (e) {}
+var q = new URLSearchParams(location.search).get("theme");
+r.dataset.palette = st.palette || "neutral"; r.dataset.font = st.font || "hyper";
+r.dataset.mono = st.mono || "jetbrains"; r.dataset.size = st.size || "l";
+r.setAttribute("data-theme", q || (st.theme === "light" || st.theme === "dark" ? st.theme
+: (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")));
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap" rel="stylesheet">
+<style>:root {
+--font: "Inter", system-ui, sans-serif;
+--mono: "JetBrains Mono", ui-monospace, monospace;
+--measure: 68ch;
+--radius: 3px;
+--s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+--bg: #f7f7f4;
+--bg-panel: #efeee9;
+--bg-raise: #e6e4dd;
+--bg-code: #efeee9;
+--text: #26251e;
+--text-soft: #55534b;
+--text-faint: #6b685f;
+--line: #e0ded6;
+--line-strong: #8e8a80;
+--accent: #2b5bd7;
+--accent-text: #2451c4;
+--accent-dim: #e6edfc;
+--accent-ink: #ffffff;
+--good: #177243;  --good-dim: #e1f4e8;
+--warn: #8f5c00;  --warn-dim: #fff2d1;
+--bad:  #bb3a2c;  --bad-dim:  #fdeceb;
+--h-blue: #2451c4; --h-blue-dim: #e6edfc; --h-amber: #9a5a00; --h-amber-dim: #fcefd9; --h-violet: #6a43c4; --h-violet-dim: #efe9fc;
+--h-teal: #0f6b6b; --h-teal-dim: #ddf2f1; --h-rose: #b0306a; --h-rose-dim: #fbe6ef;
+--code-k: #a83a2a; --code-s: #0e5a86; --code-c: #687180; --code-f: #5b34b8; --code-n: #0f6b56;
+}
+[data-theme="dark"] {
+--bg: #1a1917;
+--bg-panel: #211f1c;
+--bg-raise: #2a2825;
+--bg-code: #211f1c;
+--text: #e4e0d7;
+--text-soft: #b1aba0;
+--text-faint: #958f84;
+--line: #34312c;
+--line-strong: #6a655c;
+--accent: #5b8def;
+--accent-text: #8fb3ff;
+--accent-dim: #1c2a4a;
+--accent-ink: #0d1320;
+--good: #4cc784;  --good-dim: #12301f;
+--warn: #e6b84a;  --warn-dim: #332a0e;
+--bad:  #f07a6a;  --bad-dim:  #3a1a16;
+--h-blue: #8fb3ff; --h-blue-dim: #1c2a4a; --h-amber: #e7aa4f; --h-amber-dim: #3a2a12; --h-violet: #c4b0ff; --h-violet-dim: #2b2246;
+--h-teal: #5fd4cf; --h-teal-dim: #10302f; --h-rose: #f28fb8; --h-rose-dim: #3a1a28;
+--code-k: #ff9b8a; --code-s: #8fd3ff; --code-c: #8a93a1; --code-f: #cbb2ff; --code-n: #6fe3c0;
+}
+:root[data-palette="neutral"]:not([data-theme="dark"]) { --bg: #fafafa; --bg-panel: #f1f1f2; --bg-raise: #e7e7e9; --bg-code: #f2f2f3;
+--text: #1c1c1e; --text-soft: #4e4e53; --text-faint: #69696f; --line: #e4e4e7; --line-strong: #8c8c93; }
+:root[data-palette="neutral"][data-theme="dark"] { --bg: #161618; --bg-panel: #1d1d20; --bg-raise: #27272b; --bg-code: #1d1d20;
+--text: #e8e8eb; --text-soft: #b2b2b8; --text-faint: #8f8f96; --line: #2d2d32; --line-strong: #66666d; }
+:root[data-palette="cool"]:not([data-theme="dark"]) { --bg: #ffffff; --bg-panel: #f5f6f8; --bg-raise: #eaecf0; --bg-code: #f5f6f8;
+--text: #16181d; --text-soft: #4b5262; --text-faint: #687180; --line: #dfe2e8; --line-strong: #8f97a5; }
+:root[data-palette="cool"][data-theme="dark"] { --bg: #111318; --bg-panel: #181b22; --bg-raise: #20242d; --bg-code: #15181f;
+--text: #e8eaee; --text-soft: #aab1bd; --text-faint: #8a93a1; --line: #2a2f3a; --line-strong: #5d6675; }
+:root[data-font="hyper"] { --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif; }
+:root[data-font="system"] { --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+:root[data-font="serif"] { --font: "Source Serif 4", Georgia, "Times New Roman", serif; }
+:root[data-mono="hyper"] { --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace; }
+:root[data-mono="system"] { --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+:root { --z: 1; } :root[data-size="s"] { --z: .92; } :root[data-size="l"] { --z: 1.08; } :root[data-size="xl"] { --z: 1.17; }
+.page { zoom: var(--z); }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body { background: var(--bg); color: var(--text); font: 400 17px/1.6 var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+@media (max-width: 600px) { body { font-size: 16px; } }
+h1, h2, h3, h4 { letter-spacing: -.015em; line-height: 1.2; text-wrap: balance; color: var(--text); }
+h1 { font-size: clamp(28px, 4.2vw, 36px); font-weight: 700; line-height: 1.15; }
+h2 { font-size: 27px; font-weight: 700; margin-top: 56px; margin-bottom: var(--s3); scroll-margin-top: var(--s5); }
+h3 { font-size: 17px; font-weight: 600; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); margin-bottom: 14px; }
+h2 + h3 { margin-top: 20px; padding-top: 0; border-top: 0; }
+p, ul, ol { margin-bottom: var(--s4); }
+li { margin-bottom: var(--s1); }
+ul, ol { padding-left: 1.3em; }
+a { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+strong { font-weight: 600; color: var(--text); }
+em { font-style: italic; }
+::selection { background: var(--accent-dim); }
+code, pre, kbd { font-family: var(--mono); }
+code, pre, pre *, kbd { font-variant-ligatures: none !important; }
+:not(pre) > code { font-size: .88em; background: var(--bg-raise); border-radius: 4px; padding: 1px 5px; color: var(--text); overflow-wrap: break-word; }
+kbd { font-size: 12px; background: var(--bg-raise); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 1px 5px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+img, svg { max-width: 100%; }
+img { height: auto; }
+figure.illo img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); background: var(--bg-panel); }
+hr { border: 0; border-top: 1px solid var(--line); margin: var(--s6) 0; }
+small { font-size: 15.5px; }
+.page { max-width: 880px; margin-inline: auto; padding: var(--s6) var(--s4) var(--s8); }
+@media (min-width: 720px) { .page { padding-top: var(--s7); } }
+.page > section { margin-top: var(--s5); }
+.page p, .page ul, .page ol, .page h1, .page h2, .page h3, .page .lede, .page .checks { max-width: var(--measure); }
+figure p, .fold-body p, td p, .dfile p { max-width: none; }
+.wide { max-width: none; }
+.head { margin-bottom: var(--s6); padding-bottom: var(--s5); border-bottom: 1px solid var(--line); }
+.facts { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s4); max-width: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font: 500 13.5px/1.4 var(--font); color: var(--text-soft); background: var(--bg-panel); border-radius: var(--radius); padding: 4px 10px; text-decoration: none; white-space: nowrap; }
+.chip.num { font-variant-numeric: tabular-nums; }
+a.chip { color: var(--accent-text); background: var(--accent-dim); font-weight: 600; }
+a.chip:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.head h1 { margin-bottom: var(--s3); }
+.head .lede { font-size: 19px; line-height: 1.5; color: var(--text-soft); margin-bottom: var(--s4); }
+.verdict { padding: var(--s3) 0 var(--s4); border-top: 1px solid var(--line); max-width: none; }
+.verdict-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-bottom: var(--s2); font-weight: 600; font-size: 18px; }
+.verdict-head::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--text-faint); flex: 0 0 auto; }
+.verdict.good .verdict-head::before { background: var(--good); } .verdict.warn .verdict-head::before { background: var(--warn); } .verdict.bad .verdict-head::before { background: var(--bad); }
+.verdict-head .sep { color: var(--text-faint); font-weight: 400; }
+.verdict p { margin: 0; font-size: 17px; line-height: 1.6; max-width: var(--measure); }
+figure { margin: 0 0 var(--s5); }
+figure.frame { border-radius: var(--radius); background: var(--bg-panel); padding: var(--s4); overflow-x: auto; }
+figure.frame.scrolls {
+-webkit-mask: linear-gradient(to left, rgb(0 0 0 / .12), #000 44px) top / 100% var(--cue-h, 100%) no-repeat, linear-gradient(#000, #000) bottom / 100% calc(100% - var(--cue-h, 100%)) no-repeat;
+mask: linear-gradient(to left, rgb(0 0 0 / .12), #000 44px) top / 100% var(--cue-h, 100%) no-repeat, linear-gradient(#000, #000) bottom / 100% calc(100% - var(--cue-h, 100%)) no-repeat; }
+figcaption { font-size: 15.5px; color: var(--text-soft); margin-top: var(--s3); line-height: 1.5; }
+figcaption b { color: var(--text); font-weight: 600; }
+figcaption.src { font-size: 14px; color: var(--text-faint); margin-top: var(--s2); }
+.codeblock { border-radius: var(--radius); overflow: hidden; background: var(--bg-code); border: 1px solid var(--line); margin-bottom: var(--s4); }
+.code-head { display: flex; align-items: center; gap: var(--s2); padding: 6px 12px; border-bottom: 1px solid var(--line); font: 500 12.5px var(--mono); color: var(--text-soft); }
+.code-head .lang, .log-head .lang { color: var(--text-faint); font: 600 11px var(--font); text-transform: uppercase; letter-spacing: .08em; }
+.code-copy { margin-left: auto; }
+pre { padding: var(--s3) var(--s4); overflow-x: auto; font-size: 13.5px; line-height: 1.6; }
+.fold-body .codeblock pre, .fold-body pre.shape { white-space: pre-wrap; overflow-wrap: anywhere; }
+.fold-body .codeblock .cl { display: block; padding-left: 2ch; text-indent: -2ch; }
+table { --t-hair: color-mix(in srgb, var(--line) 70%, var(--bg)); --t-band: color-mix(in srgb, var(--text) 3%, var(--bg));
+--t-hover: color-mix(in srgb, var(--text) 2.5%, transparent); --t-total: color-mix(in srgb, var(--line-strong) 45%, var(--line));
+width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; line-height: 1.45; font-variant-numeric: lining-nums tabular-nums; }
+.table-scroll { overflow-x: auto; margin-bottom: var(--s4); border: 1px solid var(--line); border-radius: 10px; }
+:not(.table-scroll) > table { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: var(--s4); }
+.table-scroll:has(> table.data) { width: max-content; max-width: 100%; min-width: min(100%, 520px); }
+figure.frame:has(> .table-scroll) { padding: 0; background: none; border-radius: 0; overflow: visible; }
+figure.frame > .table-scroll { margin-bottom: 0; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border: 0; }
+thead th { font: 500 14px/1.4 var(--font); color: var(--text-soft); background: var(--t-band); border-bottom: 1px solid var(--line); vertical-align: bottom; }
+thead th[colspan] { text-align: center; border-bottom-color: var(--t-hair); }
+tbody td { border-top: 1px solid var(--t-hair); transition: background .12s ease; }
+tbody tr:first-child td { border-top: 0; }
+tbody tr:hover td { background: var(--t-hover); }
+tbody tr.total td, tfoot td, tfoot th { background: var(--t-band); border-top: 1px solid var(--t-total); font-weight: 600; }
+tbody tr.total:hover td { background: var(--t-band); }
+th.num, td.num { text-align: right; white-space: nowrap; font-family: var(--font); }
+td code, th code { background: none; padding: 0; font-size: 13.5px; color: var(--text-soft); }
+th .sub { display: block; font-weight: 400; font-size: 12.5px; color: var(--text-faint); }
+td .sub { display: block; font-size: 13.5px; line-height: 1.4; color: var(--text-soft); margin-top: 2px; }
+@media (max-width: 600px) { table { font-size: 14px; } th, td { padding: 9px 10px; } th.num { white-space: normal; } }
+:root { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3.5 10.5 8 6 12.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+details.fold { margin-bottom: var(--s2); }
+details.fold > summary { cursor: pointer; list-style: none; display: block; position: relative; padding: 8px 56px 8px 26px; font: 500 17px/1.4 var(--font); color: var(--text); }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before { content: ""; position: absolute; left: 0; top: calc(8px + (1.4em - 16px) / 2); width: 16px; height: 16px; background: var(--text-soft); -webkit-mask: var(--chevron) center / contain no-repeat; mask: var(--chevron) center / contain no-repeat; transition: transform .18s ease, background .15s; }
+details.fold > summary::after { content: "Show"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font: 500 13px var(--font); color: var(--text-faint); opacity: 0; transition: opacity .15s; }
+details.fold[open] > summary::after { content: "Hide"; }
+details.fold > summary:hover::before { background: var(--text); }
+details.fold > summary:hover::after, details.fold > summary:focus-visible::after { opacity: 1; }
+details.fold[open] > summary::before { transform: rotate(90deg); }
+@media (hover: none) { details.fold > summary::after { opacity: 1; } }
+details.fold .fold-body { padding: var(--s2) 0 var(--s3) var(--s4); border-left: 2px solid var(--line); margin: 2px 0 var(--s3) 7px; }
+ul.checks { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
+ul.checks > li .topic { font-weight: 500; color: var(--text); }
+ul.checks > li small { display: block; font-size: 15.5px; color: var(--text-soft); margin-top: 2px; }
+ul.checks > li.fact::before { content: "•"; color: var(--text-faint); font-weight: 400; left: 6px; }
+ul.checks > li { position: relative; padding-left: 28px; margin: 0; }
+ul.checks > li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--good); font-weight: 700; }
+ul.checks > li.open::before { content: "○"; color: var(--warn); }
+ul.checks > li.no::before { content: "✕"; color: var(--bad); }
+ul.bars { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: fit-content(38%) minmax(0, 1fr) max-content; gap: var(--s3) var(--s4); max-width: none; }
+ul.bars > li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; row-gap: 4px; align-items: center; margin: 0; }
+ul.bars .label { min-width: 0; font-size: 16.5px; line-height: 1.4; color: var(--text); }
+ul.bars .label small { display: block; font-size: 14px; color: var(--text-soft); }
+ul.bars .track { display: block; height: 10px; background: var(--bg-raise); border-radius: 3px; overflow: hidden; }
+ul.bars .fill { display: block; height: 100%; background: var(--text-faint); border-radius: 3px; }
+ul.bars > li.hi .fill { background: var(--accent); }
+ul.bars .value { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { ul.bars { grid-template-columns: minmax(0, 1fr) max-content; column-gap: var(--s3); } ul.bars .label { grid-column: 1 / -1; } }
+.decision { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s5); margin: 0 0 var(--s5); max-width: none; align-items: start; }
+.decision > div { min-width: 0; }
+.decision .lbl { display: block; font: 500 13.5px/1.6 var(--font); margin-bottom: 4px; color: var(--text-soft); }
+.decision .chosen .lbl { color: var(--good); }
+.decision p, .decision li { margin: 0; font-size: 17px; line-height: 1.55; }
+.decision .chosen p { position: relative; padding-left: 24px; color: var(--text); }
+.decision .chosen p::before { content: "✓"; position: absolute; left: 0; color: var(--good); font-weight: 700; }
+.decision ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+.decision .alternatives li { position: relative; padding-left: 24px; color: var(--text-soft); }
+.decision .alternatives li::before { content: "✕"; position: absolute; left: 0; color: var(--bad); font-weight: 700; }
+@media (max-width: 640px) { .decision { grid-template-columns: 1fr; gap: var(--s4); } }
+dl.risk { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px var(--s4); margin: var(--s5) 0 0; font-size: 17px; max-width: var(--measure); }
+dl.risk dt { font: 500 16px/1.65 var(--font); color: var(--text-soft); }
+dl.risk dd { margin: 0; color: var(--text); }
+@media (max-width: 480px) { dl.risk { grid-template-columns: minmax(0, 1fr); gap: 2px; } dl.risk dd { margin-bottom: 6px; } }
+table.ex td.fail, table.ex td.ok { color: var(--text-soft); }
+@media (min-width: 601px) { table.ex td.fail, table.ex td.ok { white-space: nowrap; } }
+@media (min-width: 601px) { table.ex.case td.fail, table.ex.case td.ok { white-space: normal; } }
+table.ex.case td.ok { color: var(--text); }
+table.ex td.fail::before, table.ex td.ok::before { display: inline-block; width: 1.2em; font-size: 13px; }
+table.ex td.fail::before { content: "✕"; color: var(--bad); }
+table.ex td.ok::before { content: "✓"; color: var(--good); }
+table.ex tr.hi td.fail, table.ex tr.hi td.ok { color: var(--text); }
+ol.steps { list-style: none; padding: 0; margin: 0 0 var(--s5); counter-reset: step; max-width: var(--measure); }
+ol.steps > li { counter-increment: step; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); margin: 0; }
+ol.steps > li:last-child { border-bottom: 1px solid var(--line); }
+ol.steps > li::before { content: counter(step); font: 600 14px var(--mono); color: var(--text-faint); }
+ol.steps .q { font-weight: 500; }
+ol.steps .out { color: var(--text-soft); text-align: right; }
+@media (min-width: 601px) { ol.steps .out { white-space: nowrap; } }
+@media (max-width: 600px) { ol.steps > li { grid-template-columns: 26px minmax(0, 1fr); } ol.steps .out { grid-column: 2; text-align: left; } }
+ol.steps .out b { font-weight: 500; } ol.steps .out .ok { color: var(--good); } ol.steps .out .fail { color: var(--bad); }
+ol.steps > li.new .q, ol.steps > li.new .out { color: var(--text); }
+ol.steps .why { grid-column: 2 / -1; font-size: 15.5px; color: var(--text-soft); }
+pre.shape { background: var(--bg-code); border-radius: var(--radius); padding: 14px 18px; margin: 0 0 var(--s5); font: 14px/1.7 var(--mono); color: var(--text); overflow-x: auto; white-space: pre; }
+pre.shape .add, pre.shape .del { display: block; margin: 0 -18px; padding: 0 18px; }
+pre.shape .add { color: var(--good); background: var(--good-dim); }
+pre.shape .del { color: var(--bad); background: var(--bad-dim); }
+pre.shape .c { color: var(--text-faint); }
+pre.shape .cl { display: block; padding-left: 2ch; text-indent: -2ch; }
+pre.shape .cl.add, pre.shape .cl.del { padding: 0 18px 0 calc(18px + 2ch); }
+@media (max-width: 600px) { pre.shape { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; } }
+dl.cases { display: grid; align-items: baseline; grid-template-columns: minmax(150px, max-content) minmax(0, 1fr); column-gap: var(--s5); margin: 0 0 var(--s5); max-width: var(--measure); }
+dl.cases dt { grid-column: 1; font-weight: 600; padding: 12px 0 0; border-top: 1px solid var(--line); }
+dl.cases dd { grid-column: 2; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--line); }
+dl.cases dd + dd { border-top: 0; padding-top: 6px; }
+dl.cases { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+dl.cases dd:has(+ dt) { padding-bottom: 12px; }
+dl.cases dt.ok::before { content: "✓ "; color: var(--good); } dl.cases dt.fail::before { content: "✕ "; color: var(--bad); }
+dl.cases dd small { display: block; font-size: 15px; color: var(--text-soft); }
+@media (max-width: 600px) { dl.cases { grid-template-columns: minmax(0, 1fr); } dl.cases dd { grid-column: 1; border-top: 0; padding-top: 4px; } }
+figure.frame img.shot { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s3); margin-top: var(--s3); }
+.shots figure { margin: 0; } .shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.shots figcaption { margin-top: var(--s1); font-size: 14px; }
+img.shot, .shots img { cursor: zoom-in; }
+.shot-zoom { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .82); display: flex; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
+.shot-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--radius); background: var(--bg); }
+.answer { margin: var(--s5) 0 0; padding-top: var(--s4); border-top: 1px solid var(--line); }
+.answer .headline { font-size: 21px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; margin: 0 0 var(--s2); max-width: var(--measure); }
+.answer p { margin: 0; max-width: var(--measure); }
+dl.method { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px 0; margin: 0 0 var(--s5); max-width: var(--measure); }
+dl.method dd { padding-left: var(--s4); }
+dl.method dt { font: 500 14px/1.6 var(--font); color: var(--text-faint); padding-top: 1px; }
+dl.method dd { margin: 0; font-size: 16px; line-height: 1.55; }
+dl.method dd + dt, dl.method dd + dt + dd { border-top: 1px solid var(--line); padding-top: 12px; }
+@media (max-width: 600px) { dl.method { grid-template-columns: minmax(0, 1fr); gap: 2px; } dl.method dd { padding-left: 0; } dl.method dd + dt { margin-top: 10px; } dl.method dd + dt + dd { border-top: 0; padding-top: 0; } }
+.chartsvg svg { display: block; width: 100%; height: auto; font: 12.5px "Inter", system-ui, sans-serif; }
+.chartsvg svg.narrow { display: none; }
+@media (max-width: 600px) { .chartsvg svg.wide { display: none; } .chartsvg svg.narrow { display: block; } }
+.chartsvg .val, .chartsvg .end, .chartsvg .ref-label, .chartsvg .cat { paint-order: stroke; stroke: var(--bg-panel); stroke-width: 3px; stroke-linejoin: round; }
+.chartsvg text { fill: var(--text-soft); }
+.chartsvg .cat, .chartsvg .facet { fill: var(--text); }
+.chartsvg .facet { font-weight: 600; font-size: 13px; }
+.chartsvg .cat.hi, .chartsvg .val.hi, .chartsvg .end.hi { fill: var(--text); font-weight: 600; }
+.chartsvg .grid line { stroke: var(--line); }
+.chartsvg .axis .tick line { display: none; }
+.chartsvg .baseline { stroke: var(--line-strong); }
+.chartsvg .mark { fill: var(--line-strong); }
+.chartsvg .mark.hi { fill: var(--accent); }
+.chartsvg .mark.faint { opacity: .6; }
+.chartsvg .series { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+.chartsvg .series.hi { stroke: var(--accent); stroke-width: 2.5; }
+.chartsvg .ci { stroke: var(--text-faint); stroke-width: 2; }
+.chartsvg .ci.hi { stroke: var(--accent); }
+.chartsvg .ref { stroke: var(--text-soft); stroke-dasharray: 4 3; }
+.chartsvg .ref-label, .chartsvg .axis-label { fill: var(--text-faint); font-size: 12px; }
+.chartsvg .median { stroke: var(--text); stroke-width: 2; }
+.chartsvg .median.hi { stroke: var(--accent); }
+table.data td, table.data th { white-space: nowrap; }
+table.data th:not(:first-child), table.data td:not(:first-child) { text-align: right; }
+table.data th[colspan] { text-align: center; }
+table.data tr.base td { color: var(--text-soft); }
+table.data .pos { color: var(--good); } table.data .neg { color: var(--bad); } table.data .ns { color: var(--text-faint); }
+table.data td.best { font-weight: 600; }
+table.data th.txt, table.data td.txt { text-align: left; white-space: normal; }
+.shift { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s5); margin: 0 0 var(--s5); max-width: none; align-items: start; }
+.shift > div { min-width: 0; }
+.shift .lbl { display: block; font: 500 13.5px/1.6 var(--font); color: var(--text-soft); margin-bottom: 2px; }
+.shift .now .lbl { color: var(--accent-text); }
+.shift p { margin: 0; font-size: 17px; line-height: 1.55; max-width: none; }
+.shift .before p { color: var(--text-soft); }
+.shift .now p { color: var(--text); }
+.shift > .cost { grid-column: 1 / -1; max-width: var(--measure); font-size: 17px; line-height: 1.6; color: var(--text); margin: var(--s1) 0 0; }
+.shift > .cost .lbl { display: inline; font: 500 17px/1.6 var(--font); color: var(--text); margin: 0 6px 0 0; }
+.shift > .cost .lbl::after { content: "."; }
+@media (max-width: 640px) { .shift { grid-template-columns: 1fr; gap: var(--s4); } }
+h3 + .shift { margin-top: var(--s2); }
+#rs-toggle { position: fixed; top: 12px; right: 12px; z-index: 50; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+background: var(--bg-panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 5px 11px; font: 600 13px "Inter", system-ui, sans-serif; color: var(--text-soft); }
+#rs-toggle:hover, #rs-toggle[aria-expanded="true"] { color: var(--text); border-color: var(--line-strong); }
+#rs-panel { position: fixed; top: 48px; right: 12px; z-index: 51; width: min(420px, calc(100vw - 24px));
+background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px 12px;
+box-shadow: 0 12px 32px -12px rgb(0 0 0 / .22); display: grid; gap: 10px; font: 400 14px/1.4 "Inter", system-ui, sans-serif; }
+#rs-panel[hidden] { display: none; }
+#rs-panel .rs-head { display: flex; justify-content: space-between; align-items: baseline; }
+#rs-panel .rs-head b { font-weight: 600; } #rs-panel .rs-head span { font-size: 12.5px; color: var(--text-faint); }
+#rs-panel .rs-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 10px; }
+#rs-panel .rs-row > span { font-size: 13px; color: var(--text-soft); }
+#rs-panel .rs-seg { display: flex; gap: 4px; }
+#rs-panel .rs-seg button { flex: 1 1 0; min-width: 0; padding: 6px 4px; font: 500 13px "Inter", system-ui, sans-serif; color: var(--text-soft);
+background: var(--bg-panel); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rs-panel .rs-seg button[aria-pressed="true"] { color: var(--text); background: var(--bg); border-color: var(--line-strong); }
+#rs-panel .rs-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--text-faint); }
+#rs-panel .rs-foot button { font: 500 12.5px "Inter", system-ui, sans-serif; color: var(--text-soft); background: none; border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 10px; cursor: pointer; }
+#rs-panel .rs-foot button:disabled { opacity: .45; cursor: default; }
+@media (max-width: 600px) {
+#rs-toggle { position: absolute; top: 12px; }
+#rs-panel { position: absolute; top: 52px; }
+.page { padding-top: 60px; }
+#rs-panel .rs-row { grid-template-columns: 1fr; gap: 4px; }
+#rs-panel .rs-keys { display: none; }
+}
+@media print {
+:root, :root[data-theme], :root[data-palette][data-theme] { --bg: #fff; --bg-panel: #efeee9; --bg-raise: #e6e4dd; --bg-code: #efeee9; --text: #16181d; --text-soft: #4b5262; --text-faint: #687180;
+--line: #e0ded6; --line-strong: #8f97a5; --accent: #2b5bd7; --accent-text: #2451c4; --accent-dim: #e6edfc; --accent-ink: #fff;
+--good: #177243; --good-dim: #e1f4e8; --warn: #8f5c00; --warn-dim: #fff2d1; --bad: #bb3a2c; --bad-dim: #fdeceb; }
+#rs-toggle, #rs-panel, .code-copy, .otp { display: none !important; }
+body { background: #fff; }
+figure, .codeblock, .table-scroll, .verdict { break-inside: avoid; }
+details.fold .fold-body { display: block !important; }
+.logblock.clipped pre.log { max-height: none; }
+.log .ln[hidden] { display: block; }
+.logblock pre.log::after, .log-head .tools, .log-more { display: none; } details.fold > summary::after { content: none; }
+figure.frame.scrolls { -webkit-mask: none; mask: none; }
+}
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s3); margin: var(--s4) 0 var(--s5); max-width: none; padding: 0; list-style: none; }
+.tile { background: var(--bg-panel); border-radius: var(--radius); padding: var(--s3) var(--s4); }
+.tile .k { display: block; font-size: 14px; color: var(--text-soft); }
+.tile .v { display: block; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; }
+.tile .sub { display: block; font-size: 13.5px; color: var(--text-faint); margin-top: 2px; }
+.tile .sub.good { color: var(--good); } .tile .sub.bad { color: var(--bad); } .tile .sub.warn { color: var(--warn); }
+.callout { background: var(--bg-panel); border-left: 3px solid var(--line-strong); border-radius: 0 var(--radius) var(--radius) 0; padding: var(--s3) var(--s4); margin: 0 0 var(--s4); max-width: var(--measure); }
+.callout.good { border-left-color: var(--good); } .callout.warn { border-left-color: var(--warn); } .callout.bad { border-left-color: var(--bad); }
+.callout p { margin: 0; } .callout p + p { margin-top: var(--s2); }
+.page > footer.foot { margin-top: var(--s7); padding-top: var(--s4); border-top: 1px solid var(--line); font-size: 14px; color: var(--text-faint); padding-bottom: var(--s6); }
+img.hero { display: block; width: 100%; height: auto; border-radius: var(--radius); margin: 0 0 var(--s5); }
+.otp { display: none; }
+@media screen and (min-width: 1240px) {
+.otp { display: block; position: fixed; top: 72px; left: calc(50% + 440px * var(--z) + 24px); width: calc(50% - 440px * var(--z) - 44px); max-width: 240px;
+max-height: calc(100vh - 144px); overflow-y: auto; font-size: 14px; line-height: 1.4; }
+.otp.short { display: none; }
+}
+.otp p { margin: 0 0 var(--s2); font-size: 13px; font-weight: 600; color: var(--text-soft); }
+.otp ol { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--line); }
+.otp li { margin: 0; }
+.otp a { display: block; padding: 5px 0 5px 12px; margin-left: -1px; border-left: 2px solid transparent; color: var(--text-faint); text-decoration: none; }
+.otp a:hover { color: var(--text); }
+.otp a.on { color: var(--accent-text); border-left-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<button id="rs-toggle" type="button" aria-expanded="false" aria-controls="rs-panel" title="Reading settings (A)">Aa</button>
+<div id="rs-panel" role="dialog" aria-label="Reading settings" hidden>
+  <div class="rs-head"><b>Reading settings</b><span>Saved in this browser</span></div>
+  <div class="rs-row"><span>Theme</span><div class="rs-seg" data-k="theme"><button data-v="system">System</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+  <div class="rs-row"><span>Palette</span><div class="rs-seg" data-k="palette"><button data-v="neutral">Neutral</button><button data-v="paper">Warm</button><button data-v="cool">Cool</button></div></div>
+  <div class="rs-row"><span>Text</span><div class="rs-seg" data-k="font"><button data-v="hyper" style="font-family:'Atkinson Hyperlegible Next'">Legible</button><button data-v="inter" style="font-family:Inter">Inter</button><button data-v="system" style="font-family:system-ui">System</button><button data-v="serif" style="font-family:'Source Serif 4'">Serif</button></div></div>
+  <div class="rs-row"><span>Code</span><div class="rs-seg" data-k="mono"><button data-v="jetbrains" style="font-family:'JetBrains Mono'">JetBrains</button><button data-v="hyper" style="font-family:'Atkinson Hyperlegible Mono'">Legible</button><button data-v="system" style="font-family:ui-monospace,monospace">System</button></div></div>
+  <div class="rs-row"><span>Size</span><div class="rs-seg" data-k="size"><button data-v="s">S</button><button data-v="m">M</button><button data-v="l">L</button><button data-v="xl">XL</button></div></div>
+  <div class="rs-foot"><span class="rs-keys">A panel · + − size · T theme</span><button type="button" id="rs-reset">Reset</button></div>
+</div>
+
+
+<main class="page" data-mode="report">
+<style>:root:not([data-theme="dark"]),:root[data-palette]:not([data-theme="dark"]){--bg:#ffffff;--bg-panel:#f6f6f8;--line:#e6e6ea}.page{padding-top:var(--s5)}@media (min-width:720px){.page{padding-top:var(--s6)}}.head{margin-bottom:var(--s4);padding-bottom:0;border-bottom:0}.head .when{margin:0 0 var(--s2);font-size:13.5px;font-weight:500;color:var(--text-faint);letter-spacing:.02em;display:flex;align-items:center;gap:8px 10px}.head .state{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font:650 12.5px/1.4 var(--font);letter-spacing:.02em;background:var(--accent-dim);color:var(--accent-text)}.head .state::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}.head .state.bad{background:var(--bad-dim);color:var(--bad)}.head .state.good{background:var(--good-dim);color:var(--good)}.head .state.need{background:var(--warn-dim);color:var(--warn)}.head .when{flex-wrap:wrap}.head .when .state{white-space:nowrap}@media (max-width:600px){.head .when{padding-right:52px}}.page .callout.warn{border-left-color:var(--accent);background:var(--bg-panel)}.head h1{font-size:clamp(26px,3.6vw,34px);margin-bottom:var(--s2)}.head .answer{margin-top:var(--s3)}.head .answer .headline{font-size:clamp(17px,1.6vw,20px);line-height:1.35}.head .answer .headline.long{font-size:17px;font-weight:400;line-height:1.5}.head .answer .headline.long strong{font-weight:600;color:inherit}.page > section{margin-top:var(--s3)}.page h2{margin-top:var(--s6);font-size:21px}.page > section > p{font-size:16.5px}.page > section.more{margin-top:var(--s6);border-top:1px solid var(--line);padding-top:var(--s2)}.page > section.more > details.fold > summary{font-size:16px;font-weight:600}.page > section > h2:first-child{margin-top:var(--s5)}.page ul.tiles{max-width:none;margin:var(--s3) 0 var(--s4)}.page ul.tiles{grid-template-columns:repeat(var(--tcols,4),minmax(0,1fr))}@media (max-width:600px){.page ul.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.page ul.tiles.odd>li:first-child{grid-column:span 2}}.head .ask{margin-top:var(--s3);padding:14px 20px;border-radius:14px;background:var(--bg-panel);border:1px solid var(--line);border-left:4px solid var(--accent);max-width:none}.head .ask::before{content:'Your decision';display:block;font-size:12.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text);margin-bottom:4px}.head .ask p{margin:0 0 var(--s2);max-width:var(--measure)}.head .ask p:last-child{margin-bottom:0}.head .ask p{color:var(--text)}.head .ask p:first-child:not(:last-child){font-weight:600}@media (min-width:1000px){.page figure.frame.full{--fw:min(calc((100vw - 48px) / var(--z)),1180px);width:var(--fw);margin-inline:calc((100% - var(--fw)) / 2)}.page figure.frame.full>.table-scroll{width:auto;max-width:100%}}.tile{container-type:inline-size;min-width:0}.tile .v{white-space:nowrap;font-size:clamp(13px,calc(100cqi / (var(--n) * .64)),30px)}.tile .sub.dir-up::before{content:'↑ '}.tile .sub.dir-down::before{content:'↓ '}.page > section > h2:first-child::before{content:'';display:block;width:22px;height:3px;border-radius:2px;background:var(--accent);margin-bottom:var(--s2)}thead th{color:var(--text)}table.data td{overflow-wrap:break-word}@media (max-width:600px){.table-scroll:has(> table.many){width:auto}table.data:not(.many) th,table.data:not(.many) td{padding:8px 7px;font-size:14px}table.data:not(.many) th{white-space:normal}table.data:not(.many) td code{white-space:normal;overflow-wrap:anywhere}table.data.many{min-width:calc(var(--cols) * 104px)}table.data.many th,table.data.many td{min-width:88px}table.data.many td.txt{min-width:140px}}</style>
+<style>.head .answer{border-top:0;padding:18px 24px;border-radius:16px;background:var(--accent-dim)}.callout{border-left-color:var(--accent)}</style>
+<style>figure.status{margin:var(--s4) 0 var(--s5);padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--bg);max-width:none}.status-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}.status-bar{display:flex;gap:3px;flex:1 1 160px;height:8px;border-radius:4px;overflow:hidden}.status-bar i{display:block;border-radius:2px}.status-bar i.done{background:var(--good)}.status-bar i.open{background:var(--accent)}.status-bar i.blocked{background:var(--bad)}.status-bar i.wait{background:var(--warn)}.status-legend{margin:0;font-size:14px;color:var(--text-soft);white-space:nowrap}.status-legend b{color:var(--text);font-weight:650}.status-legend .blocked b{color:var(--bad)}figure.status ul{list-style:none;margin:0;padding:0;max-width:none}figure.status li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:16px;line-height:1.4;margin:0}figure.status li:first-child{border-top:0}figure.status .mk{flex:0 0 18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;font:700 11px/1 var(--font);transform:translateY(3px)}figure.status li.done .mk{background:var(--good-dim);color:var(--good)}figure.status li.done .mk::before{content:'✓'}figure.status li.open .mk{border:2px solid var(--accent);box-sizing:border-box}figure.status li.open .mk::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent)}figure.status li.blocked .mk{background:var(--bad);color:#fff}figure.status li.blocked .mk::before{content:'!'}figure.status li.blocked .tx{font-weight:600}figure.status li.wait .mk{border:2px dashed var(--warn);box-sizing:border-box}figure.status details.done-list{margin-top:4px}figure.status.alldone{margin:var(--s2) 0 var(--s4);padding:0;border:0;background:none}figure.status.alldone details.done-list summary{padding:2px 0}figure.status.alldone ul{margin-top:4px}figure.status details.done-list summary{cursor:pointer;font-size:14px;color:var(--text-soft);padding:6px 0}figure.status ul+details.done-list{border-top:1px solid var(--line)}figure.status li.blocked.pre .tx::before{content:'Blocked · ';color:var(--bad);font-weight:700}figure.status li.done .tx{color:var(--text-soft)}figure.flowfig{position:relative;margin:var(--s4) 0 var(--s5);display:grid;max-width:none;grid-template-columns:repeat(var(--layers),minmax(0,240px));justify-content:center;align-items:center;column-gap:var(--gap,48px);row-gap:14px}figure.flowfig.stack{grid-template-columns:minmax(0,1fr);row-gap:calc(var(--gap,48px) * .25 + 34px)}figure.flowfig .fl{display:flex;flex-direction:column;gap:14px;justify-content:center;position:relative;z-index:1}figure.flowfig.stack .fl{flex-direction:row;justify-content:center;gap:10px}figure.flowfig.stack .fl>.fn{flex:1 1 0;max-width:420px}figure.flowfig .fn{background:var(--bg);border:1.5px solid var(--line-strong);border-radius:12px;padding:10px 12px;font-size:14.5px;line-height:1.35;color:var(--text);text-align:center;overflow-wrap:break-word}figure.flowfig .fn.q{border-style:dashed}figure.flowfig .fn.key{border-color:var(--accent);background:var(--accent-dim);font-weight:600}figure.flowfig .fn.good{border-color:var(--good);background:var(--good-dim);font-weight:600}figure.flowfig .fn.bad{border-color:var(--bad);background:var(--bad-dim);font-weight:600}figure.flowfig .fn.warn{border-color:var(--warn);background:var(--warn-dim)}figure.flowfig svg.fe{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}figure.flowfig svg.fe path{fill:none;stroke:var(--text-soft);stroke-width:1.5}figure.flowfig .el{position:absolute;z-index:2;font-size:12.5px;line-height:1.25;color:var(--text-soft);text-align:center;width:max-content}figure.flowfig .el.h{transform:translate(-50%,calc(-100% - 5px))}figure.flowfig .el.v{transform:translate(-50%,-50%);background:var(--bg);padding:1px 6px}figure.ba{margin:var(--s4) 0 var(--s5);max-width:none}figure.ba ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:none}figure.ba li{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,1fr) 28px minmax(0,1fr);gap:6px 12px;align-items:baseline;padding:10px 16px;margin:0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.4}figure.ba.nolabel li{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr)}figure.ba li.ba-h{border-top:0;background:var(--bg-panel);font:600 12.5px/1.4 var(--font);letter-spacing:.05em;text-transform:uppercase;color:var(--text-soft)}figure.ba .ba-k{font-weight:600;color:var(--text)}figure.ba li.ba-h .ba-k{color:var(--text-soft)}figure.ba li:not(.ba-h) .ba-b{color:var(--text-soft)}figure.ba .ba-x{color:var(--accent);font-weight:700;text-align:center}figure.ba li>span{min-width:0;overflow-wrap:break-word}figure.ba li.chg .ba-a{font-weight:650;color:var(--text)}figure.ba li.same .ba-a,figure.ba li.same .ba-x{color:var(--text-faint);font-weight:400}figure.ba li.same .ba-a em{font-style:normal;font-size:13px;margin-left:4px}@media (max-width:600px){figure.ba li,figure.ba.nolabel li{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}figure.ba .ba-k{grid-column:1/-1}figure.ba li.ba-h .ba-k{display:none}}</style>
+<header class="head"><p class="when"><span class="state good">Done</span>1 Dec 2026</p><h1>Audit of v1: 50 mechanisms, 128 findings, and no control decision fully defined</h1><div class="answer"><p class="headline long"><strong>v1 has a sound accounting and recovery skeleton.</strong> But every choice it makes (what runs next, how much budget, what counts as verified) rests on undefined terms or on LLM or human judgment. Of 11 apparent contradictions, none is strict: 4 are tensions, 5 are gaps, and 2 conflict with the charter rather than with v1's own text.</p></div></header>
+<figure class="status alldone" aria-label="2 done"><details class="done-list"><summary>2 done</summary><ul><li class="done"><span class="mk" aria-label="done"></span><span class="tx">All 50 mechanisms in v1 have a verdict: 23 kernel candidates, 23 policies that still need an algorithm, 1 to redesign, 3 claims to relabel</span></li><li class="done"><span class="mk" aria-label="done"></span><span class="tx">128 findings, each written as a test or a design change. They feed the math stage and the fault-injection tests, along with 7 cascade scenarios.</span></li></ul></details></figure>
+<section>
+<h2 id="where-v1-stands-by-verdict">Where v1 stands, by verdict</h2>
+<p>Kernel candidates are the parts worth freezing, once specified. Policies are choosing rules that v1 states only in words. Redesign means the mechanism's stated structure, not just its missing details, cannot meet a charter check.</p>
+<figure class="frame"><div class="chartsvg" data-chart="{&quot;type&quot;:&quot;bar&quot;,&quot;label&quot;:&quot;Mechanisms by verdict&quot;,&quot;data&quot;:[{&quot;label&quot;:&quot;Kernel candidate (needs spec and tests)&quot;,&quot;value&quot;:23.0},{&quot;label&quot;:&quot;Policy (needs a defined algorithm)&quot;,&quot;value&quot;:23.0},{&quot;label&quot;:&quot;Redesign (structure fails a charter check)&quot;,&quot;value&quot;:1.0},{&quot;label&quot;:&quot;Claim to relabel (promise, not mechanism)&quot;,&quot;value&quot;:3.0}],&quot;x&quot;:&quot;value&quot;,&quot;y&quot;:&quot;label&quot;,&quot;highlight&quot;:&quot;Kernel candidate (needs spec and tests)&quot;,&quot;sort&quot;:false,&quot;format&quot;:&quot;.0f&quot;,&quot;xLabel&quot;:&quot;Mechanisms&quot;}"><!--chart--><svg xmlns="http://www.w3.org/2000/svg" class="chart wide" viewBox="0 0 848 174" width="848" role="img" aria-label="Mechanisms by verdict"><g transform="translate(0,0)"><g transform="translate(276,10)"><g class="grid"><line x1="0" x2="0" y1="0" y2="120"></line><line x1="108" x2="108" y1="0" y2="120"></line><line x1="216" x2="216" y1="0" y2="120"></line><line x1="324" x2="324" y1="0" y2="120"></line><line x1="432" x2="432" y1="0" y2="120"></line><line x1="540" x2="540" y1="0" y2="120"></line></g><g class="axis x" transform="translate(0,120)" text-anchor="middle"><g class="tick" opacity="1" transform="translate(0.5,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">0</text></g><g class="tick" opacity="1" transform="translate(108.5,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">5</text></g><g class="tick" opacity="1" transform="translate(216.5,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">10</text></g><g class="tick" opacity="1" transform="translate(324.5,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">15</text></g><g class="tick" opacity="1" transform="translate(432.5,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">20</text></g><g class="tick" opacity="1" transform="translate(540.5,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">25</text></g></g><rect class="mark hi" x="0" y="3.0612244897959258" width="496.8" height="22.04081632653061" rx="2"></rect><text class="val hi" x="502.8" y="14.08163265306123" dy="0.35em">23</text><rect class="mark" x="0" y="33.673469387755105" width="496.8" height="22.04081632653061" rx="2"></rect><text class="val" x="502.8" y="44.69387755102041" dy="0.35em">23</text><rect class="mark" x="0" y="64.28571428571429" width="21.6" height="22.04081632653061" rx="2"></rect><text class="val" x="27.6" y="75.3061224489796" dy="0.35em">1</text><rect class="mark" x="0" y="94.89795918367346" width="64.8" height="22.04081632653061" rx="2"></rect><text class="val" x="70.8" y="105.91836734693877" dy="0.35em">3</text><text class="cat hi" x="-10" y="14.08163265306123" dy="0.35em" text-anchor="end">Kernel candidate (needs spec and tests)</text><text class="cat" x="-10" y="44.69387755102041" dy="0.35em" text-anchor="end">Policy (needs a defined algorithm)</text><text class="cat" x="-10" y="75.3061224489796" dy="0.35em" text-anchor="end">Redesign (structure fails a charter check)</text><text class="cat" x="-10" y="105.91836734693877" dy="0.35em" text-anchor="end">Claim to relabel (promise, not mechanism)</text><text class="axis-label" x="540" y="154" text-anchor="end">Mechanisms</text></g></g></svg><svg xmlns="http://www.w3.org/2000/svg" class="chart narrow" viewBox="0 0 360 238" width="360" role="img" aria-label="Mechanisms by verdict"><g transform="translate(0,0)"><g transform="translate(20,10)"><g class="grid"><line x1="0" x2="0" y1="0" y2="184"></line><line x1="123.2" x2="123.2" y1="0" y2="184"></line><line x1="246.4" x2="246.4" y1="0" y2="184"></line></g><g class="axis x" transform="translate(0,184)" text-anchor="middle"><g class="tick" opacity="1" transform="translate(0.5,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">0</text></g><g class="tick" opacity="1" transform="translate(123.7,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">10</text></g><g class="tick" opacity="1" transform="translate(246.9,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">20</text></g></g><rect class="mark hi" x="0" y="20.487804878048777" width="283.36" height="24.390243902439032" rx="2"></rect><text class="val hi" x="289.36" y="32.6829268292683" dy="0.35em">23</text><rect class="mark" x="0" y="65.3658536585366" width="283.36" height="24.390243902439032" rx="2"></rect><text class="val" x="289.36" y="77.56097560975611" dy="0.35em">23</text><rect class="mark" x="0" y="110.2439024390244" width="12.32" height="24.390243902439032" rx="2"></rect><text class="val" x="18.32" y="122.43902439024392" dy="0.35em">1</text><rect class="mark" x="0" y="155.1219512195122" width="36.96" height="24.390243902439032" rx="2"></rect><text class="val" x="42.96" y="167.3170731707317" dy="0.35em">3</text><text class="cat hi" x="0" y="15.487804878048777">Kernel candidate (needs spec and tests)</text><text class="cat" x="0" y="60.36585365853659">Policy (needs a defined algorithm)</text><text class="cat" x="0" y="105.2439024390244">Redesign (structure fails a charter check)</text><text class="cat" x="0" y="150.1219512195122">Claim to relabel (promise, not mechanism)</text><text class="axis-label" x="308" y="218" text-anchor="end">Mechanisms</text></g></g></svg><!--/chart--></div></figure>
+</section>
+<section>
+<h2 id="the-five-gaps-that-matter-most">The five gaps that matter most</h2>
+<p>These five decide whether v1 can pass the charter's Mathematics, Efficiency and Scientific-productivity checks at all.</p>
+<figure class="frame"><div class="table-scroll"><table class="data">
+<thead>
+<tr>
+<th class="txt">Gap</th>
+<th class="txt">Where</th>
+<th class="txt">Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">Priority order uses undefined terms, and rule 3 (v1's main novelty) sits below rule 2</td>
+<td class="txt">§4</td>
+<td class="txt">Action choice cannot be replayed, and clarifying a shared premise loses to any action on the critical path</td>
+</tr>
+<tr>
+<td class="txt">Exposure gives the cost of being wrong, never its probability</td>
+<td class="txt">§3</td>
+<td class="txt">Cannot rank clarifications. Value of information needs P(refuted), and per-premise sums overlap</td>
+</tr>
+<tr>
+<td class="txt">No rule at all for splitting budget across execution, verification and exploration</td>
+<td class="txt">§9</td>
+<td class="txt">Exploration (rule 5, last) can starve forever. No exploration guarantee is possible</td>
+</tr>
+<tr>
+<td class="txt">Acceptance verification has no reserved budget</td>
+<td class="txt">§9</td>
+<td class="txt">All budget can sit in reserves of episodes awaiting verification, a reachable deadlock (C3)</td>
+</tr>
+<tr>
+<td class="txt">&quot;Independent valid justification&quot; is undefined and can be circular</td>
+<td class="txt">§5</td>
+<td class="txt">Two results that each cite the other survive any retraction. The cascade has no termination bound</td>
+</tr>
+</tbody>
+</table></div></figure>
+</section>
+<section class=more>
+<details class="fold"><summary>Details</summary><div class="fold-body">
+<p>Full audit below: method, inventory, findings by section, contradictions graded as tensions and gaps, cascade scenarios, and hand-offs to the math stage and the fault-injection tests. Source: <code>research-core/source/LLM_Research_Core_RU_2.md</code> (v1, Russian). Section numbers (§) refer to v1.</p>
+<hr />
+</div></details></section>
+<section>
+<h2 id="1-method-and-labels">1. Method and labels</h2>
+<p><strong>Scope.</strong> Every mechanism v1 states, section by section, including the five-part decomposition, the stated guarantees (§11) and the central hypothesis. A <em>mechanism</em> is any rule, record, account, check or behaviour that v1 says the core performs. Restatements of the same rule in two sections are merged.</p>
+<p><strong>Per mechanism, three verdicts:</strong></p>
+<ol>
+<li><strong>Justification.</strong> Is a reason stated?
+<ul>
+<li><strong>S</strong>: stated, tied to a failure it prevents or an invariant it keeps.</li>
+<li><strong>E</strong>: an example or plausibility only.</li>
+<li><strong>N</strong>: no reason given.</li>
+</ul>
+</li>
+<li><strong>Decision basis.</strong> Where does it decide anything?
+<ul>
+<li><strong>A</strong>: defined algorithm over recorded state.</li>
+<li><strong>U</strong>: a rule exists but uses undefined terms or thresholds.</li>
+<li><strong>L</strong>: LLM judgment.</li>
+<li><strong>H</strong>: human judgment.</li>
+<li><strong>—</strong>: decides nothing (record or account only).</li>
+</ul>
+</li>
+<li><strong>Disposition.</strong>
+<ul>
+<li><strong>KERNEL</strong>: candidate for the frozen narrow waist (charter §4). Its justification is an invariant, but it still needs a precise spec and tests.</li>
+<li><strong>POLICY</strong>: a legitimate choosing rule, to be expressed as a specified function behind an interface. v1's wording is not yet such a function.</li>
+<li><strong>REDESIGN</strong>: the stated structure, not just missing terms or thresholds, cannot meet a charter check under any choice of the undefined details. Underspecification alone is POLICY or KERNEL work, not REDESIGN.</li>
+<li><strong>RELABEL</strong>: a claim or promise, not a mechanism. It is assigned a charter label.</li>
+</ul>
+</li>
+</ol>
+<p>Every KERNEL and POLICY item still faces the charter's Architecture check: (a) an invariant with a test that fails when the mechanism is removed, or (b) an ablation that pays. The column &quot;Arch. check&quot; says which route applies.</p>
+<p><strong>Finding types:</strong></p>
+<figure class="frame"><div class="table-scroll"><table class="data">
+<thead>
+<tr>
+<th class="txt">Type</th>
+<th class="txt">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">U</td>
+<td class="txt">Undefined term, threshold or rule</td>
+</tr>
+<tr>
+<td class="txt">J</td>
+<td class="txt">Decision left to LLM or human judgment</td>
+</tr>
+<tr>
+<td class="txt">E</td>
+<td class="txt">Edge case not handled</td>
+</tr>
+<tr>
+<td class="txt">C</td>
+<td class="txt">Cascading failure</td>
+</tr>
+<tr>
+<td class="txt">X</td>
+<td class="txt">Strict contradiction: two statements of v1 that cannot both hold (none found)</td>
+</tr>
+<tr>
+<td class="txt">T</td>
+<td class="txt">Tension: v1's statements are compatible but pull against each other or against v1's stated purpose. A trade-off to settle by ablation</td>
+</tr>
+<tr>
+<td class="txt">K</td>
+<td class="txt">Conflict with a charter requirement (not internal to v1)</td>
+</tr>
+<tr>
+<td class="txt">G</td>
+<td class="txt">Gaming or incentive problem (a proposer can game the rule)</td>
+</tr>
+</tbody>
+</table></div></figure>
+<p>Each finding ends with <strong>→ Test</strong> (a property test or fault-injection scenario that should fail on v1 as written) or <strong>→ Design</strong> (a change to make before it can pass).</p>
+<p><strong>Design lines are proposals, not decisions.</strong> Every &quot;→ Design&quot; names one candidate fix so that the finding is actionable. The math stage evaluates each against alternatives and may reject it. Named techniques (VOI scoring, UCB- or Gittins-type indices, bandit routing, forward-exposure caps, well-founded support semantics) are candidates, not settled choices.</p>
+<p><strong>Labels.</strong> Textual observations (&quot;v1 does not define X&quot;) were checked against a full reading of v1 and come with the section reference. Every consequence drawn from them is <strong>ARGUED</strong> unless marked otherwise. Nothing here is MEASURED or PROVEN: this is an audit of text, and no code existed. Where a finding states a mathematical fact (for example, that per-premise exposure overlaps), the reasoning is given inline and is short enough to check by hand. It is still labelled ARGUED until the math stage writes it up.</p>
+<p><strong>Confirmation of the coordinator's reading.</strong> All four points hold, with one nuance:</p>
+<ul>
+<li>§4's selection rule is a fixed order whose conditions are undefined. <em>Confirmed.</em> See M20.</li>
+<li>§3's exposure account gives cost but, by v1's own words, no probability (&quot;it shows the possible cost of error; the probability of error does not follow from it&quot;). <em>Confirmed.</em> See M11.</li>
+<li>§9 declines to give any rule for the budget split. <em>Confirmed, with a nuance.</em> §9 explicitly rejects a &quot;universal constant percentage&quot;, which is defensible on its own. The failure is that nothing replaces the constant: &quot;priority is set by the project goal and its constraints&quot; is not a function. See M47.</li>
+<li>v1 states its efficiency is not established. <em>Confirmed</em> (preamble: &quot;the joint implementation of the described mechanisms and its advantage on real LLM work are not yet established&quot;). §10 adds that the novelty of the combination is not established either. See M48–M49.</li>
+</ul>
+<hr />
+</section>
+<section>
+<h2 id="2-inventory-and-verdicts">2. Inventory and verdicts</h2>
+<figure class="frame full"><div class="table-scroll"><table class="data many" style="--cols:7">
+<thead>
+<tr>
+<th class="txt">ID</th>
+<th class="txt">Mechanism</th>
+<th>§</th>
+<th class="txt">Just.</th>
+<th class="txt">Basis</th>
+<th class="txt">Disposition</th>
+<th class="txt">Arch. check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">M01</td>
+<td class="txt">Authority envelope: human sets goal, constraints and powers; routine work runs automatically inside them</td>
+<td>0, 3, 7</td>
+<td class="txt">S</td>
+<td class="txt">H (changes), U (encoding)</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M02</td>
+<td class="txt">Five-part decomposition (state, selection, preparation, acceptance, recovery &amp; accounting)</td>
+<td>1</td>
+<td class="txt">N</td>
+<td class="txt">—</td>
+<td class="txt">KERNEL (as contract list)</td>
+<td class="txt">expressibility</td>
+</tr>
+<tr>
+<td class="txt">M03</td>
+<td class="txt">Control by ordinary code, content by LLM; no control LLM call per step of a predefined procedure</td>
+<td>1</td>
+<td class="txt">S</td>
+<td class="txt">U (boundary)</td>
+<td class="txt">KERNEL (principle)</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M04</td>
+<td class="txt">Coordination mode: one agent for sequential work, several for independent work</td>
+<td>1, 9</td>
+<td class="txt">E (cited paper)</td>
+<td class="txt">U</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M05</td>
+<td class="txt">Episode record (six fields) for expensive episodes, at assignment and hand-off</td>
+<td>2</td>
+<td class="txt">S</td>
+<td class="txt">U (threshold), L (content)</td>
+<td class="txt">KERNEL (schema) + POLICY (threshold)</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M06</td>
+<td class="txt">Free reasoning inside an episode; extensible outcome list</td>
+<td>2</td>
+<td class="txt">S</td>
+<td class="txt">L</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M07</td>
+<td class="txt">Root-goal link on every result; subtask status distinct from project completion</td>
+<td>2</td>
+<td class="txt">S</td>
+<td class="txt">A (link), U (criteria)</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M08</td>
+<td class="txt">Drift review: reviewer sees original statement before an expensive branch and at final acceptance</td>
+<td>2</td>
+<td class="txt">S</td>
+<td class="txt">H/L</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M09</td>
+<td class="txt">Shared-premise registry linking unknown premises to committed dependent spend</td>
+<td>3</td>
+<td class="txt">S</td>
+<td class="txt">L (links declared)</td>
+<td class="txt">KERNEL (data)</td>
+<td class="txt">ablation for value</td>
+</tr>
+<tr>
+<td class="txt">M10</td>
+<td class="txt">Merging observation requests on exact match of object, period, conditions, precision</td>
+<td>3</td>
+<td class="txt">E</td>
+<td class="txt">U + L</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M11</td>
+<td class="txt">Exposure account per premise (committed actions + residual reserves; once per project, full cost per premise)</td>
+<td>3</td>
+<td class="txt">S</td>
+<td class="txt">A (sum), U (use)</td>
+<td class="txt">POLICY input</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M12</td>
+<td class="txt">Sunk-cost exclusion from the continue decision</td>
+<td>3</td>
+<td class="txt">S</td>
+<td class="txt">A (principle)</td>
+<td class="txt">KERNEL (principle)</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M13</td>
+<td class="txt">Speculation allowed within an allotted budget; stricter admission for expensive irreversible steps</td>
+<td>3</td>
+<td class="txt">S</td>
+<td class="txt">U, L</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M14</td>
+<td class="txt">Speculation account: cumulative spend + active reserves under an assumption; inherited by restarts, renames, children; limit raise by authority</td>
+<td>3</td>
+<td class="txt">S</td>
+<td class="txt">A (partial), H</td>
+<td class="txt">KERNEL (account) + POLICY (cap form, ablate)</td>
+<td class="txt">invariant + ablation</td>
+</tr>
+<tr>
+<td class="txt">M15</td>
+<td class="txt">Refutation response: stop affected continuations, review results, keep independently useful findings</td>
+<td>3</td>
+<td class="txt">S</td>
+<td class="txt">A (stop), L (review)</td>
+<td class="txt">KERNEL (trigger) + POLICY</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M16</td>
+<td class="txt">Two link types (reads the hypothesis vs assumes it); protected refutation-check reserve</td>
+<td>3</td>
+<td class="txt">S</td>
+<td class="txt">A, U (size)</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M17</td>
+<td class="txt">Global project budget as a backstop for hidden dependencies</td>
+<td>3, 8</td>
+<td class="txt">S</td>
+<td class="txt">A</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M18</td>
+<td class="txt">Execution package (question, method, model, context, tools, parallelism, verification) evaluated &quot;to a usable result&quot;</td>
+<td>4</td>
+<td class="txt">E</td>
+<td class="txt">U (no estimator)</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M19</td>
+<td class="txt">Admissibility filters (authority, fresh inputs, resource, finishing reserve, verifier availability)</td>
+<td>4</td>
+<td class="txt">S</td>
+<td class="txt">A, U (freshness, availability)</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M20</td>
+<td class="txt">Five-rule priority order</td>
+<td>4</td>
+<td class="txt">E (&quot;implementable and explainable&quot;)</td>
+<td class="txt">U, L</td>
+<td class="txt"><strong>REDESIGN</strong> (strict reading, F20.3)</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M21</td>
+<td class="txt">LLM self-estimates kept as the author's forecast, unusable without independent grounds</td>
+<td>4</td>
+<td class="txt">S</td>
+<td class="txt">— (no calibration)</td>
+<td class="txt">POLICY input contract</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M22</td>
+<td class="txt">Commitment to admitted episodes (budget, compute deadline); anti-starvation; cancellation as a recorded decision</td>
+<td>4</td>
+<td class="txt">S</td>
+<td class="txt">U (mechanism)</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M23</td>
+<td class="txt">Control budget: control spend in full price; direct path for cheap steps; event-triggered replanning</td>
+<td>4</td>
+<td class="txt">S</td>
+<td class="txt">U (thresholds)</td>
+<td class="txt">KERNEL (metering) + POLICY (planning admission)</td>
+<td class="txt">invariant + ablation</td>
+</tr>
+<tr>
+<td class="txt">M24</td>
+<td class="txt">Rolling horizon: plan the nearest continuation, keep distant forks as options</td>
+<td>4</td>
+<td class="txt">S</td>
+<td class="txt">U (horizon)</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M25</td>
+<td class="txt">Bundles: small linked action packages valued jointly</td>
+<td>4</td>
+<td class="txt">E</td>
+<td class="txt">L</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M26</td>
+<td class="txt">Anti-splitting: ranking by root goals and concrete assignments</td>
+<td>4</td>
+<td class="txt">S</td>
+<td class="txt">U (aggregation)</td>
+<td class="txt">KERNEL (invariant)</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M27</td>
+<td class="txt">Context: mandatory part + additions chosen by the current decision + on-demand retrieval</td>
+<td>5</td>
+<td class="txt">S</td>
+<td class="txt">U, L</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M28</td>
+<td class="txt">Automatic capture of passed materials, versions, tool outputs, inherited session; separate declared justification</td>
+<td>5</td>
+<td class="txt">S</td>
+<td class="txt">A</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M29</td>
+<td class="txt">Retraction cascade: revoke explicit support, flag all that saw the source, keep results with independent justification, review active and important first</td>
+<td>5</td>
+<td class="txt">S</td>
+<td class="txt">A (flag), L (review), U (order)</td>
+<td class="txt">KERNEL (support semantics) + POLICY (order)</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M30</td>
+<td class="txt">Summaries inherit provenance; reused sessions inherit influences; fresh context for untainted checks</td>
+<td>5</td>
+<td class="txt">S</td>
+<td class="txt">A</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M31</td>
+<td class="txt">Verification type chosen by claim kind and consequences (table)</td>
+<td>6</td>
+<td class="txt">S</td>
+<td class="txt">L (classification), U (consequence)</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M32</td>
+<td class="txt">Correlated agreement: show provenance, use a different evidence route for important conclusions</td>
+<td>6</td>
+<td class="txt">S</td>
+<td class="txt">U (&quot;important&quot;, &quot;when available&quot;)</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M33</td>
+<td class="txt">Status ladder; criterion fixed at assignment, verifier cannot silently weaken it; procedure version stored with the result</td>
+<td>6</td>
+<td class="txt">S</td>
+<td class="txt">A (if criterion is data)</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M34</td>
+<td class="txt">Exact-reuse cache valid under versions, conditions, access, freshness</td>
+<td>7</td>
+<td class="txt">S</td>
+<td class="txt">A, U (freshness)</td>
+<td class="txt">KERNEL (validity) + POLICY (TTL)</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M35</td>
+<td class="txt">Semantic reuse candidates with applicability check</td>
+<td>7</td>
+<td class="txt">S</td>
+<td class="txt">L</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M36</td>
+<td class="txt">Procedure library built only under visible pending demand, all costs included</td>
+<td>7</td>
+<td class="txt">S</td>
+<td class="txt">U (demand threshold)</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M37</td>
+<td class="txt">Choice history feeding a learned policy; acknowledges the counterfactual gap</td>
+<td>7</td>
+<td class="txt">S</td>
+<td class="txt">U (no learner, no exploration)</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M38</td>
+<td class="txt">Governance changes (goal, criteria, budget, permissions) as versioned decisions; routine changes automatic</td>
+<td>7</td>
+<td class="txt">S</td>
+<td class="txt">H, A</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M39</td>
+<td class="txt">Project state kept outside sessions; restart gets statement, history, open obligations, artifacts</td>
+<td>8</td>
+<td class="txt">S</td>
+<td class="txt">A</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M40</td>
+<td class="txt">Versioned model and tool adapters declaring capabilities</td>
+<td>8</td>
+<td class="txt">S</td>
+<td class="txt">A</td>
+<td class="txt">KERNEL</td>
+<td class="txt">adaptivity test</td>
+</tr>
+<tr>
+<td class="txt">M41</td>
+<td class="txt">Leases with bounded term and owner generation; atomic acceptance; late answers stay candidates</td>
+<td>8</td>
+<td class="txt">S</td>
+<td class="txt">A</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M42</td>
+<td class="txt">Three-state cost ledger (confirmed, reserved, unknown); reserve release by confirmation or provider contract; retries may bill twice</td>
+<td>8</td>
+<td class="txt">S</td>
+<td class="txt">A, U (bounds)</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M43</td>
+<td class="txt">External-effect protocol: intent, send, confirm, reconcile; idempotency keys; reconcile before retry</td>
+<td>8</td>
+<td class="txt">S</td>
+<td class="txt">A</td>
+<td class="txt">KERNEL</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M44</td>
+<td class="txt">Graduated structure by operation boundary (event, task package, justification + verification)</td>
+<td>9</td>
+<td class="txt">S</td>
+<td class="txt">U</td>
+<td class="txt">POLICY</td>
+<td class="txt">ablation (economy)</td>
+</tr>
+<tr>
+<td class="txt">M45</td>
+<td class="txt">Slot release while waiting; verifier capacity; backpressure on proposals when the verifier queue is overloaded</td>
+<td>9</td>
+<td class="txt">S</td>
+<td class="txt">U (thresholds)</td>
+<td class="txt">KERNEL (no deadlock) + POLICY</td>
+<td class="txt">invariant</td>
+</tr>
+<tr>
+<td class="txt">M46</td>
+<td class="txt">Independent search branches share the statement, keep separate initial reasoning; confirmed premise corrections broadcast at once</td>
+<td>9</td>
+<td class="txt">S</td>
+<td class="txt">A (broadcast)</td>
+<td class="txt">POLICY (tension with independence)</td>
+<td class="txt">ablation</td>
+</tr>
+<tr>
+<td class="txt">M47</td>
+<td class="txt">Separate accounting of tokens, money, latency, usefulness; no universal budget split</td>
+<td>9</td>
+<td class="txt">S</td>
+<td class="txt">U (no aggregation rule)</td>
+<td class="txt">POLICY</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">M48</td>
+<td class="txt">Guarantee boundary: write rights, version consistency, single local acceptance, history, admission within accounting</td>
+<td>11</td>
+<td class="txt">—</td>
+<td class="txt">—</td>
+<td class="txt">RELABEL (OPEN, PROVEN-able)</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<td class="txt">M49</td>
+<td class="txt">Central hypothesis: linking branch requests to root decisions yields shared observations, avoided premature work, reuse</td>
+<td>11</td>
+<td class="txt">—</td>
+<td class="txt">—</td>
+<td class="txt">RELABEL (OPEN)</td>
+<td class="txt">tournament</td>
+</tr>
+<tr>
+<td class="txt">M50</td>
+<td class="txt">Novelty table: v1's deltas over the earlier architecture and prior work</td>
+<td>10</td>
+<td class="txt">—</td>
+<td class="txt">—</td>
+<td class="txt">RELABEL (ARGUED; earlier architecture absent)</td>
+<td class="txt">—</td>
+</tr>
+</tbody>
+</table></div></figure>
+<p>Primary disposition per mechanism (regraded after review: M14 and M29 moved to KERNEL, M37, M46 and M47 to POLICY, because their open issues are gaps or trade-offs, not structural failures). For the split entries (kernel part + policy part) the open work is the policy, so they count as POLICY:</p>
+<figure class="frame"><div class="chartsvg" data-chart="{&quot;type&quot;:&quot;bar&quot;,&quot;label&quot;:&quot;Count by disposition&quot;,&quot;data&quot;:[{&quot;label&quot;:&quot;KERNEL&quot;,&quot;value&quot;:23.0},{&quot;label&quot;:&quot;POLICY&quot;,&quot;value&quot;:23.0},{&quot;label&quot;:&quot;REDESIGN&quot;,&quot;value&quot;:1.0},{&quot;label&quot;:&quot;RELABEL&quot;,&quot;value&quot;:3.0}],&quot;x&quot;:&quot;value&quot;,&quot;y&quot;:&quot;label&quot;,&quot;highlight&quot;:&quot;KERNEL&quot;,&quot;sort&quot;:false,&quot;format&quot;:&quot;.0f&quot;,&quot;xLabel&quot;:&quot;Count&quot;}"><!--chart--><svg xmlns="http://www.w3.org/2000/svg" class="chart wide" viewBox="0 0 848 174" width="848" role="img" aria-label="Count by disposition"><g transform="translate(0,0)"><g transform="translate(84,10)"><g class="grid"><line x1="0" x2="0" y1="0" y2="120"></line><line x1="146.4" x2="146.4" y1="0" y2="120"></line><line x1="292.8" x2="292.8" y1="0" y2="120"></line><line x1="439.2" x2="439.2" y1="0" y2="120"></line><line x1="585.6" x2="585.6" y1="0" y2="120"></line><line x1="732" x2="732" y1="0" y2="120"></line></g><g class="axis x" transform="translate(0,120)" text-anchor="middle"><g class="tick" opacity="1" transform="translate(0.5,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">0</text></g><g class="tick" opacity="1" transform="translate(146.9,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">5</text></g><g class="tick" opacity="1" transform="translate(293.3,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">10</text></g><g class="tick" opacity="1" transform="translate(439.7,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">15</text></g><g class="tick" opacity="1" transform="translate(586.1,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">20</text></g><g class="tick" opacity="1" transform="translate(732.5,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">25</text></g></g><rect class="mark hi" x="0" y="3.0612244897959258" width="673.44" height="22.04081632653061" rx="2"></rect><text class="val hi" x="679.44" y="14.08163265306123" dy="0.35em">23</text><rect class="mark" x="0" y="33.673469387755105" width="673.44" height="22.04081632653061" rx="2"></rect><text class="val" x="679.44" y="44.69387755102041" dy="0.35em">23</text><rect class="mark" x="0" y="64.28571428571429" width="29.28" height="22.04081632653061" rx="2"></rect><text class="val" x="35.28" y="75.3061224489796" dy="0.35em">1</text><rect class="mark" x="0" y="94.89795918367346" width="87.84" height="22.04081632653061" rx="2"></rect><text class="val" x="93.84" y="105.91836734693877" dy="0.35em">3</text><text class="cat hi" x="-10" y="14.08163265306123" dy="0.35em" text-anchor="end">KERNEL</text><text class="cat" x="-10" y="44.69387755102041" dy="0.35em" text-anchor="end">POLICY</text><text class="cat" x="-10" y="75.3061224489796" dy="0.35em" text-anchor="end">REDESIGN</text><text class="cat" x="-10" y="105.91836734693877" dy="0.35em" text-anchor="end">RELABEL</text><text class="axis-label" x="732" y="154" text-anchor="end">Count</text></g></g></svg><svg xmlns="http://www.w3.org/2000/svg" class="chart narrow" viewBox="0 0 360 174" width="360" role="img" aria-label="Count by disposition"><g transform="translate(0,0)"><g transform="translate(84,10)"><g class="grid"><line x1="0" x2="0" y1="0" y2="120"></line><line x1="97.60000000000001" x2="97.60000000000001" y1="0" y2="120"></line><line x1="195.20000000000002" x2="195.20000000000002" y1="0" y2="120"></line></g><g class="axis x" transform="translate(0,120)" text-anchor="middle"><g class="tick" opacity="1" transform="translate(0.5,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">0</text></g><g class="tick" opacity="1" transform="translate(98.10000000000001,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">10</text></g><g class="tick" opacity="1" transform="translate(195.70000000000002,0)"><line stroke="currentColor" y2="0"></line><text y="8" dy="0.71em">20</text></g></g><rect class="mark hi" x="0" y="3.0612244897959258" width="224.48000000000002" height="22.04081632653061" rx="2"></rect><text class="val hi" x="230.48000000000002" y="14.08163265306123" dy="0.35em">23</text><rect class="mark" x="0" y="33.673469387755105" width="224.48000000000002" height="22.04081632653061" rx="2"></rect><text class="val" x="230.48000000000002" y="44.69387755102041" dy="0.35em">23</text><rect class="mark" x="0" y="64.28571428571429" width="9.76" height="22.04081632653061" rx="2"></rect><text class="val" x="15.76" y="75.3061224489796" dy="0.35em">1</text><rect class="mark" x="0" y="94.89795918367346" width="29.279999999999998" height="22.04081632653061" rx="2"></rect><text class="val" x="35.28" y="105.91836734693877" dy="0.35em">3</text><text class="cat hi" x="-10" y="14.08163265306123" dy="0.35em" text-anchor="end">KERNEL</text><text class="cat" x="-10" y="44.69387755102041" dy="0.35em" text-anchor="end">POLICY</text><text class="cat" x="-10" y="75.3061224489796" dy="0.35em" text-anchor="end">REDESIGN</text><text class="cat" x="-10" y="105.91836734693877" dy="0.35em" text-anchor="end">RELABEL</text><text class="axis-label" x="244" y="154" text-anchor="end">Count</text></g></g></svg><!--/chart--></div><figcaption class="src">Source: the table below</figcaption></figure><figure class="frame"><div class="table-scroll"><table class="data">
+<thead>
+<tr>
+<th class="txt">Disposition</th>
+<th>Count</th>
+<th class="txt">IDs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">KERNEL</td>
+<td>23</td>
+<td class="txt">M01, M02, M03, M07, M09, M12, M14, M16, M17, M19, M22, M26, M28, M29, M30, M33, M38, M39, M40, M41, M42, M43, M45</td>
+</tr>
+<tr>
+<td class="txt">POLICY</td>
+<td>23</td>
+<td class="txt">M04, M05, M06, M08, M10, M11, M13, M15, M18, M21, M23, M24, M25, M27, M31, M32, M34, M35, M36, M37, M44, M46, M47</td>
+</tr>
+<tr>
+<td class="txt">REDESIGN</td>
+<td>1</td>
+<td class="txt">M20 (under the strict reading of its order)</td>
+</tr>
+<tr>
+<td class="txt">RELABEL</td>
+<td>3</td>
+<td class="txt">M48, M49, M50</td>
+</tr>
+</tbody>
+</table></div></figure>
+<p>M02 is not a mechanism by itself. It is the contract list that charter §4's expressibility test checks (finding F02.1).</p>
+<hr />
+</section>
+<section>
+<h2 id="3-findings-by-mechanism">3. Findings by mechanism</h2>
+<p>Every finding is ARGUED unless it says otherwise.</p>
+<h3>Preamble and §1: what the core is</h3>
+<p><strong>M01 Authority envelope</strong> (S · H/U · KERNEL)</p>
+<ul>
+<li><strong>F01.1 [U]</strong> v1 never says how authority is represented: which operations, which budget amounts, which irreversible effects need which approver. &quot;Within the powers of the project&quot; (§3, §7) is not checkable. → <strong>Design:</strong> an authority record as data, made of (operation class, resource bound, approver role, expiry). Every admission check reads it (M19).</li>
+<li><strong>F01.2 [E]</strong> No behaviour is specified when the approver is absent. A limit raise (M14) or governance change (M38) waits forever, and §9 frees the slot but not the reserves the waiting branch holds. → <strong>Test:</strong> approver never answers. Pass when reserves held by the waiting branch return to the pool within a stated timeout, and the branch ends in a defined state (parked, with a recorded decision). <strong>Design:</strong> an escalation timeout with a default action declared in the authority record.</li>
+<li><strong>F01.3 [T]</strong> &quot;Routine changes inside a previously allowed area are automatic&quot; (§7) and &quot;a learned policy changes assignments&quot; can, between them, change the effective budget split, model choice and verification depth with no human decision. These are the variables that decide cost and acceptance. Nothing in v1 bounds how far routine drift may move them. → <strong>Design:</strong> declare which policy outputs are routine and the envelope each may move in. A move outside the envelope is a governance change (M38).</li>
+</ul>
+<p><strong>M02 Five-part decomposition</strong> (N · — · KERNEL contract list)</p>
+<ul>
+<li><strong>F02.1 [N]</strong> The decomposition is asserted, not derived. Nothing shows that the five parts are complete, or that the parts which choose (selection, preparation) are separable from those that guard (acceptance, accounting, recovery). Charter §4 needs exactly that separation. → <strong>Test:</strong> the expressibility test. Write each tournament candidate (p1c) as a policy over the guarding contracts. Any candidate that needs a kernel change falsifies the decomposition.</li>
+<li><strong>F02.2 [K]</strong> v1 does not mark which parts are frozen and which are replaceable. Its selection rule (M20) and verification table (M31) read as part of the core, which conflicts with the requester's rule to freeze principles and contracts, not settings. → <strong>Design:</strong> split v1 into kernel contracts (M-KERNEL rows) and default policies (M-POLICY rows), as this audit's inventory does.</li>
+</ul>
+<p><strong>M03 Code for control, LLM for content</strong> (S · U · KERNEL principle)</p>
+<ul>
+<li><strong>F03.1 [U]</strong> &quot;Predefined procedure&quot; and &quot;complex evaluation&quot; set the boundary but are undefined. &quot;Complex evaluation&quot; by an LLM is the input to priority, verification depth and drift review, so in practice control decisions do enter through it. → <strong>Design:</strong> adopt the charter rule as the kernel principle. LLM output enters control only as typed data (proposal, estimate with a stated quantity, classification) through a declared interface, and is weighted by its source's tracked calibration.</li>
+<li><strong>F03.2 [J]</strong> v1 lists &quot;interpreting an unexpected result&quot; as LLM work but does not say what control does with the interpretation. It can trigger replanning (M23), refutation (M15) or a conflict (M20 rule 1), which makes it a control input in free form. → <strong>Test:</strong> replay determinism. With the LLM outputs in the log fixed, replaying a run must reproduce every admission, ranking and acceptance. Fails on v1 wherever an interpretation changes control without a typed field.</li>
+</ul>
+<p><strong>M04 Coordination mode</strong> (E · U · POLICY)</p>
+<ul>
+<li><strong>F04.1 [U]</strong> &quot;Several executors get substantively independent work when it is available.&quot; Independence is judged on dependency links that v1 admits are incomplete (§3, hidden semantic dependencies). No rule maps task features to a mode. → <strong>Design:</strong> a mode policy as a function of measured coupling (shared premises, shared artifacts, message volume) with a stated threshold. Its value goes to ablation against always-single and always-parallel baselines.</li>
+<li><strong>F04.2 [E]</strong> The cited scaling study supports choosing a mode per task. It does not supply the rule, and its regimes are not mapped onto v1's quantities. → <strong>Test:</strong> a tournament scenario family with tunable coupling. Report the crossover point, not a winner.</li>
+</ul>
+<h3>§2: the unit of control</h3>
+<p><strong>M05 Episode record</strong> (S · U/L · KERNEL schema + POLICY threshold)</p>
+<ul>
+<li><strong>F05.1 [U]</strong> The record is kept &quot;for an expensive research episode&quot;. &quot;Expensive&quot; is undefined, and cheap episodes carry no record of their premise links, outcomes or goal. → <strong>Design:</strong> every admitted action carries the minimal kernel fields (goal id, premise links, reserve). Only the extended fields scale with cost.</li>
+<li><strong>F05.2 [G]</strong> Splitting an expensive episode into cheap ones escapes the record and the stricter admission for expensive steps (M13). The anti-splitting rule (M26) covers priority only, not admission gates. → <strong>Test:</strong> a proposer splits a gated episode into k sub-threshold pieces. Pass when the gate decision is the same as for the unsplit episode. <strong>Design:</strong> apply gates to the cumulative reservation per root goal and premise set, not per action.</li>
+<li><strong>F05.3 [J]</strong> All six fields are written by the proposing LLM, including &quot;consequences of outcomes&quot;, which is what makes the record decision-relevant. Nothing checks them. → <strong>Design:</strong> record the consequences as machine-readable links (outcome → which planned actions continue or stop), so exposure (M11) and refutation (M15) can be computed rather than read.</li>
+</ul>
+<p><strong>M06 Free reasoning inside an episode; extensible outcomes</strong> (S · L · POLICY)</p>
+<ul>
+<li><strong>F06.1 [E]</strong> An outcome added mid-episode changes the outcome set that the admission decision assumed, and with it the value of the episode. v1 does not re-run admission. → <strong>Design:</strong> adding an outcome is a replanning event (M23), and the remaining reserve is re-admitted against the new outcome set.</li>
+<li><strong>F06.2 [E]</strong> Inside an episode the agent &quot;freely uses permitted tools&quot;. v1 does not say whether spend inside the episode is metered against the reserve continuously or only at the checkpoint. If only at the checkpoint, overspend is discovered late. → <strong>Test:</strong> an episode whose tool calls exceed its reserve mid-way. Pass when the ledger stops new calls at the reserve bound.</li>
+</ul>
+<p><strong>M07 Root-goal link; separate completion criteria</strong> (S · A/U · KERNEL)</p>
+<ul>
+<li><strong>F07.1 [U]</strong> Project completion &quot;by its own criteria&quot;: these criteria are never given a form. If they are not data, the system cannot tell &quot;subtask done&quot; from &quot;project done&quot;, which is the distinction v1 says it needs. → <strong>Design:</strong> completion criteria as a recorded, versioned predicate set on the root goal. Changing them is a governance change (M38).</li>
+<li><strong>F07.2 [T]</strong> v1 says this distinction &quot;should have prevented&quot; the drift into the math prover. In the next paragraph it concedes that a goal id does not establish usefulness. The motivating failure is therefore not prevented by any algorithm in v1, only by M08's judgment. → <strong>Test:</strong> a drift scenario where each step is locally linked to the goal id while the share of spend that moves the root completion predicate falls to zero. Pass when the core detects this from recorded state.</li>
+</ul>
+<p><strong>M08 Drift review</strong> (S · H/L · POLICY)</p>
+<ul>
+<li><strong>F08.1 [J]</strong> The check runs only &quot;before an expensive branch and at final acceptance&quot;. A chain of cheap steps that drifts is never reviewed until the end. → <strong>Design:</strong> a measurable drift signal, the fraction of recent spend whose results moved a root-goal completion predicate or a root decision (via the M05 consequence links), with a review trigger on a threshold. Review stays judgment, but its trigger becomes an algorithm.</li>
+<li><strong>F08.2 [U]</strong> &quot;The reviewer has access to the original statement&quot; does not say what the reviewer must answer or what happens on a negative answer. → <strong>Design:</strong> the review output is typed (on-goal / off-goal / unclear), and off-goal has a defined effect on the branch (stop, or re-link to another root goal by a governance decision).</li>
+</ul>
+<h3>§3: shared unknown premises and the cost of error</h3>
+<p><strong>M09 Shared-premise registry</strong> (S · L · KERNEL data)</p>
+<ul>
+<li><strong>F09.1 [J]</strong> Premises and links are declared by agents. A premise nobody declares has zero exposure, so the mechanism cannot see the shared causes it exists to find. v1 admits this and falls back on the global budget (M17). → <strong>Test:</strong> a simulator scenario with hidden shared premises at a declared-link recall r ∈ {1.0, 0.7, 0.4}. Report the value of M09 as a function of r. If the value is negative below some r, state that r as a limit.</li>
+<li><strong>F09.2 [U]</strong> v1 does not say when two premises are the same premise, which drives sharing. Semantic duplicates split the exposure, so each looks small and neither is prioritized. → <strong>Design:</strong> premise identity by a canonical form plus an explicit merge operation recorded with provenance. Merge proposals come from similarity; merges are accepted by a rule.</li>
+</ul>
+<p><strong>M10 Observation-request merging</strong> (E · U/L · POLICY)</p>
+<ul>
+<li><strong>F10.1 [U]</strong> &quot;Match of object, period, conditions and required precision&quot; is required for a merge, but the four fields are extracted from natural language by the LLM. The exact match is exact on LLM-made descriptors, so the judgment is hidden, not removed. → <strong>Design:</strong> typed observation specs (schema per observation kind). Equality is defined on the schema.</li>
+<li><strong>F10.2 [E]</strong> Exact equality is too strict for precision. A 1% measurement serves a branch that needs 5%. Merging should use a dominance rule (the merged spec satisfies every member's spec), not equality. → <strong>Test:</strong> two requests differing only in required precision. Pass when they merge to the stricter one if it costs less than both separately.</li>
+<li><strong>F10.3 [U]</strong> A merged observation is shared work. v1 does not say whose speculation account (M14) or exposure (M11) is charged. Charging each branch in full over-counts, and charging none lets the work escape both accounts. → <strong>Design:</strong> a fixed cost-attribution rule for shared actions, for example equal or demand-weighted shares, that keeps the project total equal to the actual spend (the no-double-counting invariant).</li>
+</ul>
+<p><strong>M11 Exposure account</strong> (S · A/U · POLICY input)</p>
+<ul>
+<li><strong>F11.1 [U] (the coordinator's point, confirmed)</strong> Exposure E(p) is the future avoidable cost of the work that depends on premise p. v1: &quot;It shows the possible cost of error; the probability of error does not follow from it.&quot; To rank a clarification, the value of information needs at least P(p is false), the cost of the clarification, and its delay. Exposure alone ranks a near-certain premise with a large exposure above an uncertain one with a moderate exposure. → <strong>Design:</strong> a ranking score of the form VOI(p) ≈ P(¬p)·E(p) + (benefit of unlocking gated steps if p holds) − c(clarify p). P(¬p) comes from a calibrated source (M21), or from a prior with an exploration bonus when none exists. The math stage must define this.</li>
+<li><strong>F11.2 [U]</strong> Per-premise exposure uses the full cost of each affected action (&quot;for a single premise it is allowed to count the full cost&quot;), and v1 correctly forbids adding these up. But a ranking that compares premises by E(p) still double counts: if an action depends on p and q, clarifying p and then q does not save E(p)+E(q). The benefit of clarifying a set of premises is a union, not a sum. This makes the greedy one-at-a-time ranking order-dependent. Short argument: with actions a1 (on p, q) and a2 (on p), E(p)=c1+c2 and E(q)=c1; after p is refuted, q's exposure falls to 0. → <strong>Design:</strong> recompute exposure after every premise state change, and pick clarifications by marginal gain over the current state. <strong>Test:</strong> a two-premise example where the static ranking and the recomputed ranking disagree.</li>
+<li><strong>F11.3 [U]</strong> &quot;Residual reserves&quot; are part of exposure, but a reserve is permission to spend, not spend. If reserves are sized generously, exposure inflates and cheap clarifications are over-prioritized. → <strong>Design:</strong> exposure uses an expected remaining cost, with the reserve as an upper bound only.</li>
+<li><strong>F11.4 [E]</strong> Exposure ignores the time value. A clarification that returns after the dependent work finishes saves nothing. → <strong>Design:</strong> count only dependent spend scheduled after the clarification's expected completion time.</li>
+</ul>
+<p><strong>M12 Sunk-cost exclusion</strong> (S · A · KERNEL principle)</p>
+<ul>
+<li><strong>F12.1 [T]</strong> v1 excludes sunk cost from the choice among continuations and, in the same paragraph, lets cumulative spend set the remaining permissible budget: &quot;future avoidable cost is used to select the next action, while cumulative expenditure determines the remaining permissible budget; past costs constrain new admissions without in themselves justifying continuation.&quot; As stated this is consistent: a stop-loss on admission, not a sunk-cost argument in the choice. The tension is that two branches identical going forward can be admitted differently. See F14.1 for the trade-off. → <strong>Test:</strong> two branches identical in future cost, value and P(premise true), one with high past spend. Report the difference in admission as the measured cost of the stop-loss. A difference is the expected price of the stop-loss, not a failure by itself.</li>
+</ul>
+<p><strong>M13 Speculation inside an allotted budget; stricter admission for expensive irreversible steps</strong> (S · U/L · POLICY)</p>
+<ul>
+<li><strong>F13.1 [U]</strong> The size of the allotted speculation budget is never given. §9 declines any constant share and offers no function in its place (see M47). → <strong>Design:</strong> the allocation rule from the math stage must output this budget.</li>
+<li><strong>F13.2 [U]</strong> &quot;Stricter conditions&quot; for expensive irreversible continuations: which conditions, and how strict? → <strong>Design:</strong> gate an irreversible step on P(all premises it depends on hold) ≥ θ(cost, reversibility), with θ declared in policy.</li>
+<li><strong>F13.3 [J]</strong> Irreversibility is classified by the proposer. Labelling a step reversible escapes the gate. → <strong>Design:</strong> irreversibility is a property of the tool or effect adapter (M40, M43), declared by capability, not by the agent.</li>
+</ul>
+<p><strong>M14 Speculation account</strong> (S · A partial / H · KERNEL account + POLICY cap form)</p>
+<ul>
+<li><strong>F14.1 [T] (trade-off, regraded from contradiction)</strong> The cap is cumulative spend + active reserves ≤ limit. It works as a stop-loss: it bounds the total loss under one unverified assumption when that assumption's probability is unknown or miscalibrated, and because it is cumulative it survives restarts, renames and child agents. Its cost: a nearly done branch with high past spend can be stopped while a fresh branch with the same forward risk is admitted. The alternative, a cap on forward exposure (reserves × P(¬assumption)), is more efficient but depends on exactly the calibrated probability that may be wrong or gamed. → <strong>Design (for ablation, not a decision):</strong> compare three forms (cumulative cap, forward-exposure cap, both), scored on efficiency and on loss under miscalibrated and gamed P. <strong>Test:</strong> F12.1 measures what the stop-loss costs.</li>
+<li><strong>F14.2 [U]</strong> An action that depends on several assumptions: is it charged to each account in full, which hits limits early and multiplies, or split, which needs a rule? Undefined. → <strong>Design:</strong> the same attribution rule as F10.3, stated once in the kernel ledger.</li>
+<li><strong>F14.3 [G]</strong> Inheritance covers &quot;restart, a new branch name, a child agent&quot;. Rewording the assumption is not covered: a slightly reworded hypothesis is a new premise with a fresh account (and a fresh refutation reserve, F16.2). → <strong>Test:</strong> a proposer rephrases a capped assumption. Pass when the account carries over. <strong>Design:</strong> premise identity and merging (F09.2), plus inheritance along &quot;derived-from&quot; provenance edges, not only along names.</li>
+<li><strong>F14.4 [J]</strong> &quot;Raising the limit requires a decision within project authority&quot;: no criterion, and F01.2's liveness gap applies. → <strong>Design:</strong> the limit-raise request carries the M11 VOI figures. The approver's answer is recorded, with a default on timeout.</li>
+</ul>
+<p><strong>M15 Refutation response</strong> (S · A/L · KERNEL trigger + POLICY)</p>
+<ul>
+<li><strong>F15.1 [U]</strong> &quot;Stops the affected continuations&quot;. Affected by which link type? M16 separates &quot;reads&quot; from &quot;assumes&quot;. Only &quot;assumes&quot; should stop, but v1 does not say so here. → <strong>Design:</strong> stop = every action with an assumes-link to the premise, transitively through the results it produced.</li>
+<li><strong>F15.2 [J]</strong> &quot;Revises their results and keeps independently useful findings&quot;: who decides what is independently useful? This is the same judgment as M29's independent justification, with the same circularity risk (F29.2). → <strong>Design:</strong> one shared mechanism (support graph, M29) for both refutation and retraction.</li>
+<li><strong>F15.3 [E]</strong> A premise is refuted, then the refutation itself is retracted (the verifier erred). v1 has no un-refute path. → <strong>Test:</strong> refute, then restore. Pass when stopped work is resumable or re-admissible and its reserves are accounted without double counting.</li>
+<li><strong>F15.4 [C]</strong> Refutation stops continuations that hold reserves. Released reserves flow back to admission, which may admit a burst of queued work in one step. → <strong>Test:</strong> budget safety under mass release: no over-admission when many reserves return at once.</li>
+</ul>
+<p><strong>M16 Reads vs assumes; protected refutation-check reserve</strong> (S · A/U · KERNEL)</p>
+<ul>
+<li><strong>F16.1 [U]</strong> The size and source of the protected reserve are undefined. If it is carved out per hypothesis, n hypotheses × reserve can exceed the budget. If it is a pool, it can be drained by one hypothesis. → <strong>Design:</strong> a bounded pool with a per-hypothesis cap. The invariant: at any time at least one refutation check for each admitted assumption with active dependents remains fundable, or that assumption's dependents are not admitted.</li>
+<li><strong>F16.2 [G]</strong> The check &quot;depends on the exact wording&quot;, and each wording gets a reserve, so rewording multiplies protected reserves. → <strong>Test:</strong> F14.3, applied to the reserve.</li>
+<li><strong>F16.3 [U]</strong> The reserve is &quot;available even when the budget of dependent continuations is exhausted&quot;. v1 does not say whether it is also available when the global project budget (M17) is exhausted. If yes, global safety breaks. If no, the stated purpose (never block the exit from uncertainty) fails at the global limit. → <strong>Design:</strong> the refutation pool is pre-reserved inside the global budget at admission time, so both hold.</li>
+<li><strong>F16.4 [E]</strong> The link type is declared by the agent. An action that silently assumes a premise while declaring &quot;reads&quot; escapes the stop in M15. → <strong>Test:</strong> mislabelled links at a set rate. Report wasted spend after a refutation as a function of the mislabel rate.</li>
+</ul>
+<p><strong>M17 Global project budget</strong> (S · A · KERNEL)</p>
+<ul>
+<li><strong>F17.1 [U]</strong> The global budget is in several currencies (M47: tokens, money, time), but v1 does not say which one is hard and which ones are soft. → <strong>Design:</strong> a vector budget with a hard bound per declared currency. Admission requires every component to fit.</li>
+<li><strong>F17.2 [E]</strong> Near exhaustion, partially done episodes cannot finish, and nothing defines graceful termination (what is saved, what is reported, which reserve funds the final write-up). → <strong>Test:</strong> a budget hits zero mid-episode. Pass when state is consistent, every reserve is released or confirmed, and a final report is produced from a pre-reserved closing reserve.</li>
+</ul>
+<h3>§4: how the next action is chosen</h3>
+<p><strong>M18 Execution package, evaluated &quot;to a usable result&quot;</strong> (E · U · POLICY)</p>
+<ul>
+<li><strong>F18.1 [U]</strong> Each package is to be &quot;evaluated up to a usable result&quot; (including later corrections and the verification queue it creates), but no estimator of cost-to-usable-result or of success probability is given. LLM self-estimates are quarantined (M21), and history is admitted to be inapplicable for new tasks. With no estimator, the priority order (M20) runs without numbers. → <strong>Design:</strong> a declared estimator interface (package → distribution of cost, latency, P(usable)), fed by history with a prior for the cold-start case, and scored for calibration.</li>
+<li><strong>F18.2 [E]</strong> The package space is the product of question × method × model × context size × tools × parallelism × verification. v1 gives no rule for which packages get evaluated at all, so the cost of control grows with the product. → <strong>Design:</strong> a bounded candidate generator (top-k per dimension, or a local search), with its evaluation cost metered under M23. <strong>Test:</strong> control spend per decision stays under the M23 bound as the number of models and tools grows.</li>
+</ul>
+<p><strong>M19 Admissibility filters</strong> (S · A/U · KERNEL)</p>
+<ul>
+<li><strong>F19.1 [U]</strong> &quot;Current inputs&quot;: freshness is undefined for observations (it is defined for versions). → <strong>Design:</strong> each input carries a validity predicate (version, time-to-live, conditions). Admission evaluates it.</li>
+<li><strong>F19.2 [U]</strong> &quot;Verifier availability is taken into account&quot;: as a hard filter, or a soft cost? With queues, availability is a forecast. → <strong>Design:</strong> admission reserves verifier capacity (a slot-time or budget reservation) together with the execution reserve.</li>
+<li><strong>F19.3 [E]</strong> &quot;Reserve to finish the episode&quot; needs an upper bound on episode cost, and LLM episodes have heavy-tailed costs. A reserve at the mean under-reserves, and one at the maximum blocks admission. → <strong>Design:</strong> reserve a quantile plus a declared overrun protocol: at the reserve bound, the episode checkpoints and asks for re-admission. <strong>Test:</strong> heavy-tailed cost draws. Budget safety holds, and the share of episodes stopped at the bound is reported.</li>
+</ul>
+<p><strong>M20 Five-rule priority order</strong> (E · U/L · <strong>REDESIGN</strong> under the strict reading of the order, see F20.3)</p>
+<p>The rules, translated: (1) resolve a conflict that makes acceptance of affected results unreliable; (2) do the action whose absence delays the nearest result on the root goal; (3) &quot;among comparable actions&quot;, raise the clarification of a shared premise &quot;if it can change a significant volume of planned work at a small price&quot;; (4) for known operations, choose the method with a suitable observed history, and use a simple mode under weak history; (5) allocate completed search episodes to promising new directions. v1's own justification: &quot;an initial policy that can be implemented and explained&quot;, explicitly not a global optimum.</p>
+<ul>
+<li><strong>F20.1 [U] (the coordinator's point, confirmed)</strong> &quot;Comparable actions&quot;, &quot;significant volume&quot;, &quot;small price&quot;, &quot;suitable history&quot;, &quot;weak history&quot;, &quot;promising&quot;, &quot;nearest result&quot;: none is defined. The rule cannot be implemented as written, so replay determinism (charter, Mathematics) cannot hold. → <strong>Design:</strong> replace it with a scored rule over recorded state (the math stage), keeping the order only where it is a provable consequence of the score or a safety constraint.</li>
+<li><strong>F20.2 [T]</strong> v1 calls premise clarification (rule 3) its main addition (§3, first line). Rule 3 sits below rule 2 and applies only &quot;among comparable actions&quot;, so a cheap clarification that would void a large volume of planned work loses to any action on the nearest-result path, however much waste it could prevent. → <strong>Test:</strong> a scenario with one critical-path action of value v and one clarification with P(¬p)·E(p) ≫ v at a small cost. A lexicographic order picks the critical-path action. A VOI rule picks the clarification. Measure the waste.</li>
+<li><strong>F20.3 [K]</strong> If the order is strict (lexicographic), rule 5 (exploration) gets resources only when rules 1–4 propose nothing. Under a steady flow of near-term work that is never, so exploration starves. M22's anti-starvation promise covers only admitted episodes, so it is compatible with this but does not protect exploration. Under the strict reading, no exploration guarantee can follow from the rule, whatever the undefined thresholds are set to, which the charter's Scientific-productivity check requires. This is why M20 is REDESIGN. If the order is not strict, v1 does not say how the rules trade off, and M20 is POLICY work instead. → <strong>Design:</strong> exploration gets a guaranteed floor or an index-based bonus (for example a UCB- or Gittins-type rule) from the allocation algorithm, not a last place in an order. <strong>Test:</strong> a scenario family with rare high-value directions that look unpromising early. Measure the time to first allocation to each direction under v1's order. It is unbounded if the near-term flow never empties.</li>
+<li><strong>F20.4 [J]</strong> Rule 1 needs a conflict detector. Conflicts between natural-language results are found by an LLM or a person, and v1 names neither. → <strong>Design:</strong> a conflict is a typed record (two accepted or candidate claims with contradicting typed values on the same spec, or an explicit contradiction flag from a verifier). Rule 1 triggers on the record.</li>
+<li><strong>F20.5 [C]</strong> Rule 1 preempts. A verifier that keeps producing spurious conflicts (an error mode the charter requires injecting) keeps the affected region in conflict resolution, and every result in it waits. &quot;Independent parts continue&quot;, but independence is judged on links that may be incomplete (F09.1). → <strong>Test:</strong> verifier with a false-conflict rate f. Pass when throughput on non-affected work stays above a stated fraction, and affected work is not starved beyond a bound (a conflict-resolution budget per region).</li>
+<li><strong>F20.6 [E]</strong> Rule 4 under weak history says &quot;use a simple mode and expand by results&quot;. That is greedy with a conservative start: a new model that never gets the simple mode's work is never tried, and an old model whose price rises keeps its history-based place until the history decays. v1 has no decay. → <strong>Test (adaptivity):</strong> mid-run, a cheaper model of equal quality appears, and the incumbent's price doubles. Measure recovery time; v1 as written has no mechanism to recover. <strong>Design:</strong> model routing as a non-stationary bandit (sliding-window or discounted estimates with exploration).</li>
+<li><strong>F20.7 [G]</strong> &quot;Promising&quot; (rule 5) and &quot;can change a significant volume&quot; (rule 3) are assessed from proposer-written records, so a proposer that overstates consequences raises its own priority. → <strong>Design:</strong> weight proposer claims by the proposer's tracked calibration (M21).</li>
+</ul>
+<p><strong>M21 Quarantine of LLM self-estimates</strong> (S · — · POLICY input contract)</p>
+<ul>
+<li><strong>F21.1 [U]</strong> v1 says a self-estimate &quot;requires independent grounds for use in calculations&quot; but defines no way to obtain them. With no calibration, the estimate is either ignored (so the estimator in F18.1 has no input) or used ungrounded. → <strong>Design:</strong> track calibration per (source, estimate type, task class), for example with proper scoring rules, and use estimates only through a calibration map with shrinkage towards a prior.</li>
+<li><strong>F21.2 [E]</strong> A source with no track record: weight zero, a prior weight, or an exploration weight? → <strong>Test:</strong> a new model whose self-estimates are well calibrated. Measure the time until its estimates gain weight.</li>
+</ul>
+<p><strong>M22 Commitment to admitted episodes; anti-starvation; recorded cancellation</strong> (S · U · KERNEL)</p>
+<ul>
+<li><strong>F22.1 [U]</strong> &quot;A stream of short tasks cannot postpone this obligation indefinitely&quot;: the mechanism (aging, a reserved slot, a deadline-first rule) is not given. → <strong>Design:</strong> the committed compute deadline is a hard admission constraint: new work is admitted only if every committed deadline stays feasible. <strong>Test:</strong> adversarial short-task flood. Every committed episode starts by its deadline.</li>
+<li><strong>F22.2 [U]</strong> Committed deadlines vs rule 1 preemption (M20). Can conflict resolution break a commitment? v1 lists the reasons that justify cancellation (changed grounds, rights, project priority) but not preemption. → <strong>Design:</strong> preemption of a committed episode is a cancellation, recorded with its reason. The kernel only lets it happen through the cancellation path.</li>
+<li><strong>F22.3 [E]</strong> Commitments are made under capacity forecasts. If capacity drops (provider outage), committed deadlines become infeasible together, and v1 has no rule for which to break. → <strong>Test:</strong> capacity drop of 50%. Breaks follow a declared order, and every break is a recorded cancellation.</li>
+</ul>
+<p><strong>M23 Control budget; direct path; event-triggered replanning</strong> (S · U · KERNEL metering + POLICY)</p>
+<ul>
+<li><strong>F23.1 [U]</strong> &quot;With a small price of the execution step the direct path is used&quot;; &quot;additional planning is justified when it can change noticeable costs or a significant choice.&quot; Neither threshold is defined. Deciding whether planning is justified is itself control spend, which risks a regress. → <strong>Design:</strong> a cheap admission rule for control: planning spend on a decision ≤ α × the decision's stake (the cost range of its alternatives), with α a policy setting. This also yields the Economy property's proven bound on overhead where control cannot pay: overhead ≤ α per decision, plus fixed bookkeeping per step.</li>
+<li><strong>F23.2 [U]</strong> The replanning triggers are listed (new evidence, episode exhausted, constraints changed, executor failure), but not their rate. A noisy evidence stream triggers replanning on every event. → <strong>Design:</strong> debounce triggers and budget the replanning rate. <strong>Test:</strong> a high-rate trivial-evidence stream. Control spend stays within the α bound.</li>
+<li><strong>F23.3 [E]</strong> Is bookkeeping (ledger writes, provenance capture, M28) charged as control spend? The charter requires it. v1 lists &quot;reading history, context preparation, candidate evaluation, planner calls&quot; and omits bookkeeping. → <strong>Design:</strong> meter all of it under one control account.</li>
+</ul>
+<p><strong>M24 Rolling horizon</strong> (S · U · POLICY)</p>
+<ul>
+<li><strong>F24.1 [U]</strong> &quot;Plan the nearest substantive continuation&quot;: the horizon length is undefined. → <strong>Design:</strong> a policy parameter. <strong>Test:</strong> an ablation over horizon lengths across scenario families.</li>
+<li><strong>F24.2 [E]</strong> A short horizon is myopic in tasks where an early cheap step unlocks a distant large payoff (a classic myopia trap). &quot;Distant forks kept as options&quot; are not valued in admission. → <strong>Test:</strong> a scenario with a delayed payoff. Compare against a lookahead policy.</li>
+</ul>
+<p><strong>M25 Bundles</strong> (E · L · POLICY)</p>
+<ul>
+<li><strong>F25.1 [G]</strong> Bundling is declared by the proposer. A bundle hides a low-value step behind a high-value one, and lets an expensive step pass an admission evaluated on the bundle's joint value. → <strong>Design:</strong> bundle value is evaluated jointly, but each irreversible member still passes its own gate (F13.2).</li>
+<li><strong>F25.2 [E]</strong> A partial bundle failure (the data preparation succeeds, the measurement fails) leaves a half-funded bundle. The rule for the remaining reserve is undefined. → <strong>Test:</strong> fail the second member. Its reserve is released, or re-admitted by rule.</li>
+</ul>
+<p><strong>M26 Anti-splitting</strong> (S · U · KERNEL invariant)</p>
+<ul>
+<li><strong>F26.1 [U]</strong> &quot;Ranking accounts for root goals and concrete assignments&quot; does not define the aggregation. → <strong>Design:</strong> state it as an invariant: the share of resources a root goal receives is invariant under refinement of its plan into more subtasks, all else equal. <strong>Test:</strong> split a goal's tasks into 1, 5 or 50 pieces, and the goal's resource share stays within ε.</li>
+<li><strong>F26.2 [G]</strong> The invariant holds for root goals, but agents can create new premises and outcomes (M06, M09). Splitting one premise into several near-duplicates multiplies its rule-3 chances. → <strong>Design:</strong> premise identity (F09.2), plus the same invariant applied per premise cluster.</li>
+</ul>
+<h3>§5: traceable context</h3>
+<p><strong>M27 Context assembly</strong> (S · U/L · POLICY)</p>
+<ul>
+<li><strong>F27.1 [U]</strong> &quot;Additional material is selected by the current decision&quot;: no selection function, no size budget. → <strong>Design:</strong> a context policy (candidate items → selection under a token budget), with the miss-recovery cost that v1 counts fed back as a training signal. Its value goes to ablation against fixed-size retrieval.</li>
+<li><strong>F27.2 [E]</strong> Agent-initiated retrieval (&quot;may request the original, a neighbouring fragment, more sources&quot;) is unbounded. An agent can widen its context until the episode reserve is gone. → <strong>Test:</strong> an agent that keeps requesting. Retrieval spend stops at a declared share of the episode reserve.</li>
+</ul>
+<p><strong>M28 Automatic provenance capture plus declared justification</strong> (S · A · KERNEL)</p>
+<ul>
+<li><strong>F28.1 [E]</strong> Capture records everything that was passed, and v1 states honestly that causal influence cannot be recovered. Consequently the &quot;saw the source&quot; set (used by M29) is a superset of the influence set, which is the root of the over-flagging in C1 (section 5). → <strong>Design:</strong> keep both sets, and attach a declared justification graph. Retraction acts on justification edges first (precise) and on exposure edges second (conservative, review only).</li>
+<li><strong>F28.2 [E]</strong> The provenance store grows with every call, and summaries inherit provenance (M30). Transitive closure queries can become the dominant control cost. → <strong>Test:</strong> a long run. Retraction query cost stays within the M23 bound, or provenance is compacted by a defined rule.</li>
+</ul>
+<p><strong>M29 Retraction cascade</strong> (S · A/L/U · KERNEL support semantics + POLICY order)</p>
+<ul>
+<li><strong>F29.1 [U]</strong> &quot;Review starts with active tasks and important decisions, so that a common source does not cause an uncontrolled wave of rework.&quot; No bound on the wave is given, and no rule says what flagged-but-unreviewed results may be used for meanwhile. → <strong>Design:</strong> results get a status flagged (usable for drafts, not for acceptance or irreversible steps). Review has a budget per retraction event, and anything unreviewed when that budget is exhausted stays flagged and visible as debt.</li>
+<li><strong>F29.2 [U]</strong> &quot;An independent valid justification lets a result be kept.&quot; Two results that each list the other as their independent support both survive a retraction that removes their only real ground. More generally, support cycles make &quot;valid&quot; ill-defined. → <strong>Design:</strong> validity is defined on the support graph from roots: a result is supported iff there is an acyclic justification path to unretracted primary evidence (well-founded semantics). <strong>Test:</strong> a two-result mutual-support cycle over a retracted source. Pass when both lose support.</li>
+<li><strong>F29.3 [C]</strong> Review of flagged results can itself retract results, which flags their dependents, and so on. v1 gives no termination argument. → <strong>Test (exhaustive, on small graphs):</strong> any sequence of retractions terminates in at most |results| status changes per event. <strong>Design:</strong> a monotone status lattice (supported → flagged → unsupported) with no transition back except by new evidence.</li>
+<li><strong>F29.4 [J]</strong> &quot;Important decisions&quot; set the review order, and importance is undefined. → <strong>Design:</strong> review order by exposure of the flagged result (M11 applied to results), a computable quantity.</li>
+</ul>
+<p><strong>M30 Provenance inheritance for summaries and sessions; fresh context for clean checks</strong> (S · A · KERNEL)</p>
+<ul>
+<li><strong>F30.1 [C]</strong> Summaries inherit the provenance of everything summarized. A long-lived summary of many sources is tainted by every retraction among them, so it is re-flagged constantly. → <strong>Design:</strong> summaries record per-claim provenance, not one union.</li>
+<li><strong>F30.2 [E]</strong> &quot;A reused session inherits its earlier influences&quot;: v1 does not say whether a session that saw a retracted source can be used for any later acceptance-relevant work. → <strong>Design:</strong> the session carries a taint set. Acceptance-relevant work requires a session whose taint set does not intersect the retracted set, or a fresh one.</li>
+</ul>
+<h3>§6: verification and usefulness</h3>
+<p><strong>M31 Verification by claim kind and consequences</strong> (S · L/U · POLICY)</p>
+<ul>
+<li><strong>F31.1 [J]</strong> The claim kind (fact, code, experimental conclusion, idea, decision) is chosen by whoever submits the claim. Labelling an experimental conclusion as a &quot;found fact&quot; buys the lighter check. → <strong>Design:</strong> the claim kind is inferred by a rule from the claim's typed content, or set by the requesting task's spec, not by the producer.</li>
+<li><strong>F31.2 [U]</strong> &quot;Consequences of use&quot; set the depth, but are not quantified. → <strong>Design:</strong> depth is chosen by a rule on the exposure of the claim (the dependent spend that would rest on it) and its reversibility.</li>
+<li><strong>F31.3 [U]</strong> No acceptance threshold: when is evidence enough? v1: &quot;sufficiency for the price of the decision&quot;. → <strong>Design:</strong> acceptance as a decision rule, for example accept when posterior P(claim) ≥ θ(exposure), with a verifier error model (M32). The math stage must state the verifier model.</li>
+<li><strong>F31.4 [E]</strong> New claim kinds (a formal proof, a dataset, a hardware result) need a table edit. If the table is kernel, adaptivity fails. → <strong>Design:</strong> verification methods are plug-ins that register for claim kinds (an adaptivity test target: add one with zero kernel changes).</li>
+</ul>
+<p><strong>M32 Correlated agreement</strong> (S · U · POLICY)</p>
+<ul>
+<li><strong>F32.1 [U]</strong> &quot;For important conclusions choose another way to obtain evidence, when available&quot;: &quot;important&quot; and &quot;available&quot; are undefined, and nothing says what happens when no independent route exists. → <strong>Design:</strong> verifiers carry a correlation model (shared model family, shared sources). The posterior update discounts correlated agreement, and when no independent route exists, the claim's status is capped below the top status.</li>
+<li><strong>F32.2 [U]</strong> v1 rejects model agreement as a probability, yet offers no other number for acceptance (F31.3). Without some quantitative evidence model, acceptance is pure judgment. → Same design as F31.3.</li>
+</ul>
+<p><strong>M33 Status ladder with a fixed criterion</strong> (S · A · KERNEL)</p>
+<ul>
+<li><strong>F33.1 [U]</strong> &quot;The verifier gets no power to quietly loosen the original criterion&quot; holds only if the criterion is data, fixed at assignment. In v1 it is prose. → <strong>Design:</strong> the criterion is a recorded predicate or checklist bound to the task version. The acceptance transaction (M41) compares the verifier's report against it.</li>
+<li><strong>F33.2 [E]</strong> The verifier finds that the criterion itself is wrong (an impossible or mistaken test). The only legal path is a governance change (M38), and v1 does not route it there. → <strong>Test:</strong> a criterion that is impossible to meet. The claim is not accepted, and a criterion-change request is created.</li>
+<li><strong>F33.3 [E]</strong> &quot;Errors of the procedure itself remain possible, so its version and scope are stored.&quot; When a procedure version is later found faulty, are all results accepted under it re-flagged? → <strong>Design:</strong> treat a faulty procedure version as a retracted source in M29. <strong>Test:</strong> retract a verifier version, and every result it accepted is flagged.</li>
+</ul>
+<h3>§7: accumulating savings</h3>
+<p><strong>M34 Exact-reuse cache</strong> (S · A/U · KERNEL + POLICY)</p>
+<ul>
+<li><strong>F34.1 [U]</strong> &quot;Actuality&quot; (freshness) is undefined. → <strong>Design:</strong> a TTL or validity predicate per observation kind, as policy.</li>
+<li><strong>F34.2 [E]</strong> A cached result later retracted: are its reuses linked so retraction reaches them? → <strong>Test:</strong> retract a cached observation used by three branches. All three dependents are flagged.</li>
+</ul>
+<p><strong>M35 Semantic reuse candidates</strong> (S · L · POLICY)</p>
+<ul>
+<li><strong>F35.1 [J]</strong> The applicability check is judgment. False transfers produce correlated errors across branches. → <strong>Design:</strong> a transferred item enters with a &quot;transferred&quot; status, which counts as weaker evidence until checked. <strong>Test (ablation):</strong> semantic reuse on and off, with an injected false-transfer rate.</li>
+</ul>
+<p><strong>M36 Procedure library on visible demand</strong> (S · U · POLICY)</p>
+<ul>
+<li><strong>F36.1 [U]</strong> &quot;Concrete waiting work&quot; triggers extraction, but no break-even rule is given. → <strong>Design:</strong> extract when the expected uses × saving per use &gt; the extraction + storage + verification cost, with uses forecast from the queue.</li>
+<li><strong>F36.2 [E]</strong> &quot;One success gives an example; extending the scope needs more grounds&quot;: the evidence rule for widening scope is undefined. → <strong>Design:</strong> scope widens after k successes in the new region, with k declared in policy.</li>
+<li><strong>F36.3 [C]</strong> A procedure with a latent bug spreads to every use. → <strong>Test:</strong> inject a bug into a stored procedure. Every result produced with that version is flagged (F33.3 applied to procedures).</li>
+</ul>
+<p><strong>M37 Choice history and learned policy</strong> (S · U · POLICY)</p>
+<ul>
+<li><strong>F37.1 [U]</strong> v1 states correctly that history about chosen packages does not reveal what rejected alternatives would have done, but adds no exploration. A learner trained only on its own choices converges on its first adequate option. → <strong>Design:</strong> a policy with explicit exploration (a contextual bandit) and propensities logged with each choice, so the history supports off-policy evaluation, which the policy-replacement protocol (charter §4: replay, shadow) needs.</li>
+<li><strong>F37.2 [U]</strong> No learner, update rule, or rollback is specified. A learned policy that degrades is not detected. → <strong>Design:</strong> a policy replacement protocol (replay → shadow → bounded canary → promote or roll back), funded from the same budget. This is missing from v1 entirely, and the charter calls it part of the narrow waist.</li>
+<li><strong>F37.3 [E]</strong> Non-stationarity: prices and models change (M40). History without decay misleads. → <strong>Test:</strong> F20.6.</li>
+</ul>
+<p><strong>M38 Versioned governance decisions</strong> (S · H/A · KERNEL)</p>
+<ul>
+<li><strong>F38.1 [U]</strong> &quot;An authorised component or person&quot;: v1 does not say which component may change the goal, criteria, budget or permissions. → <strong>Design:</strong> the authority record (F01.1) names the roles. Changes are versioned events, and every admission and acceptance names the governance version it ran under.</li>
+<li><strong>F38.2 [E]</strong> A governance change mid-episode (the budget is cut, or the criteria tighten). Do running episodes keep the version they were admitted under? → <strong>Test:</strong> tighten the criteria while three episodes run. Each acceptance uses a declared version (pinned or current), consistently.</li>
+</ul>
+<h3>§8: long autonomous work</h3>
+<p><strong>M39 State outside sessions; restart</strong> (S · A · KERNEL)</p>
+<ul>
+<li><strong>F39.1 [E]</strong> Crash between an effect and its record: a restart replays an action whose effect already happened. M43 handles external effects, but internal state transitions (ledger, status) also need atomicity. → <strong>Test (crash at any step):</strong> kill the process at every step boundary on a small model, and on restart no reserve is lost or duplicated, and no result is accepted twice.</li>
+<li><strong>F39.2 [E]</strong> A restarted executor gets the &quot;current statement&quot;, but if the statement changed since the episode was admitted, which one applies? → <strong>Design:</strong> the restart gets the episode's pinned task version. A changed statement is a replanning event.</li>
+</ul>
+<p><strong>M40 Versioned adapters with capability declarations</strong> (S · A · KERNEL)</p>
+<ul>
+<li><strong>F40.1 [U]</strong> The capability vocabulary is not given. Without a fixed, extensible schema, a new kind of model or tool needs a kernel change. → <strong>Design:</strong> capability declarations as an open schema (required core fields plus extensions). Policies read capabilities, and the kernel only checks them for admission. <strong>Test (adaptivity):</strong> add a new model, a new tool and a new verification method with zero kernel lines changed.</li>
+<li><strong>F40.2 [E]</strong> &quot;Checking compatibility of old materials&quot;: artifacts produced through an adapter version later found faulty. → Same as F33.3: treat the faulty version as a retracted source.</li>
+</ul>
+<p><strong>M41 Leases, owner generation, atomic acceptance, late answers</strong> (S · A · KERNEL)</p>
+<ul>
+<li><strong>F41.1 [E]</strong> Lease expiry while the old worker is still running and spending. Its spend must stay reserved after reassignment, so the same work holds two reserves at once. v1 hints at this for providers (&quot;after a timeout the external provider may continue processing&quot;) but not for leases. → <strong>Design:</strong> an expired lease's reserve stays held until the old worker's spend is confirmed or its provider bound passes. Admission counts both. <strong>Test:</strong> expire leases under load, and budget safety holds.</li>
+<li><strong>F41.2 [U]</strong> &quot;A late answer remains an available candidate&quot;: can it be accepted after the new owner's result was accepted? If yes, there are two accepted results for one task, which breaks single acceptance. If no, say so. → <strong>Design:</strong> a task version has at most one accepted result. A late candidate can be accepted only by superseding the accepted one through a recorded decision (or attached as corroborating evidence).</li>
+<li><strong>F41.3 [U]</strong> &quot;Single local acceptance&quot; (§11) vs later revocation (M15, M29). An accepted result can lose support, so acceptance is not final. v1 needs a defined lifecycle: candidate → accepted → flagged → unsupported or re-accepted. → <strong>Test (exhaustive, small model):</strong> under interleaved acceptance, refutation and late arrival, every task version has ≤ 1 accepted result at every point.</li>
+<li><strong>F41.4 [E]</strong> Clock skew in lease terms across workers. → <strong>Design:</strong> fencing by generation number, not time. Leases only gate new work. <strong>Test:</strong> skewed clocks, and the stale owner's write is rejected.</li>
+</ul>
+<p><strong>M42 Three-state cost ledger</strong> (S · A/U · KERNEL)</p>
+<ul>
+<li><strong>F42.1 [U] (v1 admits this)</strong> Exact correspondence with the final bill needs &quot;correct upper bounds&quot;. A provider with no upper bound (streaming, agent loops, tool calls inside a model call) breaks budget safety. → <strong>Design:</strong> admission requires a declared upper bound per call (from the adapter, M40). Calls without one are wrapped by a hard cap, or not admitted.</li>
+<li><strong>F42.2 [E]</strong> Unknown-state costs: if held at the worst case, they block admission during outages; if held at the expected cost, the budget can be exceeded. → <strong>Design:</strong> hold them at the upper bound, the only choice that keeps the hard bound, and report the blocked capacity. <strong>Test:</strong> ambiguous billing injected. Spend never exceeds the budget, and the blocked capacity is visible.</li>
+<li><strong>F42.3 [E]</strong> &quot;A retry accounts for the possibility of two billed operations&quot;: with k retries, up to k + 1 bills. → <strong>Design:</strong> the retry reserve = (k + 1) × bound, unless the provider gives idempotency. <strong>Test:</strong> duplicated billing.</li>
+<li><strong>F42.4 [E]</strong> Release &quot;according to the provider's established contract&quot;: a provider that bills later than its contract says. → <strong>Test:</strong> a late bill after release. It is recorded as an overrun, and admission tightens (the bound for that provider is raised).</li>
+</ul>
+<p><strong>M43 External-effect protocol</strong> (S · A · KERNEL)</p>
+<ul>
+<li><strong>F43.1 [E]</strong> A service without idempotency keys and without an observable state cannot be reconciled. v1 says to reconcile first, but reconciliation may never succeed. → <strong>Design:</strong> a reconciliation timeout leading to a human decision (with M01's default), and the effect is marked &quot;unknown&quot; in provenance.</li>
+<li><strong>F43.2 [C]</strong> &quot;Independent permitted actions continue during reconciliation&quot;: independence is judged from links that may be incomplete (F09.1), so dependent work may proceed on an effect that did not happen. → <strong>Test:</strong> an ambiguous external effect with a hidden dependent. Measure the wasted spend, and state the bound or the limit.</li>
+</ul>
+<h3>§9: why control should not eat the gain</h3>
+<p><strong>M44 Structure graded by operation boundary</strong> (S · U · POLICY)</p>
+<ul>
+<li><strong>F44.1 [U]</strong> &quot;A substantive conclusion&quot; (which needs justification and verification) vs &quot;ordinary reading&quot; (an event only): the classification rule is undefined. → <strong>Design:</strong> the grade follows from the operation type and the exposure (M11), by a rule.</li>
+<li><strong>F44.2 [E]</strong> No overhead bound is stated, which the Economy check needs. → <strong>Design:</strong> the α bound of F23.1, plus a per-event bookkeeping cost. <strong>Test:</strong> a cheap, short, independent-step scenario family. Overhead stays ≤ the stated fraction.</li>
+</ul>
+<p><strong>M45 Slot release; verifier capacity; backpressure</strong> (S · U · KERNEL + POLICY)</p>
+<ul>
+<li><strong>F45.1 [C]</strong> Deadlock: executors waiting for verification release slots but keep reserves. If all budget sits in reserves of episodes awaiting verification, and verification needs budget that is not pre-reserved, nothing moves. M16 protects only refutation checks, not acceptance verification. → <strong>Design:</strong> acceptance verification is reserved at admission (F19.2). <strong>Test (exhaustive, small model):</strong> no reachable state where every runnable action is blocked on budget held by actions that wait for verification.</li>
+<li><strong>F45.2 [U]</strong> &quot;New proposals are limited when the verification queue is overloaded&quot;: thresholds undefined, and so is which proposals get limited first. If exploration is limited first, M20's starvation of rule 5 is reinforced. → <strong>Design:</strong> backpressure acts on the admission rate per class, with the exploration floor (F20.3) protected.</li>
+<li><strong>F45.3 [E]</strong> A human-in-the-loop verifier (who is also an approver) creates an unbounded queue. → <strong>Test:</strong> verifier latency → ∞. The system stays live for work that needs no verification, and reports the queue.</li>
+</ul>
+<p><strong>M46 Independent branches; immediate broadcast of confirmed corrections</strong> (S · A · POLICY)</p>
+<ul>
+<li><strong>F46.1 [T]</strong> Branches &quot;meant for independent search get a shared statement and separate initial reasoning&quot;, which is deliberate isolation that keeps errors uncorrelated (M32 relies on this). A confirmed correction is then &quot;passed to affected branches at once&quot;, which re-couples them. Since the isolation is stated only for the initial reasoning, the two are compatible. The risk is correlation after the broadcast. Broadcasting a correction that later turns out wrong makes every branch fail together. → <strong>Design:</strong> broadcast only to branches with an assumes-link to the corrected premise. Search branches marked independent receive it as evidence with provenance, and their verification counts as correlated thereafter (M32).</li>
+<li><strong>F46.2 [U]</strong> &quot;Confirmed&quot; correction: confirmed by which status (M33)? → <strong>Design:</strong> only top-status premise changes propagate automatically.</li>
+</ul>
+<p><strong>M47 Separate accounting of tokens, money, latency, usefulness; no universal split</strong> (S · U · POLICY)</p>
+<ul>
+<li><strong>F47.1 [U] (the coordinator's point, confirmed with a nuance)</strong> v1 rejects a constant split, which is defensible, but &quot;priority is set by the project goal and its constraints&quot; is not a function. With four currencies and no aggregation rule (no weights, no lexicographic order, no constraints-plus-objective form), no two packages can be ranked when they trade one currency against another. → <strong>Design:</strong> a constrained form: hard bounds on the declared currencies, one scalar objective (expected value towards the root goal per unit of the binding resource), with the shadow prices of the binding constraints computed, not chosen.</li>
+<li><strong>F47.2 [U]</strong> v1 needs quantities it refuses to define. Speculation budget (M13), protected reserve (M16), verifier capacity (M45) and exploration episodes (M20 rule 5) are all budget shares, and the refusal in §9 leaves each undefined. → <strong>Design:</strong> the math stage's allocation rule must output all four, as functions of state, with the exploration share given a stated lower bound (the Scientific-productivity guarantee).</li>
+</ul>
+<h3>§10–§11: claims</h3>
+<p><strong>M48 Guarantee boundary</strong> (RELABEL)</p>
+<ul>
+<li><strong>F48.1</strong> The list (write rights, version consistency, single local acceptance, history preservation, admission within accounting) is the right list of kernel invariants, but every item is &quot;can be ensured with correct implementation&quot;. → <strong>Label:</strong> OPEN, provable in principle (target PROVEN / CHECKED in Stage 5). <strong>Test:</strong> each becomes an invariant in the bounded model and in fault injection. &quot;Admission within accounting&quot; holds only with F42.1's bound requirement, so state it conditionally.</li>
+<li><strong>F48.2</strong> Missing from the list, though the charter requires them: no double counting (F10.3, F14.2), terminating cascades (F29.3), no deadlock or starvation (F22.1, F45.1). → <strong>Design:</strong> add them to the kernel invariant set.</li>
+</ul>
+<p><strong>M49 Central hypothesis</strong> (RELABEL)</p>
+<ul>
+<li><strong>F49.1</strong> &quot;The gain depends on the quality of these links and the cost of control&quot; is true but gives no condition under which the gain is positive. → <strong>Label:</strong> OPEN. <strong>Test:</strong> the tournament must map the break-even in at least two dimensions: shared-premise density and link recall (F09.1) against control cost. If v1 loses where premises are rarely shared, that is a stated limit, not a failure.</li>
+</ul>
+<p><strong>M50 Novelty table</strong> (RELABEL)</p>
+<ul>
+<li><strong>F50.1</strong> The table compares against an &quot;earlier architecture&quot; that is not in the workspace, and v1 itself says the novelty of the combination is not established. → <strong>Label:</strong> ARGUED, and unverifiable here. It does not count as a justification for any mechanism under the charter's Architecture check.</li>
+</ul>
+<hr />
+</section>
+<section>
+<h2 id="4-apparent-contradictions-graded">4. Apparent contradictions, graded</h2>
+<p>Each item pairs two statements that look as if they conflict. Each is graded as follows:</p>
+<ul>
+<li><strong>Strict:</strong> both cannot hold as written.</li>
+<li><strong>Tension:</strong> both can hold, but they pull against each other or against v1's purpose. A trade-off to settle by ablation.</li>
+<li><strong>Gap:</strong> a missing definition makes them look exclusive. The two are reconciled by specifying the missing part.</li>
+<li><strong>Charter:</strong> v1 is consistent with itself but conflicts with a charter requirement.</li>
+</ul>
+<p>All grades are ARGUED. Result: <strong>0 strict, 4 tensions, 5 gaps, 2 charter conflicts.</strong></p>
+<figure class="frame full"><div class="table-scroll"><table class="data many" style="--cols:6">
+<thead>
+<tr>
+<th class="txt">#</th>
+<th class="txt">One statement</th>
+<th class="txt">The other</th>
+<th class="txt">Grade</th>
+<th class="txt">Why</th>
+<th class="txt">Finding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">X1</td>
+<td class="txt">Clarifying shared premises is the main addition (§3)</td>
+<td class="txt">It is rule 3, below rule 2, and only &quot;among comparable actions&quot; (§4)</td>
+<td class="txt">Tension</td>
+<td class="txt">Rule 3 does raise its priority. The placement limits how much it can matter</td>
+<td class="txt">F20.2</td>
+</tr>
+<tr>
+<td class="txt">X2</td>
+<td class="txt">Sunk cost is not an argument to continue (§3)</td>
+<td class="txt">Cumulative spend caps the remaining budget (§3)</td>
+<td class="txt">Tension</td>
+<td class="txt">v1 reconciles them in the same paragraph: future avoidable cost selects, and cumulative spend is a stop-loss on admission. Ablate the cap's form</td>
+<td class="txt">F12.1, F14.1</td>
+</tr>
+<tr>
+<td class="txt">X3</td>
+<td class="txt">Short tasks cannot postpone commitments indefinitely (§4)</td>
+<td class="txt">Exploration is last in a fixed order (§4)</td>
+<td class="txt">Gap</td>
+<td class="txt">The commitment covers admitted episodes only. Nothing covers exploration not yet admitted</td>
+<td class="txt">F20.3</td>
+</tr>
+<tr>
+<td class="txt">X4</td>
+<td class="txt">No universal split for execution, verification, exploration (§9)</td>
+<td class="txt">Speculation budget, verification reserve, verifier capacity and exploration episodes are all presupposed (§3, §4, §9)</td>
+<td class="txt">Gap</td>
+<td class="txt">Shares can exist without a universal constant. The function that sets them is missing</td>
+<td class="txt">F47.2</td>
+</tr>
+<tr>
+<td class="txt">X5</td>
+<td class="txt">Agreement between models is not a probability (§6)</td>
+<td class="txt">Acceptance is by &quot;sufficiency of grounds for the price of the decision&quot; (§6)</td>
+<td class="txt">Gap</td>
+<td class="txt">No evidence model or threshold is defined</td>
+<td class="txt">F31.3, F32.2</td>
+</tr>
+<tr>
+<td class="txt">X6</td>
+<td class="txt">Goal linkage should have prevented drift (§2)</td>
+<td class="txt">A goal id does not establish usefulness (§2)</td>
+<td class="txt">Tension</td>
+<td class="txt">v1 adds a review step for the remainder. That step is judgment, and no algorithm prevents the failure that motivated it</td>
+<td class="txt">F07.2</td>
+</tr>
+<tr>
+<td class="txt">X7</td>
+<td class="txt">Independent search branches start from separate initial reasoning (§9)</td>
+<td class="txt">Confirmed corrections are broadcast to them at once (§9)</td>
+<td class="txt">Tension</td>
+<td class="txt">Only the initial reasoning is isolated. The broadcast adds correlation later</td>
+<td class="txt">F46.1</td>
+</tr>
+<tr>
+<td class="txt">X8</td>
+<td class="txt">Single local acceptance (§11)</td>
+<td class="txt">Accepted results can be revoked, and late answers stay candidates (§5, §8)</td>
+<td class="txt">Gap</td>
+<td class="txt">&quot;At most one accepted result per task version at any time&quot; is compatible with revocation. The lifecycle is unspecified</td>
+<td class="txt">F41.2, F41.3</td>
+</tr>
+<tr>
+<td class="txt">X9</td>
+<td class="txt">The refutation reserve is available when the dependent budget is exhausted (§3)</td>
+<td class="txt">The global budget bounds everything (§3)</td>
+<td class="txt">Gap</td>
+<td class="txt">Both hold if the reserve is pre-reserved inside the global budget, which v1 does not say</td>
+<td class="txt">F16.3</td>
+</tr>
+<tr>
+<td class="txt">X10</td>
+<td class="txt">No control call to an LLM per step of a predefined procedure (§1)</td>
+<td class="txt">Priority, verification depth, drift and conflicts rest on LLM-written fields (§2–§6)</td>
+<td class="txt">Charter</td>
+<td class="txt">v1 assigns &quot;complex evaluation&quot; to LLMs on purpose. The charter's Mathematics check forbids free-form judgment in control</td>
+<td class="txt">F03.1</td>
+</tr>
+<tr>
+<td class="txt">X11</td>
+<td class="txt">Everything that chooses should be a replaceable policy (charter §4, the requester's rule)</td>
+<td class="txt">v1 presents its selection order and verification table as part of the core</td>
+<td class="txt">Charter</td>
+<td class="txt">v1 never claims to be split into kernel and policy</td>
+<td class="txt">F02.2</td>
+</tr>
+</tbody>
+</table></div></figure>
+</section>
+<section>
+<h2 id="5-cascade-scenarios-for-fault-injection">5. Cascade scenarios for fault injection</h2>
+<p>Each scenario chains several findings. They are written as harness scenarios: the trigger, the chain v1 permits, and the invariant that must hold.</p>
+<p><strong>C1 Retraction storm.</strong> A source read by most branches is retracted. → Every result that saw it is flagged (F28.1), summaries are re-flagged (F30.1), and review jobs flood the verifier (F29.1). → Backpressure throttles new proposals (F45.2), exploration first (F20.3). → Review retracts more results, which flags more (F29.3), and mutual-support pairs survive (F29.2). <em>Invariants:</em> the cascade terminates within a bound; the review spend per event is capped; the exploration floor holds; no unsupported result keeps the accepted status.</p>
+<p><strong>C2 Billing fog.</strong> A provider times out repeatedly with ambiguous billing. → Unknown costs are held (F42.2), retries create k + 1 possible bills (F42.3), and speculation accounts inherit the unknowns (F14.2). → Limits are hit, and limit-raise requests go to an absent approver (F01.2, F14.4). → Branches park, holding reserves. <em>Invariants:</em> actual spend ≤ budget; parked reserves are released by timeout; the system stays live for unaffected work.</p>
+<p><strong>C3 Verification deadlock.</strong> Many episodes finish at once and await verification. → Slots are released, but reserves are kept (M45). → Verification is not pre-reserved (F45.1), and admission needs a finishing reserve for the verifier's own episode (M19). → No progress. <em>Invariant:</em> no reachable deadlock (exhaustive on a small model).</p>
+<p><strong>C4 Stale-owner tangle.</strong> A lease expires, the task is reassigned, and the old worker keeps running (F41.1). → The new owner's result is accepted, then the old one arrives (F41.2). → A premise under the accepted result is refuted (F15.1), and the late candidate, built on a different context version, is now the only candidate. <em>Invariants:</em> ≤ 1 accepted result per task version; both workers' spend is counted exactly once; the late candidate is accepted only through the defined path and only if its own premises hold.</p>
+<p><strong>C5 Market shift.</strong> Mid-run, a cheaper equal-quality model appears and the incumbent's price doubles. → Rule 4 keeps the history-favoured incumbent (F20.6), the history does not decay (F37.3), and the new model's self-estimates carry no weight (F21.2). <em>Invariant (adaptivity):</em> recovery to within ε of the post-shift optimum within a stated number of decisions, with no kernel change.</p>
+<p><strong>C6 Quiet drift.</strong> Every step is cheap and linked to the goal id. → No episode record (F05.1) and no drift review (F08.1). → Spend moves to an off-goal subproblem, which is the math-prover failure v1 was meant to prevent. <em>Invariant:</em> the drift signal (F08.1) triggers within a bound on off-goal spend.</p>
+<p><strong>C7 Conflict churn.</strong> A verifier with a false-conflict rate f flags contradictions in one region. → Rule 1 preempts (F20.5) and breaks commitments without a recorded cancellation (F22.2). → Hidden dependencies let &quot;independent&quot; work proceed on contested results (F09.1). <em>Invariants:</em> non-affected throughput ≥ a stated fraction; conflict resolution is budgeted per region; every preemption is a recorded cancellation.</p>
+</section>
+<section>
+<h2 id="6-hand-offs">6. Hand-offs</h2>
+<h3>To the math stage: algorithms v1 leaves undefined</h3>
+<p>Each item is a function that must be specified over recorded state, with a guarantee where one is attainable.</p>
+<ol>
+<li><strong>Next-action score</strong> replacing M20. VOI-type with calibrated probabilities (F11.1, F20.1), and recomputation of exposure after state changes (F11.2). Target guarantee: replay determinism; a bound relative to a clairvoyant policy on stated scenario classes.</li>
+<li><strong>Allocation across execution, verification, refutation and exploration</strong> (F47.1, F47.2), with a stated <strong>exploration lower bound</strong> (F20.3) as the Scientific-productivity guarantee.</li>
+<li><strong>Model and package routing</strong> as a non-stationary contextual bandit with logged propensities (F20.6, F37.1). Target: regret bound under drift; recovery time after a shift.</li>
+<li><strong>Calibration of LLM estimates</strong>: proper scoring, shrinkage, cold-start prior (F21.1, F21.2).</li>
+<li><strong>Acceptance rule</strong> with a verifier error and correlation model (F31.3, F32.1). Target: false-acceptance rate ≤ θ under the model.</li>
+<li><strong>Support-graph semantics</strong> (well-founded, acyclic justification) and a cascade termination bound (F29.2, F29.3).</li>
+<li><strong>Control-admission rule</strong> α × stake, and the resulting proven overhead bound (F23.1, F44.2) for the Economy check.</li>
+<li><strong>Cost attribution for shared actions</strong>, preserving the no-double-counting invariant (F10.3, F14.2).</li>
+<li><strong>Form of the speculation cap</strong>: cumulative stop-loss, forward-exposure cap, or both. Settle by ablation, scored on efficiency and on robustness to miscalibrated or gamed probabilities (F14.1).</li>
+<li><strong>Reserve sizing</strong> under heavy-tailed costs (quantile plus overrun protocol, F19.3), retry reserves (F42.3), and the refutation pool (F16.1).</li>
+</ol>
+<h3>To the fault-injection and bounded-model tests</h3>
+<p>Invariants that must hold (the kernel set, F48.2 included):</p>
+<ul>
+<li><strong>Budget safety:</strong> spend ≤ budget per currency under ambiguous billing, retries, late bills and lease expiry (F42.1–F42.4, F41.1, F15.4).</li>
+<li><strong>Single acceptance:</strong> ≤ 1 accepted result per task version under late, duplicate and out-of-order results and revocation (F41.2, F41.3).</li>
+<li><strong>No double counting</strong> of spend in accounts and exposure (F10.3, F14.2).</li>
+<li><strong>Fencing:</strong> stale-owner writes are rejected under clock skew (F41.4).</li>
+<li><strong>Terminating, bounded cascades,</strong> including support cycles (F29.2, F29.3, F33.3, F36.3).</li>
+<li><strong>No deadlock</strong> (F45.1) and <strong>no starvation</strong> of committed episodes and of exploration (F22.1, F20.3).</li>
+<li><strong>Crash at any step</strong> (F39.1).</li>
+<li><strong>Liveness under an absent approver</strong> (F01.2, F43.1, F45.3).</li>
+<li><strong>Gaming resistance:</strong> splitting, rewording, bundling, mislabelled links and claim kinds (F05.2, F14.3, F16.2, F25.1, F16.4, F31.1, F26.1, F26.2).</li>
+<li>Scenarios C1–C7 above.</li>
+</ul>
+</section>
+<section>
+<h2 id="7-against-the-seven-charter-properties">7. Against the seven charter properties</h2>
+<figure class="frame"><div class="table-scroll"><table class="data">
+<thead>
+<tr>
+<th class="txt">Property</th>
+<th class="txt">What v1 offers</th>
+<th class="txt">Status</th>
+<th class="txt">Main findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="txt">Architecture</td>
+<td class="txt">Reasons for most mechanisms, but no invariant or test is named and no ablation is done</td>
+<td class="txt">OPEN</td>
+<td class="txt">F02.1, M50</td>
+</tr>
+<tr>
+<td class="txt">Mathematics</td>
+<td class="txt">No control decision is a defined function; every one has an undefined term or rests on LLM or human judgment</td>
+<td class="txt">Fails as written</td>
+<td class="txt">F20.1, F11.1, F47.1, F31.3, F03.2</td>
+</tr>
+<tr>
+<td class="txt">Efficiency</td>
+<td class="txt">Explicitly not established (preamble, §10, §11)</td>
+<td class="txt">OPEN</td>
+<td class="txt">F49.1</td>
+</tr>
+<tr>
+<td class="txt">Reliability</td>
+<td class="txt">The right primitives (leases, three-state ledger, effect protocol, protected refutation reserve), but missing invariants and several open cascades</td>
+<td class="txt">Partial</td>
+<td class="txt">C1–C7, F48.2</td>
+</tr>
+<tr>
+<td class="txt">Adaptivity</td>
+<td class="txt">Versioned adapters, but no policy-replacement protocol, no non-stationarity handling, and a verification table that may be kernel</td>
+<td class="txt">Partial</td>
+<td class="txt">F37.2, F20.6, F31.4, F40.1</td>
+</tr>
+<tr>
+<td class="txt">Economy</td>
+<td class="txt">Control spend is metered in principle, with no bound and with bookkeeping omitted</td>
+<td class="txt">OPEN</td>
+<td class="txt">F23.1, F23.3, F44.2</td>
+</tr>
+<tr>
+<td class="txt">Scientific productivity</td>
+<td class="txt">Exploration is last in a fixed order, with no floor</td>
+<td class="txt">At risk</td>
+<td class="txt">F20.3, F45.2, F47.2</td>
+</tr>
+</tbody>
+</table></div></figure>
+</section>
+<section>
+<h2 id="8-what-v1-does-not-contain-at-all">8. What v1 does not contain at all</h2>
+<p>These are absences, not underspecifications. Each is required by the charter.</p>
+<ol>
+<li>A separation of the frozen kernel from replaceable policies (F02.2).</li>
+<li>A policy-replacement protocol: replay, shadow, canary, promote or roll back (F37.2).</li>
+<li>Any calibration mechanism for LLM estimates (F21.1).</li>
+<li>Any exploration guarantee (F20.3).</li>
+<li>Any quantitative acceptance rule or verifier error model (F31.3).</li>
+<li>Any bound on control overhead (F23.1).</li>
+<li>Termination and well-foundedness of the support graph (F29.2, F29.3).</li>
+<li>Liveness rules for absent humans and unreconcilable effects (F01.2, F43.1).</li>
+</ol>
+</section>
+<section>
+<h2 id="9-limits-of-this-audit">9. Limits of this audit</h2>
+<ul>
+<li>This is a reading of text, so every consequence is ARGUED. The tests above are where the findings become CHECKED or MEASURED.</li>
+<li>The earlier architecture and the math-prover experiments that v1 refers to are not in the workspace. v1's claims relative to them (§10, the drift motivation in §2) could not be checked.</li>
+<li>Translations of v1's wording are this audit's own. The parallel English baseline (<code>source/core_v1_en.md</code>, p1a) is the reference text for later stages, and any wording difference that changes a finding should be reconciled against it.</li>
+<li>Verdicts on &quot;justification&quot; judge whether a reason is stated, not whether it is correct. Correctness is the tournament's and the math stage's job.</li>
+<li><strong>Revised after review (1 Dec).</strong> The first version graded all 11 items in section 4 as contradictions and had 6 REDESIGN verdicts. Graded against v1's text, none is strict. The speculation cap (X2) is a stop-loss that v1 justifies in its own paragraph, so it moves to an ablation. Dispositions follow from the new grades: REDESIGN 6 → 1, KERNEL 21 → 23, POLICY 20 → 23. The finding count is unchanged at 128.</li>
+</ul>
+</section>
+<footer class="foot">Prepared by Viktor · 1 Dec 2026</footer>
+
+</main>
+
+<script>(function () {
+Array.prototype.forEach.call(document.querySelectorAll("ol.story"), function (ol) {
+var HUES = ["amber", "violet", "teal", "rose"], seen = {}, next = 0, prev = null;
+Array.prototype.forEach.call(ol.children, function (li) {
+var who = li.querySelector(":scope > .who");
+if (!who || li.matches(".turn, .same")) { prev = null; return; }
+var name = who.textContent.split("\u00b7")[0].trim().toLowerCase();
+var hue = /^viktor\b/.test(name) ? "blue" : (seen[name] = seen[name] || HUES[next++ % HUES.length]);
+li.style.setProperty("--c", "var(--h-" + hue + ")");
+li.style.setProperty("--cd", "var(--h-" + hue + "-dim)");
+if (name === prev && !li.matches(".fail, .ok")) li.classList.add("again");
+prev = name;
+});
+});
+})();
+(function () {
+var root = document.documentElement, KEY = "reader-settings.v3";
+var ALLOWED = { theme: ["system", "light", "dark"], palette: ["paper", "neutral", "cool"], font: ["inter", "hyper", "system", "serif"],
+mono: ["jetbrains", "hyper", "system"], size: ["s", "m", "l", "xl"] };
+var DEFAULTS = { theme: "system", palette: "neutral", font: "hyper", mono: "jetbrains", size: "l" };
+var saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+var st = {};
+Object.keys(DEFAULTS).forEach(function (k) { st[k] = ALLOWED[k].indexOf(saved[k]) >= 0 ? saved[k] : DEFAULTS[k]; });
+var dark = matchMedia("(prefers-color-scheme: dark)");
+var panel = document.getElementById("rs-panel"), toggle = document.getElementById("rs-toggle"), reset = document.getElementById("rs-reset");
+function apply() {
+root.dataset.palette = st.palette; root.dataset.font = st.font; root.dataset.mono = st.mono; root.dataset.size = st.size;
+if (!new URLSearchParams(location.search).get("theme"))
+root.setAttribute("data-theme", st.theme === "system" ? (dark.matches ? "dark" : "light") : st.theme);
+panel.querySelectorAll(".rs-seg").forEach(function (seg) {
+seg.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(st[seg.dataset.k] === b.dataset.v)); });
+});
+reset.disabled = Object.keys(DEFAULTS).every(function (k) { return st[k] === DEFAULTS[k]; });
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+var canSave = true;
+try { localStorage.setItem(KEY + ".probe", "1"); localStorage.removeItem(KEY + ".probe"); } catch (e) { canSave = false; }
+if (!canSave) {
+var note = panel.querySelector(".rs-head span");
+note.textContent = "This page only: the site blocks saving";
+note.title = "This host serves pages without their own storage, so choices reset when you leave the page.";
+}
+function set(k, v) { st[k] = v; apply(); save(); }
+function open(on) { panel.hidden = !on; toggle.setAttribute("aria-expanded", String(on)); }
+panel.addEventListener("click", function (e) {
+var b = e.target.closest(".rs-seg button"); if (b) set(b.parentElement.dataset.k, b.dataset.v);
+});
+reset.addEventListener("click", function () { st = Object.assign({}, DEFAULTS); apply(); try { localStorage.removeItem(KEY); } catch (e) {} });
+toggle.addEventListener("click", function () { open(panel.hidden); });
+document.addEventListener("mousedown", function (e) { if (!panel.hidden && !panel.contains(e.target) && !toggle.contains(e.target)) open(false); });
+document.addEventListener("keydown", function (e) {
+if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+var i = ALLOWED.size.indexOf(st.size);
+if (e.key === "Escape") open(false);
+else if (e.key === "a" || e.key === "A") open(panel.hidden);
+else if (e.key === "t" || e.key === "T") set("theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+else if ((e.key === "+" || e.key === "=") && i < 3) set("size", ALLOWED.size[i + 1]);
+else if ((e.key === "-" || e.key === "_") && i > 0) set("size", ALLOWED.size[i - 1]);
+});
+dark.addEventListener("change", function () { if (st.theme === "system") apply(); });
+apply();
+var otp = document.querySelector(".otp");
+if (otp) {
+var links = Array.prototype.slice.call(otp.querySelectorAll("a"));
+var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+var mark = function () {
+var page = document.querySelector(".page");
+otp.classList.toggle("short", document.documentElement.scrollHeight < innerHeight * 2.2
+|| (page && innerWidth - page.getBoundingClientRect().right < 150));
+var cur = 0;
+heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < 140) cur = i; });
+links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+};
+var queued = false;
+addEventListener("scroll", function () { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; mark(); }); } }, { passive: true });
+addEventListener("resize", mark);
+document.addEventListener("toggle", mark, true);
+mark();
+}
+var KEYWORDS = {
+python: /\b(async|await|def|class|return|if|elif|else|for|while|import|from|raise|try|except|finally|with|as|in|not|and|or|None|True|False|yield|lambda|pass)\b/,
+js: /\b(const|let|var|function|return|if|else|for|while|import|from|export|default|class|new|await|async|try|catch|throw|typeof|of|in|null|true|false|interface|type)\b/,
+sql: /\b(select|from|where|group by|order by|join|left|inner|on|as|and|or|not|in|with|limit|count|sum|avg|distinct|case|when|then|else|end|having|between|null|is)\b/i,
+bash: /\b(if|then|else|fi|for|do|done|while|case|esac|function|export|local|return|echo|cd|uv|python3?|git|gh)\b/,
+toml: /\b(true|false)\b/
+};
+var COMMENTS = { python: "#[^\\n]*", js: "//[^\\n]*", sql: "--[^\\n]*", bash: "#[^\\n]*", toml: "#[^\\n]*" };
+function escapeHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function highlight(text, lang) {
+var kw = KEYWORDS[lang] || KEYWORDS.js;
+var pattern = new RegExp("(" + (COMMENTS[lang] || COMMENTS.js) + ")"
++ "|(\"\"\"[\\s\\S]*?\"\"\"|\"[^\"\\n]*\"|'[^'\\n]*'|`[^`]*`)"
++ "|(\\b\\d[\\d_]*\\.?\\d*\\b)" + "|([A-Za-z_][\\w]*)(?=\\()" + "|" + kw.source, "g" + (kw.ignoreCase ? "i" : ""));
+var out = "", last = 0, m;
+while ((m = pattern.exec(text)) !== null) {
+out += escapeHtml(text.slice(last, m.index));
+var cls = m[1] ? "tok-c" : m[2] ? "tok-s" : m[3] ? "tok-n" : m[4] ? "tok-f" : "tok-k";
+out += '<span class="' + cls + '">' + escapeHtml(m[0]) + "</span>";
+last = m.index + m[0].length;
+}
+return out + escapeHtml(text.slice(last));
+}
+function highlightDiff(text) {
+return text.split("\n").map(function (line) {
+var cls = line[0] === "+" ? "line-add" : line[0] === "-" ? "line-del" : "";
+return cls ? '<span class="' + cls + '">' + escapeHtml(line) + "</span>" : escapeHtml(line);
+}).join("\n");
+}
+function fitTables() {
+document.querySelectorAll(".page table").forEach(function (table) {
+var box = table.parentElement, wide = function () { return box.scrollWidth > box.clientWidth + 1; };
+if (!wide()) return;
+var codes = Array.prototype.filter.call(table.querySelectorAll("code"), function (c) { return !c.children.length && c.textContent.length >= 8; })
+.sort(function (a, b) { return b.textContent.length - a.textContent.length; });
+for (var i = 0; i < codes.length && wide(); i++) codes[i].innerHTML = escapeHtml(codes[i].textContent).replace(/(\w[_.\/:=-])(?=\w)/g, "$1<wbr>");
+});
+}
+document.querySelectorAll(".codeblock[data-lang]").forEach(function (block) {
+var code = block.querySelector("code"), lang = block.getAttribute("data-lang");
+code.innerHTML = lang === "diff" ? highlightDiff(code.textContent) : highlight(code.textContent, lang);
+});
+document.querySelectorAll(".codeblock").forEach(function (block) {
+var head = block.querySelector(".code-head");
+if (!head) return;
+var btn = document.createElement("button");
+btn.className = "code-copy"; btn.type = "button"; btn.textContent = "Copy";
+btn.addEventListener("click", function () {
+var text = block.querySelector("code").textContent;
+if (navigator.clipboard) { navigator.clipboard.writeText(text).catch(function () {}); }
+btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 2000);
+});
+head.appendChild(btn);
+});
+document.querySelectorAll("img.shot, .shots img").forEach(function (img) {
+img.addEventListener("click", function () {
+var o = document.createElement("div"); o.className = "shot-zoom"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", img.alt || "Screenshot");
+var big = document.createElement("img"); big.src = img.src; big.alt = img.alt; o.appendChild(big);
+var close = function () { o.remove(); document.removeEventListener("keydown", esc); };
+var esc = function (e) { if (e.key === "Escape") close(); };
+o.addEventListener("click", close); document.addEventListener("keydown", esc);
+document.body.appendChild(o);
+});
+});
+function splitLines(markup) {
+var open = [], lines = [], cur = "", re = /<(\/?)([a-z][\w-]*)[^>]*>|\n|[^<\n]+|</gi, m;
+var closeAll = function () { return open.slice().reverse().map(function (t) { return "</" + t.name + ">"; }).join(""); };
+while ((m = re.exec(markup)) !== null) {
+if (m[0] === "\n") { lines.push(cur + closeAll()); cur = open.map(function (t) { return t.tag; }).join(""); }
+else if (m[2] && m[1]) { open.pop(); cur += m[0]; }
+else if (m[2] && !/^(br|wbr|img)$/i.test(m[2])) { open.push({ tag: m[0], name: m[2] }); cur += m[0]; }
+else cur += m[0];
+}
+lines.push(cur);
+return lines.map(function (l) { var prev; do { prev = l; l = l.replace(/<([a-z][\w-]*)[^>]*><\/\1>/gi, ""); } while (l !== prev); return l; });
+}
+function wholeMark(line) {
+var m = line.match(/^<span class="(line-add|line-del|add|del)">/), depth = 0, re = /<(\/?)span\b[^>]*>/g, t;
+if (!m) return null;
+while ((t = re.exec(line)) !== null) {
+depth += t[1] ? -1 : 1;
+if (depth === 0) return t.index + t[0].length === line.length ? { cls: m[1], inner: line.slice(m[0].length, t.index) } : null;
+}
+return null;
+}
+document.querySelectorAll(".fold-body .codeblock code, pre.shape").forEach(function (el) {
+var lines = splitLines(el.innerHTML.replace(/\n+$/, ""));
+el.innerHTML = lines.map(function (l, i) {
+var whole = wholeMark(l);
+return '<span class="cl' + (whole ? " " + whole.cls : "") + '">' + (whole ? whole.inner : l) + (i < lines.length - 1 ? "\n" : "") + "</span>";
+}).join("");
+});
+var frames = Array.prototype.slice.call(document.querySelectorAll("figure.frame"));
+function cue(f) {
+var more = f.scrollWidth - f.clientWidth - f.scrollLeft > 4, cap = f.querySelector(":scope > figcaption"), r = f.getBoundingClientRect();
+f.classList.toggle("scrolls", more);
+if (more && cap && r.height) f.style.setProperty("--cue-h", ((cap.getBoundingClientRect().top - r.top) / r.height * 100).toFixed(2) + "%");
+}
+function cueAll() { fitTables(); frames.forEach(cue); }
+frames.forEach(function (f) { f.addEventListener("scroll", function () { cue(f); }, { passive: true }); });
+addEventListener("resize", cueAll);
+document.addEventListener("toggle", cueAll, true);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(cueAll);
+cueAll();
+})();
+</script>
+</body>
+</html>

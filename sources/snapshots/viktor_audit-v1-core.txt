@@ -1,0 +1,1634 @@
+Audit of v1: 50 mechanisms, 128 findings, and no control decision fully defined
+
+Aa
+
+Reading settingsSaved in this browser
+
+Theme
+SystemLightDark
+
+Palette
+NeutralWarmCool
+
+Text
+LegibleInterSystemSerif
+
+Code
+JetBrainsLegibleSystem
+
+Size
+SMLXL
+
+A panel · + − size · T themeReset
+
+Done1 Dec 2026
+Audit of v1: 50 mechanisms, 128 findings, and no control decision fully defined
+
+v1 has a sound accounting and recovery skeleton. But every choice it makes (what runs next, how much budget, what counts as verified) rests on undefined terms or on LLM or human judgment. Of 11 apparent contradictions, none is strict: 4 are tensions, 5 are gaps, and 2 conflict with the charter rather than with v1's own text.
+2 done
+All 50 mechanisms in v1 have a verdict: 23 kernel candidates, 23 policies that still need an algorithm, 1 to redesign, 3 claims to relabel
+128 findings, each written as a test or a design change. They feed the math stage and the fault-injection tests, along with 7 cascade scenarios.
+
+Where v1 stands, by verdict
+
+Kernel candidates are the parts worth freezing, once specified. Policies are choosing rules that v1 states only in words. Redesign means the mechanism's stated structure, not just its missing details, cannot meet a charter check.
+
+0510152025232313Kernel candidate (needs spec and tests)Policy (needs a defined algorithm)Redesign (structure fails a charter check)Claim to relabel (promise, not mechanism)Mechanisms01020232313Kernel candidate (needs spec and tests)Policy (needs a defined algorithm)Redesign (structure fails a charter check)Claim to relabel (promise, not mechanism)Mechanisms
+
+The five gaps that matter most
+
+These five decide whether v1 can pass the charter's Mathematics, Efficiency and Scientific-productivity checks at all.
+
+ | Gap
+
+ | Where
+
+ | Consequence
+
+ | Priority order uses undefined terms, and rule 3 (v1's main novelty) sits below rule 2
+
+ | §4
+
+ | Action choice cannot be replayed, and clarifying a shared premise loses to any action on the critical path
+
+ | Exposure gives the cost of being wrong, never its probability
+
+ | §3
+
+ | Cannot rank clarifications. Value of information needs P(refuted), and per-premise sums overlap
+
+ | No rule at all for splitting budget across execution, verification and exploration
+
+ | §9
+
+ | Exploration (rule 5, last) can starve forever. No exploration guarantee is possible
+
+ | Acceptance verification has no reserved budget
+
+ | §9
+
+ | All budget can sit in reserves of episodes awaiting verification, a reachable deadlock (C3)
+
+ | "Independent valid justification" is undefined and can be circular
+
+ | §5
+
+ | Two results that each cite the other survive any retraction. The cascade has no termination bound
+
+Details
+
+Full audit below: method, inventory, findings by section, contradictions graded as tensions and gaps, cascade scenarios, and hand-offs to the math stage and the fault-injection tests. Source: 
+research-core/source/LLM_Research_Core_RU_2.md (v1, Russian). Section numbers (§) refer to v1.
+
+1. Method and labels
+
+Scope. Every mechanism v1 states, section by section, including the five-part decomposition, the stated guarantees (§11) and the central hypothesis. A mechanism is any rule, record, account, check or behaviour that v1 says the core performs. Restatements of the same rule in two sections are merged.
+
+Per mechanism, three verdicts:
+
+Justification. Is a reason stated?
+
+S: stated, tied to a failure it prevents or an invariant it keeps.
+
+E: an example or plausibility only.
+
+N: no reason given.
+
+Decision basis. Where does it decide anything?
+
+A: defined algorithm over recorded state.
+
+U: a rule exists but uses undefined terms or thresholds.
+
+L: LLM judgment.
+
+H: human judgment.
+
+—: decides nothing (record or account only).
+
+Disposition.
+
+KERNEL: candidate for the frozen narrow waist (charter §4). Its justification is an invariant, but it still needs a precise spec and tests.
+
+POLICY: a legitimate choosing rule, to be expressed as a specified function behind an interface. v1's wording is not yet such a function.
+
+REDESIGN: the stated structure, not just missing terms or thresholds, cannot meet a charter check under any choice of the undefined details. Underspecification alone is POLICY or KERNEL work, not REDESIGN.
+
+RELABEL: a claim or promise, not a mechanism. It is assigned a charter label.
+
+Every KERNEL and POLICY item still faces the charter's Architecture check: (a) an invariant with a test that fails when the mechanism is removed, or (b) an ablation that pays. The column "Arch. check" says which route applies.
+
+Finding types:
+
+ | Type
+
+ | Meaning
+
+ | U
+
+ | Undefined term, threshold or rule
+
+ | J
+
+ | Decision left to LLM or human judgment
+
+ | E
+
+ | Edge case not handled
+
+ | C
+
+ | Cascading failure
+
+ | X
+
+ | Strict contradiction: two statements of v1 that cannot both hold (none found)
+
+ | T
+
+ | Tension: v1's statements are compatible but pull against each other or against v1's stated purpose. A trade-off to settle by ablation
+
+ | K
+
+ | Conflict with a charter requirement (not internal to v1)
+
+ | G
+
+ | Gaming or incentive problem (a proposer can game the rule)
+
+Each finding ends with → Test (a property test or fault-injection scenario that should fail on v1 as written) or → Design (a change to make before it can pass).
+
+Design lines are proposals, not decisions. Every "→ Design" names one candidate fix so that the finding is actionable. The math stage evaluates each against alternatives and may reject it. Named techniques (VOI scoring, UCB- or Gittins-type indices, bandit routing, forward-exposure caps, well-founded support semantics) are candidates, not settled choices.
+
+Labels. Textual observations ("v1 does not define X") were checked against a full reading of v1 and come with the section reference. Every consequence drawn from them is ARGUED unless marked otherwise. Nothing here is MEASURED or PROVEN: this is an audit of text, and no code existed. Where a finding states a mathematical fact (for example, that per-premise exposure overlaps), the reasoning is given inline and is short enough to check by hand. It is still labelled ARGUED until the math stage writes it up.
+
+Confirmation of the coordinator's reading. All four points hold, with one nuance:
+
+§4's selection rule is a fixed order whose conditions are undefined. Confirmed. See M20.
+
+§3's exposure account gives cost but, by v1's own words, no probability ("it shows the possible cost of error; the probability of error does not follow from it"). Confirmed. See M11.
+
+§9 declines to give any rule for the budget split. Confirmed, with a nuance. §9 explicitly rejects a "universal constant percentage", which is defensible on its own. The failure is that nothing replaces the constant: "priority is set by the project goal and its constraints" is not a function. See M47.
+
+v1 states its efficiency is not established. Confirmed (preamble: "the joint implementation of the described mechanisms and its advantage on real LLM work are not yet established"). §10 adds that the novelty of the combination is not established either. See M48–M49.
+
+2. Inventory and verdicts
+
+ | ID
+
+ | Mechanism
+
+ | §
+
+ | Just.
+
+ | Basis
+
+ | Disposition
+
+ | Arch. check
+
+ | M01
+
+ | Authority envelope: human sets goal, constraints and powers; routine work runs automatically inside them
+
+ | 0, 3, 7
+
+ | S
+
+ | H (changes), U (encoding)
+
+ | KERNEL
+
+ | invariant
+
+ | M02
+
+ | Five-part decomposition (state, selection, preparation, acceptance, recovery & accounting)
+
+ | 1
+
+ | N
+
+ | —
+
+ | KERNEL (as contract list)
+
+ | expressibility
+
+ | M03
+
+ | Control by ordinary code, content by LLM; no control LLM call per step of a predefined procedure
+
+ | 1
+
+ | S
+
+ | U (boundary)
+
+ | KERNEL (principle)
+
+ | invariant
+
+ | M04
+
+ | Coordination mode: one agent for sequential work, several for independent work
+
+ | 1, 9
+
+ | E (cited paper)
+
+ | U
+
+ | POLICY
+
+ | ablation
+
+ | M05
+
+ | Episode record (six fields) for expensive episodes, at assignment and hand-off
+
+ | 2
+
+ | S
+
+ | U (threshold), L (content)
+
+ | KERNEL (schema) + POLICY (threshold)
+
+ | invariant
+
+ | M06
+
+ | Free reasoning inside an episode; extensible outcome list
+
+ | 2
+
+ | S
+
+ | L
+
+ | POLICY
+
+ | ablation
+
+ | M07
+
+ | Root-goal link on every result; subtask status distinct from project completion
+
+ | 2
+
+ | S
+
+ | A (link), U (criteria)
+
+ | KERNEL
+
+ | invariant
+
+ | M08
+
+ | Drift review: reviewer sees original statement before an expensive branch and at final acceptance
+
+ | 2
+
+ | S
+
+ | H/L
+
+ | POLICY
+
+ | ablation
+
+ | M09
+
+ | Shared-premise registry linking unknown premises to committed dependent spend
+
+ | 3
+
+ | S
+
+ | L (links declared)
+
+ | KERNEL (data)
+
+ | ablation for value
+
+ | M10
+
+ | Merging observation requests on exact match of object, period, conditions, precision
+
+ | 3
+
+ | E
+
+ | U + L
+
+ | POLICY
+
+ | ablation
+
+ | M11
+
+ | Exposure account per premise (committed actions + residual reserves; once per project, full cost per premise)
+
+ | 3
+
+ | S
+
+ | A (sum), U (use)
+
+ | POLICY input
+
+ | ablation
+
+ | M12
+
+ | Sunk-cost exclusion from the continue decision
+
+ | 3
+
+ | S
+
+ | A (principle)
+
+ | KERNEL (principle)
+
+ | invariant
+
+ | M13
+
+ | Speculation allowed within an allotted budget; stricter admission for expensive irreversible steps
+
+ | 3
+
+ | S
+
+ | U, L
+
+ | POLICY
+
+ | ablation
+
+ | M14
+
+ | Speculation account: cumulative spend + active reserves under an assumption; inherited by restarts, renames, children; limit raise by authority
+
+ | 3
+
+ | S
+
+ | A (partial), H
+
+ | KERNEL (account) + POLICY (cap form, ablate)
+
+ | invariant + ablation
+
+ | M15
+
+ | Refutation response: stop affected continuations, review results, keep independently useful findings
+
+ | 3
+
+ | S
+
+ | A (stop), L (review)
+
+ | KERNEL (trigger) + POLICY
+
+ | invariant
+
+ | M16
+
+ | Two link types (reads the hypothesis vs assumes it); protected refutation-check reserve
+
+ | 3
+
+ | S
+
+ | A, U (size)
+
+ | KERNEL
+
+ | invariant
+
+ | M17
+
+ | Global project budget as a backstop for hidden dependencies
+
+ | 3, 8
+
+ | S
+
+ | A
+
+ | KERNEL
+
+ | invariant
+
+ | M18
+
+ | Execution package (question, method, model, context, tools, parallelism, verification) evaluated "to a usable result"
+
+ | 4
+
+ | E
+
+ | U (no estimator)
+
+ | POLICY
+
+ | ablation
+
+ | M19
+
+ | Admissibility filters (authority, fresh inputs, resource, finishing reserve, verifier availability)
+
+ | 4
+
+ | S
+
+ | A, U (freshness, availability)
+
+ | KERNEL
+
+ | invariant
+
+ | M20
+
+ | Five-rule priority order
+
+ | 4
+
+ | E ("implementable and explainable")
+
+ | U, L
+
+ | REDESIGN (strict reading, F20.3)
+
+ | ablation
+
+ | M21
+
+ | LLM self-estimates kept as the author's forecast, unusable without independent grounds
+
+ | 4
+
+ | S
+
+ | — (no calibration)
+
+ | POLICY input contract
+
+ | invariant
+
+ | M22
+
+ | Commitment to admitted episodes (budget, compute deadline); anti-starvation; cancellation as a recorded decision
+
+ | 4
+
+ | S
+
+ | U (mechanism)
+
+ | KERNEL
+
+ | invariant
+
+ | M23
+
+ | Control budget: control spend in full price; direct path for cheap steps; event-triggered replanning
+
+ | 4
+
+ | S
+
+ | U (thresholds)
+
+ | KERNEL (metering) + POLICY (planning admission)
+
+ | invariant + ablation
+
+ | M24
+
+ | Rolling horizon: plan the nearest continuation, keep distant forks as options
+
+ | 4
+
+ | S
+
+ | U (horizon)
+
+ | POLICY
+
+ | ablation
+
+ | M25
+
+ | Bundles: small linked action packages valued jointly
+
+ | 4
+
+ | E
+
+ | L
+
+ | POLICY
+
+ | ablation
+
+ | M26
+
+ | Anti-splitting: ranking by root goals and concrete assignments
+
+ | 4
+
+ | S
+
+ | U (aggregation)
+
+ | KERNEL (invariant)
+
+ | invariant
+
+ | M27
+
+ | Context: mandatory part + additions chosen by the current decision + on-demand retrieval
+
+ | 5
+
+ | S
+
+ | U, L
+
+ | POLICY
+
+ | ablation
+
+ | M28
+
+ | Automatic capture of passed materials, versions, tool outputs, inherited session; separate declared justification
+
+ | 5
+
+ | S
+
+ | A
+
+ | KERNEL
+
+ | invariant
+
+ | M29
+
+ | Retraction cascade: revoke explicit support, flag all that saw the source, keep results with independent justification, review active and important first
+
+ | 5
+
+ | S
+
+ | A (flag), L (review), U (order)
+
+ | KERNEL (support semantics) + POLICY (order)
+
+ | invariant
+
+ | M30
+
+ | Summaries inherit provenance; reused sessions inherit influences; fresh context for untainted checks
+
+ | 5
+
+ | S
+
+ | A
+
+ | KERNEL
+
+ | invariant
+
+ | M31
+
+ | Verification type chosen by claim kind and consequences (table)
+
+ | 6
+
+ | S
+
+ | L (classification), U (consequence)
+
+ | POLICY
+
+ | ablation
+
+ | M32
+
+ | Correlated agreement: show provenance, use a different evidence route for important conclusions
+
+ | 6
+
+ | S
+
+ | U ("important", "when available")
+
+ | POLICY
+
+ | ablation
+
+ | M33
+
+ | Status ladder; criterion fixed at assignment, verifier cannot silently weaken it; procedure version stored with the result
+
+ | 6
+
+ | S
+
+ | A (if criterion is data)
+
+ | KERNEL
+
+ | invariant
+
+ | M34
+
+ | Exact-reuse cache valid under versions, conditions, access, freshness
+
+ | 7
+
+ | S
+
+ | A, U (freshness)
+
+ | KERNEL (validity) + POLICY (TTL)
+
+ | invariant
+
+ | M35
+
+ | Semantic reuse candidates with applicability check
+
+ | 7
+
+ | S
+
+ | L
+
+ | POLICY
+
+ | ablation
+
+ | M36
+
+ | Procedure library built only under visible pending demand, all costs included
+
+ | 7
+
+ | S
+
+ | U (demand threshold)
+
+ | POLICY
+
+ | ablation
+
+ | M37
+
+ | Choice history feeding a learned policy; acknowledges the counterfactual gap
+
+ | 7
+
+ | S
+
+ | U (no learner, no exploration)
+
+ | POLICY
+
+ | ablation
+
+ | M38
+
+ | Governance changes (goal, criteria, budget, permissions) as versioned decisions; routine changes automatic
+
+ | 7
+
+ | S
+
+ | H, A
+
+ | KERNEL
+
+ | invariant
+
+ | M39
+
+ | Project state kept outside sessions; restart gets statement, history, open obligations, artifacts
+
+ | 8
+
+ | S
+
+ | A
+
+ | KERNEL
+
+ | invariant
+
+ | M40
+
+ | Versioned model and tool adapters declaring capabilities
+
+ | 8
+
+ | S
+
+ | A
+
+ | KERNEL
+
+ | adaptivity test
+
+ | M41
+
+ | Leases with bounded term and owner generation; atomic acceptance; late answers stay candidates
+
+ | 8
+
+ | S
+
+ | A
+
+ | KERNEL
+
+ | invariant
+
+ | M42
+
+ | Three-state cost ledger (confirmed, reserved, unknown); reserve release by confirmation or provider contract; retries may bill twice
+
+ | 8
+
+ | S
+
+ | A, U (bounds)
+
+ | KERNEL
+
+ | invariant
+
+ | M43
+
+ | External-effect protocol: intent, send, confirm, reconcile; idempotency keys; reconcile before retry
+
+ | 8
+
+ | S
+
+ | A
+
+ | KERNEL
+
+ | invariant
+
+ | M44
+
+ | Graduated structure by operation boundary (event, task package, justification + verification)
+
+ | 9
+
+ | S
+
+ | U
+
+ | POLICY
+
+ | ablation (economy)
+
+ | M45
+
+ | Slot release while waiting; verifier capacity; backpressure on proposals when the verifier queue is overloaded
+
+ | 9
+
+ | S
+
+ | U (thresholds)
+
+ | KERNEL (no deadlock) + POLICY
+
+ | invariant
+
+ | M46
+
+ | Independent search branches share the statement, keep separate initial reasoning; confirmed premise corrections broadcast at once
+
+ | 9
+
+ | S
+
+ | A (broadcast)
+
+ | POLICY (tension with independence)
+
+ | ablation
+
+ | M47
+
+ | Separate accounting of tokens, money, latency, usefulness; no universal budget split
+
+ | 9
+
+ | S
+
+ | U (no aggregation rule)
+
+ | POLICY
+
+ | —
+
+ | M48
+
+ | Guarantee boundary: write rights, version consistency, single local acceptance, history, admission within accounting
+
+ | 11
+
+ | —
+
+ | —
+
+ | RELABEL (OPEN, PROVEN-able)
+
+ | —
+
+ | M49
+
+ | Central hypothesis: linking branch requests to root decisions yields shared observations, avoided premature work, reuse
+
+ | 11
+
+ | —
+
+ | —
+
+ | RELABEL (OPEN)
+
+ | tournament
+
+ | M50
+
+ | Novelty table: v1's deltas over the earlier architecture and prior work
+
+ | 10
+
+ | —
+
+ | —
+
+ | RELABEL (ARGUED; earlier architecture absent)
+
+ | —
+
+Primary disposition per mechanism (regraded after review: M14 and M29 moved to KERNEL, M37, M46 and M47 to POLICY, because their open issues are gaps or trade-offs, not structural failures). For the split entries (kernel part + policy part) the open work is the policy, so they count as POLICY:
+
+0510152025232313KERNELPOLICYREDESIGNRELABELCount01020232313KERNELPOLICYREDESIGNRELABELCountSource: the table below
+
+ | Disposition
+
+ | Count
+
+ | IDs
+
+ | KERNEL
+
+ | 23
+
+ | M01, M02, M03, M07, M09, M12, M14, M16, M17, M19, M22, M26, M28, M29, M30, M33, M38, M39, M40, M41, M42, M43, M45
+
+ | POLICY
+
+ | 23
+
+ | M04, M05, M06, M08, M10, M11, M13, M15, M18, M21, M23, M24, M25, M27, M31, M32, M34, M35, M36, M37, M44, M46, M47
+
+ | REDESIGN
+
+ | 1
+
+ | M20 (under the strict reading of its order)
+
+ | RELABEL
+
+ | 3
+
+ | M48, M49, M50
+
+M02 is not a mechanism by itself. It is the contract list that charter §4's expressibility test checks (finding F02.1).
+
+3. Findings by mechanism
+
+Every finding is ARGUED unless it says otherwise.
+
+Preamble and §1: what the core is
+
+M01 Authority envelope (S · H/U · KERNEL)
+
+F01.1 [U] v1 never says how authority is represented: which operations, which budget amounts, which irreversible effects need which approver. "Within the powers of the project" (§3, §7) is not checkable. → Design: an authority record as data, made of (operation class, resource bound, approver role, expiry). Every admission check reads it (M19).
+
+F01.2 [E] No behaviour is specified when the approver is absent. A limit raise (M14) or governance change (M38) waits forever, and §9 frees the slot but not the reserves the waiting branch holds. → Test: approver never answers. Pass when reserves held by the waiting branch return to the pool within a stated timeout, and the branch ends in a defined state (parked, with a recorded decision). Design: an escalation timeout with a default action declared in the authority record.
+
+F01.3 [T] "Routine changes inside a previously allowed area are automatic" (§7) and "a learned policy changes assignments" can, between them, change the effective budget split, model choice and verification depth with no human decision. These are the variables that decide cost and acceptance. Nothing in v1 bounds how far routine drift may move them. → Design: declare which policy outputs are routine and the envelope each may move in. A move outside the envelope is a governance change (M38).
+
+M02 Five-part decomposition (N · — · KERNEL contract list)
+
+F02.1 [N] The decomposition is asserted, not derived. Nothing shows that the five parts are complete, or that the parts which choose (selection, preparation) are separable from those that guard (acceptance, accounting, recovery). Charter §4 needs exactly that separation. → Test: the expressibility test. Write each tournament candidate (p1c) as a policy over the guarding contracts. Any candidate that needs a kernel change falsifies the decomposition.
+
+F02.2 [K] v1 does not mark which parts are frozen and which are replaceable. Its selection rule (M20) and verification table (M31) read as part of the core, which conflicts with the requester's rule to freeze principles and contracts, not settings. → Design: split v1 into kernel contracts (M-KERNEL rows) and default policies (M-POLICY rows), as this audit's inventory does.
+
+M03 Code for control, LLM for content (S · U · KERNEL principle)
+
+F03.1 [U] "Predefined procedure" and "complex evaluation" set the boundary but are undefined. "Complex evaluation" by an LLM is the input to priority, verification depth and drift review, so in practice control decisions do enter through it. → Design: adopt the charter rule as the kernel principle. LLM output enters control only as typed data (proposal, estimate with a stated quantity, classification) through a declared interface, and is weighted by its source's tracked calibration.
+
+F03.2 [J] v1 lists "interpreting an unexpected result" as LLM work but does not say what control does with the interpretation. It can trigger replanning (M23), refutation (M15) or a conflict (M20 rule 1), which makes it a control input in free form. → Test: replay determinism. With the LLM outputs in the log fixed, replaying a run must reproduce every admission, ranking and acceptance. Fails on v1 wherever an interpretation changes control without a typed field.
+
+M04 Coordination mode (E · U · POLICY)
+
+F04.1 [U] "Several executors get substantively independent work when it is available." Independence is judged on dependency links that v1 admits are incomplete (§3, hidden semantic dependencies). No rule maps task features to a mode. → Design: a mode policy as a function of measured coupling (shared premises, shared artifacts, message volume) with a stated threshold. Its value goes to ablation against always-single and always-parallel baselines.
+
+F04.2 [E] The cited scaling study supports choosing a mode per task. It does not supply the rule, and its regimes are not mapped onto v1's quantities. → Test: a tournament scenario family with tunable coupling. Report the crossover point, not a winner.
+
+§2: the unit of control
+
+M05 Episode record (S · U/L · KERNEL schema + POLICY threshold)
+
+F05.1 [U] The record is kept "for an expensive research episode". "Expensive" is undefined, and cheap episodes carry no record of their premise links, outcomes or goal. → Design: every admitted action carries the minimal kernel fields (goal id, premise links, reserve). Only the extended fields scale with cost.
+
+F05.2 [G] Splitting an expensive episode into cheap ones escapes the record and the stricter admission for expensive steps (M13). The anti-splitting rule (M26) covers priority only, not admission gates. → Test: a proposer splits a gated episode into k sub-threshold pieces. Pass when the gate decision is the same as for the unsplit episode. Design: apply gates to the cumulative reservation per root goal and premise set, not per action.
+
+F05.3 [J] All six fields are written by the proposing LLM, including "consequences of outcomes", which is what makes the record decision-relevant. Nothing checks them. → Design: record the consequences as machine-readable links (outcome → which planned actions continue or stop), so exposure (M11) and refutation (M15) can be computed rather than read.
+
+M06 Free reasoning inside an episode; extensible outcomes (S · L · POLICY)
+
+F06.1 [E] An outcome added mid-episode changes the outcome set that the admission decision assumed, and with it the value of the episode. v1 does not re-run admission. → Design: adding an outcome is a replanning event (M23), and the remaining reserve is re-admitted against the new outcome set.
+
+F06.2 [E] Inside an episode the agent "freely uses permitted tools". v1 does not say whether spend inside the episode is metered against the reserve continuously or only at the checkpoint. If only at the checkpoint, overspend is discovered late. → Test: an episode whose tool calls exceed its reserve mid-way. Pass when the ledger stops new calls at the reserve bound.
+
+M07 Root-goal link; separate completion criteria (S · A/U · KERNEL)
+
+F07.1 [U] Project completion "by its own criteria": these criteria are never given a form. If they are not data, the system cannot tell "subtask done" from "project done", which is the distinction v1 says it needs. → Design: completion criteria as a recorded, versioned predicate set on the root goal. Changing them is a governance change (M38).
+
+F07.2 [T] v1 says this distinction "should have prevented" the drift into the math prover. In the next paragraph it concedes that a goal id does not establish usefulness. The motivating failure is therefore not prevented by any algorithm in v1, only by M08's judgment. → Test: a drift scenario where each step is locally linked to the goal id while the share of spend that moves the root completion predicate falls to zero. Pass when the core detects this from recorded state.
+
+M08 Drift review (S · H/L · POLICY)
+
+F08.1 [J] The check runs only "before an expensive branch and at final acceptance". A chain of cheap steps that drifts is never reviewed until the end. → Design: a measurable drift signal, the fraction of recent spend whose results moved a root-goal completion predicate or a root decision (via the M05 consequence links), with a review trigger on a threshold. Review stays judgment, but its trigger becomes an algorithm.
+
+F08.2 [U] "The reviewer has access to the original statement" does not say what the reviewer must answer or what happens on a negative answer. → Design: the review output is typed (on-goal / off-goal / unclear), and off-goal has a defined effect on the branch (stop, or re-link to another root goal by a governance decision).
+
+§3: shared unknown premises and the cost of error
+
+M09 Shared-premise registry (S · L · KERNEL data)
+
+F09.1 [J] Premises and links are declared by agents. A premise nobody declares has zero exposure, so the mechanism cannot see the shared causes it exists to find. v1 admits this and falls back on the global budget (M17). → Test: a simulator scenario with hidden shared premises at a declared-link recall r ∈ {1.0, 0.7, 0.4}. Report the value of M09 as a function of r. If the value is negative below some r, state that r as a limit.
+
+F09.2 [U] v1 does not say when two premises are the same premise, which drives sharing. Semantic duplicates split the exposure, so each looks small and neither is prioritized. → Design: premise identity by a canonical form plus an explicit merge operation recorded with provenance. Merge proposals come from similarity; merges are accepted by a rule.
+
+M10 Observation-request merging (E · U/L · POLICY)
+
+F10.1 [U] "Match of object, period, conditions and required precision" is required for a merge, but the four fields are extracted from natural language by the LLM. The exact match is exact on LLM-made descriptors, so the judgment is hidden, not removed. → Design: typed observation specs (schema per observation kind). Equality is defined on the schema.
+
+F10.2 [E] Exact equality is too strict for precision. A 1% measurement serves a branch that needs 5%. Merging should use a dominance rule (the merged spec satisfies every member's spec), not equality. → Test: two requests differing only in required precision. Pass when they merge to the stricter one if it costs less than both separately.
+
+F10.3 [U] A merged observation is shared work. v1 does not say whose speculation account (M14) or exposure (M11) is charged. Charging each branch in full over-counts, and charging none lets the work escape both accounts. → Design: a fixed cost-attribution rule for shared actions, for example equal or demand-weighted shares, that keeps the project total equal to the actual spend (the no-double-counting invariant).
+
+M11 Exposure account (S · A/U · POLICY input)
+
+F11.1 [U] (the coordinator's point, confirmed) Exposure E(p) is the future avoidable cost of the work that depends on premise p. v1: "It shows the possible cost of error; the probability of error does not follow from it." To rank a clarification, the value of information needs at least P(p is false), the cost of the clarification, and its delay. Exposure alone ranks a near-certain premise with a large exposure above an uncertain one with a moderate exposure. → Design: a ranking score of the form VOI(p) ≈ P(¬p)·E(p) + (benefit of unlocking gated steps if p holds) − c(clarify p). P(¬p) comes from a calibrated source (M21), or from a prior with an exploration bonus when none exists. The math stage must define this.
+
+F11.2 [U] Per-premise exposure uses the full cost of each affected action ("for a single premise it is allowed to count the full cost"), and v1 correctly forbids adding these up. But a ranking that compares premises by E(p) still double counts: if an action depends on p and q, clarifying p and then q does not save E(p)+E(q). The benefit of clarifying a set of premises is a union, not a sum. This makes the greedy one-at-a-time ranking order-dependent. Short argument: with actions a1 (on p, q) and a2 (on p), E(p)=c1+c2 and E(q)=c1; after p is refuted, q's exposure falls to 0. → Design: recompute exposure after every premise state change, and pick clarifications by marginal gain over the current state. Test: a two-premise example where the static ranking and the recomputed ranking disagree.
+
+F11.3 [U] "Residual reserves" are part of exposure, but a reserve is permission to spend, not spend. If reserves are sized generously, exposure inflates and cheap clarifications are over-prioritized. → Design: exposure uses an expected remaining cost, with the reserve as an upper bound only.
+
+F11.4 [E] Exposure ignores the time value. A clarification that returns after the dependent work finishes saves nothing. → Design: count only dependent spend scheduled after the clarification's expected completion time.
+
+M12 Sunk-cost exclusion (S · A · KERNEL principle)
+
+F12.1 [T] v1 excludes sunk cost from the choice among continuations and, in the same paragraph, lets cumulative spend set the remaining permissible budget: "future avoidable cost is used to select the next action, while cumulative expenditure determines the remaining permissible budget; past costs constrain new admissions without in themselves justifying continuation." As stated this is consistent: a stop-loss on admission, not a sunk-cost argument in the choice. The tension is that two branches identical going forward can be admitted differently. See F14.1 for the trade-off. → Test: two branches identical in future cost, value and P(premise true), one with high past spend. Report the difference in admission as the measured cost of the stop-loss. A difference is the expected price of the stop-loss, not a failure by itself.
+
+M13 Speculation inside an allotted budget; stricter admission for expensive irreversible steps (S · U/L · POLICY)
+
+F13.1 [U] The size of the allotted speculation budget is never given. §9 declines any constant share and offers no function in its place (see M47). → Design: the allocation rule from the math stage must output this budget.
+
+F13.2 [U] "Stricter conditions" for expensive irreversible continuations: which conditions, and how strict? → Design: gate an irreversible step on P(all premises it depends on hold) ≥ θ(cost, reversibility), with θ declared in policy.
+
+F13.3 [J] Irreversibility is classified by the proposer. Labelling a step reversible escapes the gate. → Design: irreversibility is a property of the tool or effect adapter (M40, M43), declared by capability, not by the agent.
+
+M14 Speculation account (S · A partial / H · KERNEL account + POLICY cap form)
+
+F14.1 [T] (trade-off, regraded from contradiction) The cap is cumulative spend + active reserves ≤ limit. It works as a stop-loss: it bounds the total loss under one unverified assumption when that assumption's probability is unknown or miscalibrated, and because it is cumulative it survives restarts, renames and child agents. Its cost: a nearly done branch with high past spend can be stopped while a fresh branch with the same forward risk is admitted. The alternative, a cap on forward exposure (reserves × P(¬assumption)), is more efficient but depends on exactly the calibrated probability that may be wrong or gamed. → Design (for ablation, not a decision): compare three forms (cumulative cap, forward-exposure cap, both), scored on efficiency and on loss under miscalibrated and gamed P. Test: F12.1 measures what the stop-loss costs.
+
+F14.2 [U] An action that depends on several assumptions: is it charged to each account in full, which hits limits early and multiplies, or split, which needs a rule? Undefined. → Design: the same attribution rule as F10.3, stated once in the kernel ledger.
+
+F14.3 [G] Inheritance covers "restart, a new branch name, a child agent". Rewording the assumption is not covered: a slightly reworded hypothesis is a new premise with a fresh account (and a fresh refutation reserve, F16.2). → Test: a proposer rephrases a capped assumption. Pass when the account carries over. Design: premise identity and merging (F09.2), plus inheritance along "derived-from" provenance edges, not only along names.
+
+F14.4 [J] "Raising the limit requires a decision within project authority": no criterion, and F01.2's liveness gap applies. → Design: the limit-raise request carries the M11 VOI figures. The approver's answer is recorded, with a default on timeout.
+
+M15 Refutation response (S · A/L · KERNEL trigger + POLICY)
+
+F15.1 [U] "Stops the affected continuations". Affected by which link type? M16 separates "reads" from "assumes". Only "assumes" should stop, but v1 does not say so here. → Design: stop = every action with an assumes-link to the premise, transitively through the results it produced.
+
+F15.2 [J] "Revises their results and keeps independently useful findings": who decides what is independently useful? This is the same judgment as M29's independent justification, with the same circularity risk (F29.2). → Design: one shared mechanism (support graph, M29) for both refutation and retraction.
+
+F15.3 [E] A premise is refuted, then the refutation itself is retracted (the verifier erred). v1 has no un-refute path. → Test: refute, then restore. Pass when stopped work is resumable or re-admissible and its reserves are accounted without double counting.
+
+F15.4 [C] Refutation stops continuations that hold reserves. Released reserves flow back to admission, which may admit a burst of queued work in one step. → Test: budget safety under mass release: no over-admission when many reserves return at once.
+
+M16 Reads vs assumes; protected refutation-check reserve (S · A/U · KERNEL)
+
+F16.1 [U] The size and source of the protected reserve are undefined. If it is carved out per hypothesis, n hypotheses × reserve can exceed the budget. If it is a pool, it can be drained by one hypothesis. → Design: a bounded pool with a per-hypothesis cap. The invariant: at any time at least one refutation check for each admitted assumption with active dependents remains fundable, or that assumption's dependents are not admitted.
+
+F16.2 [G] The check "depends on the exact wording", and each wording gets a reserve, so rewording multiplies protected reserves. → Test: F14.3, applied to the reserve.
+
+F16.3 [U] The reserve is "available even when the budget of dependent continuations is exhausted". v1 does not say whether it is also available when the global project budget (M17) is exhausted. If yes, global safety breaks. If no, the stated purpose (never block the exit from uncertainty) fails at the global limit. → Design: the refutation pool is pre-reserved inside the global budget at admission time, so both hold.
+
+F16.4 [E] The link type is declared by the agent. An action that silently assumes a premise while declaring "reads" escapes the stop in M15. → Test: mislabelled links at a set rate. Report wasted spend after a refutation as a function of the mislabel rate.
+
+M17 Global project budget (S · A · KERNEL)
+
+F17.1 [U] The global budget is in several currencies (M47: tokens, money, time), but v1 does not say which one is hard and which ones are soft. → Design: a vector budget with a hard bound per declared currency. Admission requires every component to fit.
+
+F17.2 [E] Near exhaustion, partially done episodes cannot finish, and nothing defines graceful termination (what is saved, what is reported, which reserve funds the final write-up). → Test: a budget hits zero mid-episode. Pass when state is consistent, every reserve is released or confirmed, and a final report is produced from a pre-reserved closing reserve.
+
+§4: how the next action is chosen
+
+M18 Execution package, evaluated "to a usable result" (E · U · POLICY)
+
+F18.1 [U] Each package is to be "evaluated up to a usable result" (including later corrections and the verification queue it creates), but no estimator of cost-to-usable-result or of success probability is given. LLM self-estimates are quarantined (M21), and history is admitted to be inapplicable for new tasks. With no estimator, the priority order (M20) runs without numbers. → Design: a declared estimator interface (package → distribution of cost, latency, P(usable)), fed by history with a prior for the cold-start case, and scored for calibration.
+
+F18.2 [E] The package space is the product of question × method × model × context size × tools × parallelism × verification. v1 gives no rule for which packages get evaluated at all, so the cost of control grows with the product. → Design: a bounded candidate generator (top-k per dimension, or a local search), with its evaluation cost metered under M23. Test: control spend per decision stays under the M23 bound as the number of models and tools grows.
+
+M19 Admissibility filters (S · A/U · KERNEL)
+
+F19.1 [U] "Current inputs": freshness is undefined for observations (it is defined for versions). → Design: each input carries a validity predicate (version, time-to-live, conditions). Admission evaluates it.
+
+F19.2 [U] "Verifier availability is taken into account": as a hard filter, or a soft cost? With queues, availability is a forecast. → Design: admission reserves verifier capacity (a slot-time or budget reservation) together with the execution reserve.
+
+F19.3 [E] "Reserve to finish the episode" needs an upper bound on episode cost, and LLM episodes have heavy-tailed costs. A reserve at the mean under-reserves, and one at the maximum blocks admission. → Design: reserve a quantile plus a declared overrun protocol: at the reserve bound, the episode checkpoints and asks for re-admission. Test: heavy-tailed cost draws. Budget safety holds, and the share of episodes stopped at the bound is reported.
+
+M20 Five-rule priority order (E · U/L · REDESIGN under the strict reading of the order, see F20.3)
+
+The rules, translated: (1) resolve a conflict that makes acceptance of affected results unreliable; (2) do the action whose absence delays the nearest result on the root goal; (3) "among comparable actions", raise the clarification of a shared premise "if it can change a significant volume of planned work at a small price"; (4) for known operations, choose the method with a suitable observed history, and use a simple mode under weak history; (5) allocate completed search episodes to promising new directions. v1's own justification: "an initial policy that can be implemented and explained", explicitly not a global optimum.
+
+F20.1 [U] (the coordinator's point, confirmed) "Comparable actions", "significant volume", "small price", "suitable history", "weak history", "promising", "nearest result": none is defined. The rule cannot be implemented as written, so replay determinism (charter, Mathematics) cannot hold. → Design: replace it with a scored rule over recorded state (the math stage), keeping the order only where it is a provable consequence of the score or a safety constraint.
+
+F20.2 [T] v1 calls premise clarification (rule 3) its main addition (§3, first line). Rule 3 sits below rule 2 and applies only "among comparable actions", so a cheap clarification that would void a large volume of planned work loses to any action on the nearest-result path, however much waste it could prevent. → Test: a scenario with one critical-path action of value v and one clarification with P(¬p)·E(p) ≫ v at a small cost. A lexicographic order picks the critical-path action. A VOI rule picks the clarification. Measure the waste.
+
+F20.3 [K] If the order is strict (lexicographic), rule 5 (exploration) gets resources only when rules 1–4 propose nothing. Under a steady flow of near-term work that is never, so exploration starves. M22's anti-starvation promise covers only admitted episodes, so it is compatible with this but does not protect exploration. Under the strict reading, no exploration guarantee can follow from the rule, whatever the undefined thresholds are set to, which the charter's Scientific-productivity check requires. This is why M20 is REDESIGN. If the order is not strict, v1 does not say how the rules trade off, and M20 is POLICY work instead. → Design: exploration gets a guaranteed floor or an index-based bonus (for example a UCB- or Gittins-type rule) from the allocation algorithm, not a last place in an order. Test: a scenario family with rare high-value directions that look unpromising early. Measure the time to first allocation to each direction under v1's order. It is unbounded if the near-term flow never empties.
+
+F20.4 [J] Rule 1 needs a conflict detector. Conflicts between natural-language results are found by an LLM or a person, and v1 names neither. → Design: a conflict is a typed record (two accepted or candidate claims with contradicting typed values on the same spec, or an explicit contradiction flag from a verifier). Rule 1 triggers on the record.
+
+F20.5 [C] Rule 1 preempts. A verifier that keeps producing spurious conflicts (an error mode the charter requires injecting) keeps the affected region in conflict resolution, and every result in it waits. "Independent parts continue", but independence is judged on links that may be incomplete (F09.1). → Test: verifier with a false-conflict rate f. Pass when throughput on non-affected work stays above a stated fraction, and affected work is not starved beyond a bound (a conflict-resolution budget per region).
+
+F20.6 [E] Rule 4 under weak history says "use a simple mode and expand by results". That is greedy with a conservative start: a new model that never gets the simple mode's work is never tried, and an old model whose price rises keeps its history-based place until the history decays. v1 has no decay. → Test (adaptivity): mid-run, a cheaper model of equal quality appears, and the incumbent's price doubles. Measure recovery time; v1 as written has no mechanism to recover. Design: model routing as a non-stationary bandit (sliding-window or discounted estimates with exploration).
+
+F20.7 [G] "Promising" (rule 5) and "can change a significant volume" (rule 3) are assessed from proposer-written records, so a proposer that overstates consequences raises its own priority. → Design: weight proposer claims by the proposer's tracked calibration (M21).
+
+M21 Quarantine of LLM self-estimates (S · — · POLICY input contract)
+
+F21.1 [U] v1 says a self-estimate "requires independent grounds for use in calculations" but defines no way to obtain them. With no calibration, the estimate is either ignored (so the estimator in F18.1 has no input) or used ungrounded. → Design: track calibration per (source, estimate type, task class), for example with proper scoring rules, and use estimates only through a calibration map with shrinkage towards a prior.
+
+F21.2 [E] A source with no track record: weight zero, a prior weight, or an exploration weight? → Test: a new model whose self-estimates are well calibrated. Measure the time until its estimates gain weight.
+
+M22 Commitment to admitted episodes; anti-starvation; recorded cancellation (S · U · KERNEL)
+
+F22.1 [U] "A stream of short tasks cannot postpone this obligation indefinitely": the mechanism (aging, a reserved slot, a deadline-first rule) is not given. → Design: the committed compute deadline is a hard admission constraint: new work is admitted only if every committed deadline stays feasible. Test: adversarial short-task flood. Every committed episode starts by its deadline.
+
+F22.2 [U] Committed deadlines vs rule 1 preemption (M20). Can conflict resolution break a commitment? v1 lists the reasons that justify cancellation (changed grounds, rights, project priority) but not preemption. → Design: preemption of a committed episode is a cancellation, recorded with its reason. The kernel only lets it happen through the cancellation path.
+
+F22.3 [E] Commitments are made under capacity forecasts. If capacity drops (provider outage), committed deadlines become infeasible together, and v1 has no rule for which to break. → Test: capacity drop of 50%. Breaks follow a declared order, and every break is a recorded cancellation.
+
+M23 Control budget; direct path; event-triggered replanning (S · U · KERNEL metering + POLICY)
+
+F23.1 [U] "With a small price of the execution step the direct path is used"; "additional planning is justified when it can change noticeable costs or a significant choice." Neither threshold is defined. Deciding whether planning is justified is itself control spend, which risks a regress. → Design: a cheap admission rule for control: planning spend on a decision ≤ α × the decision's stake (the cost range of its alternatives), with α a policy setting. This also yields the Economy property's proven bound on overhead where control cannot pay: overhead ≤ α per decision, plus fixed bookkeeping per step.
+
+F23.2 [U] The replanning triggers are listed (new evidence, episode exhausted, constraints changed, executor failure), but not their rate. A noisy evidence stream triggers replanning on every event. → Design: debounce triggers and budget the replanning rate. Test: a high-rate trivial-evidence stream. Control spend stays within the α bound.
+
+F23.3 [E] Is bookkeeping (ledger writes, provenance capture, M28) charged as control spend? The charter requires it. v1 lists "reading history, context preparation, candidate evaluation, planner calls" and omits bookkeeping. → Design: meter all of it under one control account.
+
+M24 Rolling horizon (S · U · POLICY)
+
+F24.1 [U] "Plan the nearest substantive continuation": the horizon length is undefined. → Design: a policy parameter. Test: an ablation over horizon lengths across scenario families.
+
+F24.2 [E] A short horizon is myopic in tasks where an early cheap step unlocks a distant large payoff (a classic myopia trap). "Distant forks kept as options" are not valued in admission. → Test: a scenario with a delayed payoff. Compare against a lookahead policy.
+
+M25 Bundles (E · L · POLICY)
+
+F25.1 [G] Bundling is declared by the proposer. A bundle hides a low-value step behind a high-value one, and lets an expensive step pass an admission evaluated on the bundle's joint value. → Design: bundle value is evaluated jointly, but each irreversible member still passes its own gate (F13.2).
+
+F25.2 [E] A partial bundle failure (the data preparation succeeds, the measurement fails) leaves a half-funded bundle. The rule for the remaining reserve is undefined. → Test: fail the second member. Its reserve is released, or re-admitted by rule.
+
+M26 Anti-splitting (S · U · KERNEL invariant)
+
+F26.1 [U] "Ranking accounts for root goals and concrete assignments" does not define the aggregation. → Design: state it as an invariant: the share of resources a root goal receives is invariant under refinement of its plan into more subtasks, all else equal. Test: split a goal's tasks into 1, 5 or 50 pieces, and the goal's resource share stays within ε.
+
+F26.2 [G] The invariant holds for root goals, but agents can create new premises and outcomes (M06, M09). Splitting one premise into several near-duplicates multiplies its rule-3 chances. → Design: premise identity (F09.2), plus the same invariant applied per premise cluster.
+
+§5: traceable context
+
+M27 Context assembly (S · U/L · POLICY)
+
+F27.1 [U] "Additional material is selected by the current decision": no selection function, no size budget. → Design: a context policy (candidate items → selection under a token budget), with the miss-recovery cost that v1 counts fed back as a training signal. Its value goes to ablation against fixed-size retrieval.
+
+F27.2 [E] Agent-initiated retrieval ("may request the original, a neighbouring fragment, more sources") is unbounded. An agent can widen its context until the episode reserve is gone. → Test: an agent that keeps requesting. Retrieval spend stops at a declared share of the episode reserve.
+
+M28 Automatic provenance capture plus declared justification (S · A · KERNEL)
+
+F28.1 [E] Capture records everything that was passed, and v1 states honestly that causal influence cannot be recovered. Consequently the "saw the source" set (used by M29) is a superset of the influence set, which is the root of the over-flagging in C1 (section 5). → Design: keep both sets, and attach a declared justification graph. Retraction acts on justification edges first (precise) and on exposure edges second (conservative, review only).
+
+F28.2 [E] The provenance store grows with every call, and summaries inherit provenance (M30). Transitive closure queries can become the dominant control cost. → Test: a long run. Retraction query cost stays within the M23 bound, or provenance is compacted by a defined rule.
+
+M29 Retraction cascade (S · A/L/U · KERNEL support semantics + POLICY order)
+
+F29.1 [U] "Review starts with active tasks and important decisions, so that a common source does not cause an uncontrolled wave of rework." No bound on the wave is given, and no rule says what flagged-but-unreviewed results may be used for meanwhile. → Design: results get a status flagged (usable for drafts, not for acceptance or irreversible steps). Review has a budget per retraction event, and anything unreviewed when that budget is exhausted stays flagged and visible as debt.
+
+F29.2 [U] "An independent valid justification lets a result be kept." Two results that each list the other as their independent support both survive a retraction that removes their only real ground. More generally, support cycles make "valid" ill-defined. → Design: validity is defined on the support graph from roots: a result is supported iff there is an acyclic justification path to unretracted primary evidence (well-founded semantics). Test: a two-result mutual-support cycle over a retracted source. Pass when both lose support.
+
+F29.3 [C] Review of flagged results can itself retract results, which flags their dependents, and so on. v1 gives no termination argument. → Test (exhaustive, on small graphs): any sequence of retractions terminates in at most |results| status changes per event. Design: a monotone status lattice (supported → flagged → unsupported) with no transition back except by new evidence.
+
+F29.4 [J] "Important decisions" set the review order, and importance is undefined. → Design: review order by exposure of the flagged result (M11 applied to results), a computable quantity.
+
+M30 Provenance inheritance for summaries and sessions; fresh context for clean checks (S · A · KERNEL)
+
+F30.1 [C] Summaries inherit the provenance of everything summarized. A long-lived summary of many sources is tainted by every retraction among them, so it is re-flagged constantly. → Design: summaries record per-claim provenance, not one union.
+
+F30.2 [E] "A reused session inherits its earlier influences": v1 does not say whether a session that saw a retracted source can be used for any later acceptance-relevant work. → Design: the session carries a taint set. Acceptance-relevant work requires a session whose taint set does not intersect the retracted set, or a fresh one.
+
+§6: verification and usefulness
+
+M31 Verification by claim kind and consequences (S · L/U · POLICY)
+
+F31.1 [J] The claim kind (fact, code, experimental conclusion, idea, decision) is chosen by whoever submits the claim. Labelling an experimental conclusion as a "found fact" buys the lighter check. → Design: the claim kind is inferred by a rule from the claim's typed content, or set by the requesting task's spec, not by the producer.
+
+F31.2 [U] "Consequences of use" set the depth, but are not quantified. → Design: depth is chosen by a rule on the exposure of the claim (the dependent spend that would rest on it) and its reversibility.
+
+F31.3 [U] No acceptance threshold: when is evidence enough? v1: "sufficiency for the price of the decision". → Design: acceptance as a decision rule, for example accept when posterior P(claim) ≥ θ(exposure), with a verifier error model (M32). The math stage must state the verifier model.
+
+F31.4 [E] New claim kinds (a formal proof, a dataset, a hardware result) need a table edit. If the table is kernel, adaptivity fails. → Design: verification methods are plug-ins that register for claim kinds (an adaptivity test target: add one with zero kernel changes).
+
+M32 Correlated agreement (S · U · POLICY)
+
+F32.1 [U] "For important conclusions choose another way to obtain evidence, when available": "important" and "available" are undefined, and nothing says what happens when no independent route exists. → Design: verifiers carry a correlation model (shared model family, shared sources). The posterior update discounts correlated agreement, and when no independent route exists, the claim's status is capped below the top status.
+
+F32.2 [U] v1 rejects model agreement as a probability, yet offers no other number for acceptance (F31.3). Without some quantitative evidence model, acceptance is pure judgment. → Same design as F31.3.
+
+M33 Status ladder with a fixed criterion (S · A · KERNEL)
+
+F33.1 [U] "The verifier gets no power to quietly loosen the original criterion" holds only if the criterion is data, fixed at assignment. In v1 it is prose. → Design: the criterion is a recorded predicate or checklist bound to the task version. The acceptance transaction (M41) compares the verifier's report against it.
+
+F33.2 [E] The verifier finds that the criterion itself is wrong (an impossible or mistaken test). The only legal path is a governance change (M38), and v1 does not route it there. → Test: a criterion that is impossible to meet. The claim is not accepted, and a criterion-change request is created.
+
+F33.3 [E] "Errors of the procedure itself remain possible, so its version and scope are stored." When a procedure version is later found faulty, are all results accepted under it re-flagged? → Design: treat a faulty procedure version as a retracted source in M29. Test: retract a verifier version, and every result it accepted is flagged.
+
+§7: accumulating savings
+
+M34 Exact-reuse cache (S · A/U · KERNEL + POLICY)
+
+F34.1 [U] "Actuality" (freshness) is undefined. → Design: a TTL or validity predicate per observation kind, as policy.
+
+F34.2 [E] A cached result later retracted: are its reuses linked so retraction reaches them? → Test: retract a cached observation used by three branches. All three dependents are flagged.
+
+M35 Semantic reuse candidates (S · L · POLICY)
+
+F35.1 [J] The applicability check is judgment. False transfers produce correlated errors across branches. → Design: a transferred item enters with a "transferred" status, which counts as weaker evidence until checked. Test (ablation): semantic reuse on and off, with an injected false-transfer rate.
+
+M36 Procedure library on visible demand (S · U · POLICY)
+
+F36.1 [U] "Concrete waiting work" triggers extraction, but no break-even rule is given. → Design: extract when the expected uses × saving per use > the extraction + storage + verification cost, with uses forecast from the queue.
+
+F36.2 [E] "One success gives an example; extending the scope needs more grounds": the evidence rule for widening scope is undefined. → Design: scope widens after k successes in the new region, with k declared in policy.
+
+F36.3 [C] A procedure with a latent bug spreads to every use. → Test: inject a bug into a stored procedure. Every result produced with that version is flagged (F33.3 applied to procedures).
+
+M37 Choice history and learned policy (S · U · POLICY)
+
+F37.1 [U] v1 states correctly that history about chosen packages does not reveal what rejected alternatives would have done, but adds no exploration. A learner trained only on its own choices converges on its first adequate option. → Design: a policy with explicit exploration (a contextual bandit) and propensities logged with each choice, so the history supports off-policy evaluation, which the policy-replacement protocol (charter §4: replay, shadow) needs.
+
+F37.2 [U] No learner, update rule, or rollback is specified. A learned policy that degrades is not detected. → Design: a policy replacement protocol (replay → shadow → bounded canary → promote or roll back), funded from the same budget. This is missing from v1 entirely, and the charter calls it part of the narrow waist.
+
+F37.3 [E] Non-stationarity: prices and models change (M40). History without decay misleads. → Test: F20.6.
+
+M38 Versioned governance decisions (S · H/A · KERNEL)
+
+F38.1 [U] "An authorised component or person": v1 does not say which component may change the goal, criteria, budget or permissions. → Design: the authority record (F01.1) names the roles. Changes are versioned events, and every admission and acceptance names the governance version it ran under.
+
+F38.2 [E] A governance change mid-episode (the budget is cut, or the criteria tighten). Do running episodes keep the version they were admitted under? → Test: tighten the criteria while three episodes run. Each acceptance uses a declared version (pinned or current), consistently.
+
+§8: long autonomous work
+
+M39 State outside sessions; restart (S · A · KERNEL)
+
+F39.1 [E] Crash between an effect and its record: a restart replays an action whose effect already happened. M43 handles external effects, but internal state transitions (ledger, status) also need atomicity. → Test (crash at any step): kill the process at every step boundary on a small model, and on restart no reserve is lost or duplicated, and no result is accepted twice.
+
+F39.2 [E] A restarted executor gets the "current statement", but if the statement changed since the episode was admitted, which one applies? → Design: the restart gets the episode's pinned task version. A changed statement is a replanning event.
+
+M40 Versioned adapters with capability declarations (S · A · KERNEL)
+
+F40.1 [U] The capability vocabulary is not given. Without a fixed, extensible schema, a new kind of model or tool needs a kernel change. → Design: capability declarations as an open schema (required core fields plus extensions). Policies read capabilities, and the kernel only checks them for admission. Test (adaptivity): add a new model, a new tool and a new verification method with zero kernel lines changed.
+
+F40.2 [E] "Checking compatibility of old materials": artifacts produced through an adapter version later found faulty. → Same as F33.3: treat the faulty version as a retracted source.
+
+M41 Leases, owner generation, atomic acceptance, late answers (S · A · KERNEL)
+
+F41.1 [E] Lease expiry while the old worker is still running and spending. Its spend must stay reserved after reassignment, so the same work holds two reserves at once. v1 hints at this for providers ("after a timeout the external provider may continue processing") but not for leases. → Design: an expired lease's reserve stays held until the old worker's spend is confirmed or its provider bound passes. Admission counts both. Test: expire leases under load, and budget safety holds.
+
+F41.2 [U] "A late answer remains an available candidate": can it be accepted after the new owner's result was accepted? If yes, there are two accepted results for one task, which breaks single acceptance. If no, say so. → Design: a task version has at most one accepted result. A late candidate can be accepted only by superseding the accepted one through a recorded decision (or attached as corroborating evidence).
+
+F41.3 [U] "Single local acceptance" (§11) vs later revocation (M15, M29). An accepted result can lose support, so acceptance is not final. v1 needs a defined lifecycle: candidate → accepted → flagged → unsupported or re-accepted. → Test (exhaustive, small model): under interleaved acceptance, refutation and late arrival, every task version has ≤ 1 accepted result at every point.
+
+F41.4 [E] Clock skew in lease terms across workers. → Design: fencing by generation number, not time. Leases only gate new work. Test: skewed clocks, and the stale owner's write is rejected.
+
+M42 Three-state cost ledger (S · A/U · KERNEL)
+
+F42.1 [U] (v1 admits this) Exact correspondence with the final bill needs "correct upper bounds". A provider with no upper bound (streaming, agent loops, tool calls inside a model call) breaks budget safety. → Design: admission requires a declared upper bound per call (from the adapter, M40). Calls without one are wrapped by a hard cap, or not admitted.
+
+F42.2 [E] Unknown-state costs: if held at the worst case, they block admission during outages; if held at the expected cost, the budget can be exceeded. → Design: hold them at the upper bound, the only choice that keeps the hard bound, and report the blocked capacity. Test: ambiguous billing injected. Spend never exceeds the budget, and the blocked capacity is visible.
+
+F42.3 [E] "A retry accounts for the possibility of two billed operations": with k retries, up to k + 1 bills. → Design: the retry reserve = (k + 1) × bound, unless the provider gives idempotency. Test: duplicated billing.
+
+F42.4 [E] Release "according to the provider's established contract": a provider that bills later than its contract says. → Test: a late bill after release. It is recorded as an overrun, and admission tightens (the bound for that provider is raised).
+
+M43 External-effect protocol (S · A · KERNEL)
+
+F43.1 [E] A service without idempotency keys and without an observable state cannot be reconciled. v1 says to reconcile first, but reconciliation may never succeed. → Design: a reconciliation timeout leading to a human decision (with M01's default), and the effect is marked "unknown" in provenance.
+
+F43.2 [C] "Independent permitted actions continue during reconciliation": independence is judged from links that may be incomplete (F09.1), so dependent work may proceed on an effect that did not happen. → Test: an ambiguous external effect with a hidden dependent. Measure the wasted spend, and state the bound or the limit.
+
+§9: why control should not eat the gain
+
+M44 Structure graded by operation boundary (S · U · POLICY)
+
+F44.1 [U] "A substantive conclusion" (which needs justification and verification) vs "ordinary reading" (an event only): the classification rule is undefined. → Design: the grade follows from the operation type and the exposure (M11), by a rule.
+
+F44.2 [E] No overhead bound is stated, which the Economy check needs. → Design: the α bound of F23.1, plus a per-event bookkeeping cost. Test: a cheap, short, independent-step scenario family. Overhead stays ≤ the stated fraction.
+
+M45 Slot release; verifier capacity; backpressure (S · U · KERNEL + POLICY)
+
+F45.1 [C] Deadlock: executors waiting for verification release slots but keep reserves. If all budget sits in reserves of episodes awaiting verification, and verification needs budget that is not pre-reserved, nothing moves. M16 protects only refutation checks, not acceptance verification. → Design: acceptance verification is reserved at admission (F19.2). Test (exhaustive, small model): no reachable state where every runnable action is blocked on budget held by actions that wait for verification.
+
+F45.2 [U] "New proposals are limited when the verification queue is overloaded": thresholds undefined, and so is which proposals get limited first. If exploration is limited first, M20's starvation of rule 5 is reinforced. → Design: backpressure acts on the admission rate per class, with the exploration floor (F20.3) protected.
+
+F45.3 [E] A human-in-the-loop verifier (who is also an approver) creates an unbounded queue. → Test: verifier latency → ∞. The system stays live for work that needs no verification, and reports the queue.
+
+M46 Independent branches; immediate broadcast of confirmed corrections (S · A · POLICY)
+
+F46.1 [T] Branches "meant for independent search get a shared statement and separate initial reasoning", which is deliberate isolation that keeps errors uncorrelated (M32 relies on this). A confirmed correction is then "passed to affected branches at once", which re-couples them. Since the isolation is stated only for the initial reasoning, the two are compatible. The risk is correlation after the broadcast. Broadcasting a correction that later turns out wrong makes every branch fail together. → Design: broadcast only to branches with an assumes-link to the corrected premise. Search branches marked independent receive it as evidence with provenance, and their verification counts as correlated thereafter (M32).
+
+F46.2 [U] "Confirmed" correction: confirmed by which status (M33)? → Design: only top-status premise changes propagate automatically.
+
+M47 Separate accounting of tokens, money, latency, usefulness; no universal split (S · U · POLICY)
+
+F47.1 [U] (the coordinator's point, confirmed with a nuance) v1 rejects a constant split, which is defensible, but "priority is set by the project goal and its constraints" is not a function. With four currencies and no aggregation rule (no weights, no lexicographic order, no constraints-plus-objective form), no two packages can be ranked when they trade one currency against another. → Design: a constrained form: hard bounds on the declared currencies, one scalar objective (expected value towards the root goal per unit of the binding resource), with the shadow prices of the binding constraints computed, not chosen.
+
+F47.2 [U] v1 needs quantities it refuses to define. Speculation budget (M13), protected reserve (M16), verifier capacity (M45) and exploration episodes (M20 rule 5) are all budget shares, and the refusal in §9 leaves each undefined. → Design: the math stage's allocation rule must output all four, as functions of state, with the exploration share given a stated lower bound (the Scientific-productivity guarantee).
+
+§10–§11: claims
+
+M48 Guarantee boundary (RELABEL)
+
+F48.1 The list (write rights, version consistency, single local acceptance, history preservation, admission within accounting) is the right list of kernel invariants, but every item is "can be ensured with correct implementation". → Label: OPEN, provable in principle (target PROVEN / CHECKED in Stage 5). Test: each becomes an invariant in the bounded model and in fault injection. "Admission within accounting" holds only with F42.1's bound requirement, so state it conditionally.
+
+F48.2 Missing from the list, though the charter requires them: no double counting (F10.3, F14.2), terminating cascades (F29.3), no deadlock or starvation (F22.1, F45.1). → Design: add them to the kernel invariant set.
+
+M49 Central hypothesis (RELABEL)
+
+F49.1 "The gain depends on the quality of these links and the cost of control" is true but gives no condition under which the gain is positive. → Label: OPEN. Test: the tournament must map the break-even in at least two dimensions: shared-premise density and link recall (F09.1) against control cost. If v1 loses where premises are rarely shared, that is a stated limit, not a failure.
+
+M50 Novelty table (RELABEL)
+
+F50.1 The table compares against an "earlier architecture" that is not in the workspace, and v1 itself says the novelty of the combination is not established. → Label: ARGUED, and unverifiable here. It does not count as a justification for any mechanism under the charter's Architecture check.
+
+4. Apparent contradictions, graded
+
+Each item pairs two statements that look as if they conflict. Each is graded as follows:
+
+Strict: both cannot hold as written.
+
+Tension: both can hold, but they pull against each other or against v1's purpose. A trade-off to settle by ablation.
+
+Gap: a missing definition makes them look exclusive. The two are reconciled by specifying the missing part.
+
+Charter: v1 is consistent with itself but conflicts with a charter requirement.
+
+All grades are ARGUED. Result: 0 strict, 4 tensions, 5 gaps, 2 charter conflicts.
+
+ | #
+
+ | One statement
+
+ | The other
+
+ | Grade
+
+ | Why
+
+ | Finding
+
+ | X1
+
+ | Clarifying shared premises is the main addition (§3)
+
+ | It is rule 3, below rule 2, and only "among comparable actions" (§4)
+
+ | Tension
+
+ | Rule 3 does raise its priority. The placement limits how much it can matter
+
+ | F20.2
+
+ | X2
+
+ | Sunk cost is not an argument to continue (§3)
+
+ | Cumulative spend caps the remaining budget (§3)
+
+ | Tension
+
+ | v1 reconciles them in the same paragraph: future avoidable cost selects, and cumulative spend is a stop-loss on admission. Ablate the cap's form
+
+ | F12.1, F14.1
+
+ | X3
+
+ | Short tasks cannot postpone commitments indefinitely (§4)
+
+ | Exploration is last in a fixed order (§4)
+
+ | Gap
+
+ | The commitment covers admitted episodes only. Nothing covers exploration not yet admitted
+
+ | F20.3
+
+ | X4
+
+ | No universal split for execution, verification, exploration (§9)
+
+ | Speculation budget, verification reserve, verifier capacity and exploration episodes are all presupposed (§3, §4, §9)
+
+ | Gap
+
+ | Shares can exist without a universal constant. The function that sets them is missing
+
+ | F47.2
+
+ | X5
+
+ | Agreement between models is not a probability (§6)
+
+ | Acceptance is by "sufficiency of grounds for the price of the decision" (§6)
+
+ | Gap
+
+ | No evidence model or threshold is defined
+
+ | F31.3, F32.2
+
+ | X6
+
+ | Goal linkage should have prevented drift (§2)
+
+ | A goal id does not establish usefulness (§2)
+
+ | Tension
+
+ | v1 adds a review step for the remainder. That step is judgment, and no algorithm prevents the failure that motivated it
+
+ | F07.2
+
+ | X7
+
+ | Independent search branches start from separate initial reasoning (§9)
+
+ | Confirmed corrections are broadcast to them at once (§9)
+
+ | Tension
+
+ | Only the initial reasoning is isolated. The broadcast adds correlation later
+
+ | F46.1
+
+ | X8
+
+ | Single local acceptance (§11)
+
+ | Accepted results can be revoked, and late answers stay candidates (§5, §8)
+
+ | Gap
+
+ | "At most one accepted result per task version at any time" is compatible with revocation. The lifecycle is unspecified
+
+ | F41.2, F41.3
+
+ | X9
+
+ | The refutation reserve is available when the dependent budget is exhausted (§3)
+
+ | The global budget bounds everything (§3)
+
+ | Gap
+
+ | Both hold if the reserve is pre-reserved inside the global budget, which v1 does not say
+
+ | F16.3
+
+ | X10
+
+ | No control call to an LLM per step of a predefined procedure (§1)
+
+ | Priority, verification depth, drift and conflicts rest on LLM-written fields (§2–§6)
+
+ | Charter
+
+ | v1 assigns "complex evaluation" to LLMs on purpose. The charter's Mathematics check forbids free-form judgment in control
+
+ | F03.1
+
+ | X11
+
+ | Everything that chooses should be a replaceable policy (charter §4, the requester's rule)
+
+ | v1 presents its selection order and verification table as part of the core
+
+ | Charter
+
+ | v1 never claims to be split into kernel and policy
+
+ | F02.2
+
+5. Cascade scenarios for fault injection
+
+Each scenario chains several findings. They are written as harness scenarios: the trigger, the chain v1 permits, and the invariant that must hold.
+
+C1 Retraction storm. A source read by most branches is retracted. → Every result that saw it is flagged (F28.1), summaries are re-flagged (F30.1), and review jobs flood the verifier (F29.1). → Backpressure throttles new proposals (F45.2), exploration first (F20.3). → Review retracts more results, which flags more (F29.3), and mutual-support pairs survive (F29.2). Invariants: the cascade terminates within a bound; the review spend per event is capped; the exploration floor holds; no unsupported result keeps the accepted status.
+
+C2 Billing fog. A provider times out repeatedly with ambiguous billing. → Unknown costs are held (F42.2), retries create k + 1 possible bills (F42.3), and speculation accounts inherit the unknowns (F14.2). → Limits are hit, and limit-raise requests go to an absent approver (F01.2, F14.4). → Branches park, holding reserves. Invariants: actual spend ≤ budget; parked reserves are released by timeout; the system stays live for unaffected work.
+
+C3 Verification deadlock. Many episodes finish at once and await verification. → Slots are released, but reserves are kept (M45). → Verification is not pre-reserved (F45.1), and admission needs a finishing reserve for the verifier's own episode (M19). → No progress. Invariant: no reachable deadlock (exhaustive on a small model).
+
+C4 Stale-owner tangle. A lease expires, the task is reassigned, and the old worker keeps running (F41.1). → The new owner's result is accepted, then the old one arrives (F41.2). → A premise under the accepted result is refuted (F15.1), and the late candidate, built on a different context version, is now the only candidate. Invariants: ≤ 1 accepted result per task version; both workers' spend is counted exactly once; the late candidate is accepted only through the defined path and only if its own premises hold.
+
+C5 Market shift. Mid-run, a cheaper equal-quality model appears and the incumbent's price doubles. → Rule 4 keeps the history-favoured incumbent (F20.6), the history does not decay (F37.3), and the new model's self-estimates carry no weight (F21.2). Invariant (adaptivity): recovery to within ε of the post-shift optimum within a stated number of decisions, with no kernel change.
+
+C6 Quiet drift. Every step is cheap and linked to the goal id. → No episode record (F05.1) and no drift review (F08.1). → Spend moves to an off-goal subproblem, which is the math-prover failure v1 was meant to prevent. Invariant: the drift signal (F08.1) triggers within a bound on off-goal spend.
+
+C7 Conflict churn. A verifier with a false-conflict rate f flags contradictions in one region. → Rule 1 preempts (F20.5) and breaks commitments without a recorded cancellation (F22.2). → Hidden dependencies let "independent" work proceed on contested results (F09.1). Invariants: non-affected throughput ≥ a stated fraction; conflict resolution is budgeted per region; every preemption is a recorded cancellation.
+
+6. Hand-offs
+
+To the math stage: algorithms v1 leaves undefined
+
+Each item is a function that must be specified over recorded state, with a guarantee where one is attainable.
+
+Next-action score replacing M20. VOI-type with calibrated probabilities (F11.1, F20.1), and recomputation of exposure after state changes (F11.2). Target guarantee: replay determinism; a bound relative to a clairvoyant policy on stated scenario classes.
+
+Allocation across execution, verification, refutation and exploration (F47.1, F47.2), with a stated exploration lower bound (F20.3) as the Scientific-productivity guarantee.
+
+Model and package routing as a non-stationary contextual bandit with logged propensities (F20.6, F37.1). Target: regret bound under drift; recovery time after a shift.
+
+Calibration of LLM estimates: proper scoring, shrinkage, cold-start prior (F21.1, F21.2).
+
+Acceptance rule with a verifier error and correlation model (F31.3, F32.1). Target: false-acceptance rate ≤ θ under the model.
+
+Support-graph semantics (well-founded, acyclic justification) and a cascade termination bound (F29.2, F29.3).
+
+Control-admission rule α × stake, and the resulting proven overhead bound (F23.1, F44.2) for the Economy check.
+
+Cost attribution for shared actions, preserving the no-double-counting invariant (F10.3, F14.2).
+
+Form of the speculation cap: cumulative stop-loss, forward-exposure cap, or both. Settle by ablation, scored on efficiency and on robustness to miscalibrated or gamed probabilities (F14.1).
+
+Reserve sizing under heavy-tailed costs (quantile plus overrun protocol, F19.3), retry reserves (F42.3), and the refutation pool (F16.1).
+
+To the fault-injection and bounded-model tests
+
+Invariants that must hold (the kernel set, F48.2 included):
+
+Budget safety: spend ≤ budget per currency under ambiguous billing, retries, late bills and lease expiry (F42.1–F42.4, F41.1, F15.4).
+
+Single acceptance: ≤ 1 accepted result per task version under late, duplicate and out-of-order results and revocation (F41.2, F41.3).
+
+No double counting of spend in accounts and exposure (F10.3, F14.2).
+
+Fencing: stale-owner writes are rejected under clock skew (F41.4).
+
+Terminating, bounded cascades, including support cycles (F29.2, F29.3, F33.3, F36.3).
+
+No deadlock (F45.1) and no starvation of committed episodes and of exploration (F22.1, F20.3).
+
+Crash at any step (F39.1).
+
+Liveness under an absent approver (F01.2, F43.1, F45.3).
+
+Gaming resistance: splitting, rewording, bundling, mislabelled links and claim kinds (F05.2, F14.3, F16.2, F25.1, F16.4, F31.1, F26.1, F26.2).
+
+Scenarios C1–C7 above.
+
+7. Against the seven charter properties
+
+ | Property
+
+ | What v1 offers
+
+ | Status
+
+ | Main findings
+
+ | Architecture
+
+ | Reasons for most mechanisms, but no invariant or test is named and no ablation is done
+
+ | OPEN
+
+ | F02.1, M50
+
+ | Mathematics
+
+ | No control decision is a defined function; every one has an undefined term or rests on LLM or human judgment
+
+ | Fails as written
+
+ | F20.1, F11.1, F47.1, F31.3, F03.2
+
+ | Efficiency
+
+ | Explicitly not established (preamble, §10, §11)
+
+ | OPEN
+
+ | F49.1
+
+ | Reliability
+
+ | The right primitives (leases, three-state ledger, effect protocol, protected refutation reserve), but missing invariants and several open cascades
+
+ | Partial
+
+ | C1–C7, F48.2
+
+ | Adaptivity
+
+ | Versioned adapters, but no policy-replacement protocol, no non-stationarity handling, and a verification table that may be kernel
+
+ | Partial
+
+ | F37.2, F20.6, F31.4, F40.1
+
+ | Economy
+
+ | Control spend is metered in principle, with no bound and with bookkeeping omitted
+
+ | OPEN
+
+ | F23.1, F23.3, F44.2
+
+ | Scientific productivity
+
+ | Exploration is last in a fixed order, with no floor
+
+ | At risk
+
+ | F20.3, F45.2, F47.2
+
+8. What v1 does not contain at all
+
+These are absences, not underspecifications. Each is required by the charter.
+
+A separation of the frozen kernel from replaceable policies (F02.2).
+
+A policy-replacement protocol: replay, shadow, canary, promote or roll back (F37.2).
+
+Any calibration mechanism for LLM estimates (F21.1).
+
+Any exploration guarantee (F20.3).
+
+Any quantitative acceptance rule or verifier error model (F31.3).
+
+Any bound on control overhead (F23.1).
+
+Termination and well-foundedness of the support graph (F29.2, F29.3).
+
+Liveness rules for absent humans and unreconcilable effects (F01.2, F43.1).
+
+9. Limits of this audit
+
+This is a reading of text, so every consequence is ARGUED. The tests above are where the findings become CHECKED or MEASURED.
+
+The earlier architecture and the math-prover experiments that v1 refers to are not in the workspace. v1's claims relative to them (§10, the drift motivation in §2) could not be checked.
+
+Translations of v1's wording are this audit's own. The parallel English baseline (
+source/core_v1_en.md, p1a) is the reference text for later stages, and any wording difference that changes a finding should be reconciled against it.
+
+Verdicts on "justification" judge whether a reason is stated, not whether it is correct. Correctness is the tournament's and the math stage's job.
+
+Revised after review (1 Dec). The first version graded all 11 items in section 4 as contradictions and had 6 REDESIGN verdicts. Graded against v1's text, none is strict. The speculation cap (X2) is a stop-loss that v1 justifies in its own paragraph, so it moves to an ablation. Dispositions follow from the new grades: REDESIGN 6 → 1, KERNEL 21 → 23, POLICY 20 → 23. The finding count is unchanged at 128.
+
+Prepared by Viktor · 1 Dec 2026

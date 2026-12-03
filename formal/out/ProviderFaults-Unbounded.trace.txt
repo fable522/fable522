@@ -1,0 +1,257 @@
+Error: Invariant NoVerificationDeadlock is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+/\ frozen = FALSE
+/\ finishHeld = FALSE
+/\ version = 0
+/\ publications = {}
+
+State 2: <Admit("w1") line 68, col 3 to line 73, col 48 of module KernelLedger>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "ADMITTED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "RESERVED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+/\ finishHeld = TRUE
+
+State 3: <Dispatch("w1") line 76, col 3 to line 78, col 60 of module KernelLedger>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "DISPATCHED",
+        snapshots |-> <<0>>,
+        receipts |-> {},
+        bill |-> "RESERVED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+
+State 4: <Cancel("w1") line 90, col 3 to line 91, col 27 of module KernelLedger>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "CANCELLED",
+        snapshots |-> <<0>>,
+        receipts |-> {},
+        bill |-> "RESERVED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+/\ finishHeld = FALSE
+
+State 5: <Settle("w1",0) line 156, col 3 to line 158, col 36 of module KernelLedger>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "CANCELLED",
+        snapshots |-> <<0>>,
+        receipts |-> {},
+        bill |-> "CONFIRMED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+
+State 6: <Admit("w2") line 68, col 3 to line 73, col 48 of module KernelLedger>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "CANCELLED",
+        snapshots |-> <<0>>,
+        receipts |-> {},
+        bill |-> "CONFIRMED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "ADMITTED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "RESERVED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+/\ finishHeld = TRUE
+
+State 7: <Dispatch("w2") line 76, col 3 to line 78, col 60 of module KernelLedger>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "CANCELLED",
+        snapshots |-> <<0>>,
+        receipts |-> {},
+        bill |-> "CONFIRMED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "DISPATCHED",
+        snapshots |-> <<0>>,
+        receipts |-> {},
+        bill |-> "RESERVED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+
+State 8: <Next line 181, col 11 to line 181, col 71 of module KernelLedger>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "CANCELLED",
+        snapshots |-> <<0>>,
+        receipts |-> {},
+        bill |-> "CONFIRMED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "RESULT",
+        snapshots |-> <<0>>,
+        receipts |-> {1},
+        bill |-> "RESERVED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+/\ publications = { [ snapshot |-> 0,
+    attempt |-> "w2",
+    generation |-> 1,
+    atVersion |-> 0,
+    currentGeneration |-> 1,
+    activeAtPublication |-> TRUE ] }
+
+State 9: <Ambiguous("w2",0,TRUE) line 131, col 3 to line 139, col 40 of module KernelLedger>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "CANCELLED",
+        snapshots |-> <<0>>,
+        receipts |-> {},
+        bill |-> "CONFIRMED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "RECONCILING",
+        snapshots |-> <<0>>,
+        receipts |-> {1},
+        bill |-> "UNBOUNDED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+/\ frozen = TRUE
+/\ finishHeld = TRUE
+/\ version = 0
+/\ publications = { [ snapshot |-> 0,
+    attempt |-> "w2",
+    generation |-> 1,
+    atVersion |-> 0,
+    currentGeneration |-> 1,
+    activeAtPublication |-> TRUE ] }

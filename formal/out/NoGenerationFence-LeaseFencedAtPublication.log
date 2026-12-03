@@ -1,0 +1,169 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 0 and seed 1033430733443759214 with 1 worker on 2 cores with 711MB heap and 64MB offheap memory [pid: 28680] (Linux 4.19.0-gvisor amd64, Ubuntu 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /tmp/hoplite/workspace/formal/KernelLedger.tla
+Parsing file /tmp/tlc-1069555427020003787/Integers.tla (jar:file:/tmp/hoplite/workspace/formal/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /tmp/tlc-1069555427020003787/Sequences.tla (jar:file:/tmp/hoplite/workspace/formal/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-1069555427020003787/FiniteSets.tla (jar:file:/tmp/hoplite/workspace/formal/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-1069555427020003787/Naturals.tla (jar:file:/tmp/hoplite/workspace/formal/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module KernelLedger
+Linting of module KernelLedger
+Starting... (2026-12-03 20:06:35)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-03 20:06:35.
+Error: Invariant LeaseFencedAtPublication is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+/\ frozen = FALSE
+/\ finishHeld = FALSE
+/\ version = 0
+/\ publications = {}
+
+State 2: <Admit("w1") line 68, col 3 to line 73, col 48 of module KernelLedger>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "ADMITTED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "RESERVED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+/\ finishHeld = TRUE
+
+State 3: <Dispatch("w1") line 76, col 3 to line 78, col 60 of module KernelLedger>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "DISPATCHED",
+        snapshots |-> <<0>>,
+        receipts |-> {},
+        bill |-> "RESERVED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+
+State 4: <Cancel("w1") line 90, col 3 to line 91, col 27 of module KernelLedger>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "CANCELLED",
+        snapshots |-> <<0>>,
+        receipts |-> {},
+        bill |-> "RESERVED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+/\ finishHeld = FALSE
+
+State 5: <Next line 181, col 11 to line 181, col 71 of module KernelLedger>
+/\ attempts = [ v |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w1 |->
+      [ phase |-> "CANCELLED",
+        snapshots |-> <<0>>,
+        receipts |-> {1},
+        bill |-> "RESERVED",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ],
+  w2 |->
+      [ phase |-> "PROPOSED",
+        snapshots |-> <<>>,
+        receipts |-> {},
+        bill |-> "NONE",
+        actual |-> 0,
+        booked |-> 0,
+        conflict |-> FALSE ] ]
+/\ frozen = FALSE
+/\ finishHeld = FALSE
+/\ version = 0
+/\ publications = { [ snapshot |-> 0,
+    attempt |-> "w1",
+    generation |-> 1,
+    atVersion |-> 0,
+    currentGeneration |-> 1,
+    activeAtPublication |-> FALSE ] }
+
+25 states generated, 23 distinct states found, 14 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-03 20:06:35)
+Command exited with non-zero status 12
+Wall time: 0.52 s
+Process exit: 12

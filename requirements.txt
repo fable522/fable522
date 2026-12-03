@@ -1,0 +1,5 @@
+numpy==2.5.5
+scipy==1.18.1
+hypothesis==6.170.27
+pytest==9.2.0
+sympy==1.14.0

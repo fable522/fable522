@@ -1,0 +1,450 @@
+{
+  "tw-0001": {
+    "OPT": 0.8462235181250002,
+    "REF_FIFO": 0.27691977875000007,
+    "REF_PROBEFIRST": 0.5701345185875001,
+    "solve_time_s": 0.31468332199983706,
+    "belief_states": 12674
+  },
+  "tw-0002": {
+    "OPT": 0.65858121,
+    "REF_FIFO": 0.64378125,
+    "REF_PROBEFIRST": 0.64378125,
+    "solve_time_s": 0.006875889999946594,
+    "belief_states": 491
+  },
+  "tw-0003": {
+    "OPT": 0.21478500000000014,
+    "REF_FIFO": -0.31499999999999995,
+    "REF_PROBEFIRST": -0.31499999999999995,
+    "solve_time_s": 0.004393331000073886,
+    "belief_states": 313
+  },
+  "tw-0004": {
+    "OPT": 1.9259714625000006,
+    "REF_FIFO": 0.5680000000000003,
+    "REF_PROBEFIRST": 0.5680000000000003,
+    "solve_time_s": 0.01807521099999576,
+    "belief_states": 1128
+  },
+  "tw-0005": {
+    "OPT": 0.5970072343749999,
+    "REF_FIFO": 0.18418250000000005,
+    "REF_PROBEFIRST": 0.4196552375000001,
+    "solve_time_s": 0.07167548799998258,
+    "belief_states": 1856
+  },
+  "tw-0006": {
+    "OPT": 1.0387000000000002,
+    "REF_FIFO": 1.0387000000000002,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.0008952360001330817,
+    "belief_states": 81
+  },
+  "tw-0007": {
+    "OPT": 1.45525,
+    "REF_FIFO": 1.2680000000000002,
+    "REF_PROBEFIRST": 1.2680000000000002,
+    "solve_time_s": 0.0026041979999718023,
+    "belief_states": 205
+  },
+  "tw-0008": {
+    "OPT": 0.8976206,
+    "REF_FIFO": 0.48785702500000006,
+    "REF_PROBEFIRST": 0.11277149999999998,
+    "solve_time_s": 0.024022745999900508,
+    "belief_states": 1684
+  },
+  "tw-0009": {
+    "OPT": 0.6625256287093753,
+    "REF_FIFO": 0.5191250000000002,
+    "REF_PROBEFIRST": 0.5191250000000002,
+    "solve_time_s": 0.0055939159999525145,
+    "belief_states": 341
+  },
+  "tw-0010": {
+    "OPT": 0.11847496875000005,
+    "REF_FIFO": -0.15968750000000004,
+    "REF_PROBEFIRST": -0.15968750000000004,
+    "solve_time_s": 0.0006439979999868228,
+    "belief_states": 43
+  },
+  "tw-0011": {
+    "OPT": 0.0,
+    "REF_FIFO": 0.0,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.04766458299991427,
+    "belief_states": 187
+  },
+  "tw-0012": {
+    "OPT": 1.4592250000000004,
+    "REF_FIFO": -0.02750000000000001,
+    "REF_PROBEFIRST": -0.02750000000000001,
+    "solve_time_s": 0.12965827600010016,
+    "belief_states": 5954
+  },
+  "tw-0013": {
+    "OPT": 1.3305046000000007,
+    "REF_FIFO": 0.7338705000000003,
+    "REF_PROBEFIRST": 0.4043430750000001,
+    "solve_time_s": 0.40611370700003135,
+    "belief_states": 11172
+  },
+  "tw-0014": {
+    "OPT": 0.5675622331688234,
+    "REF_FIFO": -0.5411950000000001,
+    "REF_PROBEFIRST": 0.07910014999999992,
+    "solve_time_s": 0.2794799360001434,
+    "belief_states": 6302
+  },
+  "tw-0015": {
+    "OPT": 3.5933505749486576,
+    "REF_FIFO": -0.6284609374999999,
+    "REF_PROBEFIRST": -0.6284609374999999,
+    "solve_time_s": 0.11523434000014277,
+    "belief_states": 4958
+  },
+  "tw-0016": {
+    "OPT": 1.6262812500000003,
+    "REF_FIFO": 1.1748750000000001,
+    "REF_PROBEFIRST": 1.1748750000000001,
+    "solve_time_s": 0.00628873300001942,
+    "belief_states": 447
+  },
+  "tw-0017": {
+    "OPT": 0.31310000000000004,
+    "REF_FIFO": -0.2368,
+    "REF_PROBEFIRST": -0.2368,
+    "solve_time_s": 0.008118884000168691,
+    "belief_states": 564
+  },
+  "tw-0018": {
+    "OPT": 4.551184523231441,
+    "REF_FIFO": 3.38797319505,
+    "REF_PROBEFIRST": 2.3567105715,
+    "solve_time_s": 3.0783399570000256,
+    "belief_states": 64237
+  },
+  "tw-0019": {
+    "OPT": 1.4036,
+    "REF_FIFO": 0.7981,
+    "REF_PROBEFIRST": 0.7981,
+    "solve_time_s": 0.007013489999962985,
+    "belief_states": 477
+  },
+  "tw-0020": {
+    "OPT": 0.0,
+    "REF_FIFO": 0.0,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.0006936869999663031,
+    "belief_states": 99
+  },
+  "tw-0021": {
+    "OPT": 0.3994871076450001,
+    "REF_FIFO": -0.33721807800000003,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.0803894709999895,
+    "belief_states": 2191
+  },
+  "tw-0022": {
+    "OPT": 0.3748570000000001,
+    "REF_FIFO": 0.37065000000000003,
+    "REF_PROBEFIRST": 0.37065000000000003,
+    "solve_time_s": 0.01185402900000554,
+    "belief_states": 852
+  },
+  "tw-0023": {
+    "OPT": 3.1373115,
+    "REF_FIFO": 2.8734,
+    "REF_PROBEFIRST": 2.8734,
+    "solve_time_s": 0.005027137999832121,
+    "belief_states": 403
+  },
+  "tw-0024": {
+    "OPT": 0.49251405000000015,
+    "REF_FIFO": 0.25222500000000014,
+    "REF_PROBEFIRST": 0.25222500000000014,
+    "solve_time_s": 0.010885903000144026,
+    "belief_states": 718
+  },
+  "tw-0025": {
+    "OPT": 0.9483790625000003,
+    "REF_FIFO": 0.8466875,
+    "REF_PROBEFIRST": 0.8466875,
+    "solve_time_s": 0.006333791999850291,
+    "belief_states": 621
+  },
+  "tw-0026": {
+    "OPT": 0.36026031993749996,
+    "REF_FIFO": 0.04824099999999992,
+    "REF_PROBEFIRST": 0.155082,
+    "solve_time_s": 0.3834082649998436,
+    "belief_states": 13485
+  },
+  "tw-0027": {
+    "OPT": 0.9965700000000002,
+    "REF_FIFO": 0.34050000000000014,
+    "REF_PROBEFIRST": 0.34050000000000014,
+    "solve_time_s": 0.0021847709999747167,
+    "belief_states": 125
+  },
+  "tw-0028": {
+    "OPT": 0.6160430387500001,
+    "REF_FIFO": 0.1676040000000001,
+    "REF_PROBEFIRST": 0.1676040000000001,
+    "solve_time_s": 0.04804771199997049,
+    "belief_states": 685
+  },
+  "tw-0029": {
+    "OPT": 0.0,
+    "REF_FIFO": 0.0,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.0008469660001537704,
+    "belief_states": 81
+  },
+  "tw-0030": {
+    "OPT": 0.015071062500000003,
+    "REF_FIFO": -0.49264687500000004,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.09606868299988491,
+    "belief_states": 4058
+  },
+  "tw-0031": {
+    "OPT": 1.0415746565589,
+    "REF_FIFO": 0.9948000000000002,
+    "REF_PROBEFIRST": 0.9948000000000002,
+    "solve_time_s": 0.006081233000031716,
+    "belief_states": 365
+  },
+  "tw-0032": {
+    "OPT": 0.7069405500000002,
+    "REF_FIFO": -0.9758482499999999,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.2908784569999625,
+    "belief_states": 15453
+  },
+  "tw-0033": {
+    "OPT": 0.142176788,
+    "REF_FIFO": 0.13862399999999997,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.005505436000021291,
+    "belief_states": 761
+  },
+  "tw-0034": {
+    "OPT": 0.6299270000000001,
+    "REF_FIFO": 0.406,
+    "REF_PROBEFIRST": 0.406,
+    "solve_time_s": 0.005783235000080822,
+    "belief_states": 405
+  },
+  "tw-0035": {
+    "OPT": 1.92440965625,
+    "REF_FIFO": 1.1788362500000003,
+    "REF_PROBEFIRST": 1.1788362500000003,
+    "solve_time_s": 0.009157469999991008,
+    "belief_states": 736
+  },
+  "tw-0036": {
+    "OPT": 0.7599130000000003,
+    "REF_FIFO": -0.025789874999999955,
+    "REF_PROBEFIRST": -0.025789874999999955,
+    "solve_time_s": 0.12175141099987741,
+    "belief_states": 6741
+  },
+  "tw-0037": {
+    "OPT": 0.0,
+    "REF_FIFO": 0.0,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.0003595489999952406,
+    "belief_states": 13
+  },
+  "tw-0038": {
+    "OPT": 0.0,
+    "REF_FIFO": 0.0,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.014443676999917443,
+    "belief_states": 56
+  },
+  "tw-0039": {
+    "OPT": 5.650150850000002,
+    "REF_FIFO": 2.3349999999999995,
+    "REF_PROBEFIRST": 2.3349999999999995,
+    "solve_time_s": 0.002302600000120947,
+    "belief_states": 141
+  },
+  "tw-0040": {
+    "OPT": 0.46264050000000007,
+    "REF_FIFO": 0.4265100000000001,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.0015669930000967724,
+    "belief_states": 136
+  },
+  "tw-0041": {
+    "OPT": 3.09050475984375,
+    "REF_FIFO": 1.2827255400000004,
+    "REF_PROBEFIRST": 1.0198242,
+    "solve_time_s": 2.9944234319998486,
+    "belief_states": 82924
+  },
+  "tw-0042": {
+    "OPT": 0.44899770940221256,
+    "REF_FIFO": 0.3623943500000002,
+    "REF_PROBEFIRST": 0.2741634975100001,
+    "solve_time_s": 0.4951647090001643,
+    "belief_states": 18139
+  },
+  "tw-0043": {
+    "OPT": 0.6382454399999999,
+    "REF_FIFO": 0.3771000000000002,
+    "REF_PROBEFIRST": 0.3771000000000002,
+    "solve_time_s": 0.0027304079999339592,
+    "belief_states": 269
+  },
+  "tw-0044": {
+    "OPT": 0.3320635,
+    "REF_FIFO": 0.16190000000000004,
+    "REF_PROBEFIRST": 0.16190000000000004,
+    "solve_time_s": 0.001594534000105341,
+    "belief_states": 108
+  },
+  "tw-0045": {
+    "OPT": 4.046411040555915,
+    "REF_FIFO": 3.2448016000000015,
+    "REF_PROBEFIRST": 3.2448016000000015,
+    "solve_time_s": 0.02654007499995714,
+    "belief_states": 1839
+  },
+  "tw-0046": {
+    "OPT": 0.2994265078125,
+    "REF_FIFO": 0.25893750000000004,
+    "REF_PROBEFIRST": 0.25893750000000004,
+    "solve_time_s": 0.0005172669998501078,
+    "belief_states": 31
+  },
+  "tw-0047": {
+    "OPT": 0.3840000000000001,
+    "REF_FIFO": 0.0,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.0009334060000583122,
+    "belief_states": 89
+  },
+  "tw-0048": {
+    "OPT": 0.2002324999999999,
+    "REF_FIFO": 0.0051468750000000455,
+    "REF_PROBEFIRST": 0.04098592500000002,
+    "solve_time_s": 0.0106872139999723,
+    "belief_states": 996
+  },
+  "tw-0049": {
+    "OPT": 0.39075000000000004,
+    "REF_FIFO": 0.22875,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.07028219399990121,
+    "belief_states": 1412
+  },
+  "tw-0050": {
+    "OPT": 0.23505367187500006,
+    "REF_FIFO": 0.002953124999999999,
+    "REF_PROBEFIRST": 0.002953124999999999,
+    "solve_time_s": 0.005978614000014204,
+    "belief_states": 360
+  },
+  "tw-0051": {
+    "OPT": 1.4235000000000002,
+    "REF_FIFO": 1.4235000000000002,
+    "REF_PROBEFIRST": 1.4235000000000002,
+    "solve_time_s": 0.047566003999918394,
+    "belief_states": 468
+  },
+  "tw-0052": {
+    "OPT": 0.8527739200000005,
+    "REF_FIFO": 0.5308212500000001,
+    "REF_PROBEFIRST": 0.5308212500000001,
+    "solve_time_s": 0.0029669870000361698,
+    "belief_states": 203
+  },
+  "tw-0053": {
+    "OPT": 2.27362545178784,
+    "REF_FIFO": 1.4343000000000001,
+    "REF_PROBEFIRST": 1.4343000000000001,
+    "solve_time_s": 0.010476465000010649,
+    "belief_states": 607
+  },
+  "tw-0054": {
+    "OPT": 2.6909745406720007,
+    "REF_FIFO": 2.4208,
+    "REF_PROBEFIRST": 2.4208000000000003,
+    "solve_time_s": 0.5222138809999706,
+    "belief_states": 13325
+  },
+  "tw-0055": {
+    "OPT": 0.8708000000000002,
+    "REF_FIFO": 0.8708000000000002,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.0675750870000229,
+    "belief_states": 1376
+  },
+  "tw-0056": {
+    "OPT": 0.010856250000000001,
+    "REF_FIFO": -0.37978750000000006,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.01017341600004329,
+    "belief_states": 949
+  },
+  "tw-0057": {
+    "OPT": 0.5705355463620001,
+    "REF_FIFO": 0.27615328000000006,
+    "REF_PROBEFIRST": 0.3804242351000001,
+    "solve_time_s": 0.7785079970001334,
+    "belief_states": 32275
+  },
+  "tw-0058": {
+    "OPT": 0.21886237500000008,
+    "REF_FIFO": -0.1718825000000001,
+    "REF_PROBEFIRST": 0.023190459999999982,
+    "solve_time_s": 1.2035113639999508,
+    "belief_states": 36613
+  },
+  "tw-0059": {
+    "OPT": 1.2026250000000003,
+    "REF_FIFO": 0.31031250000000005,
+    "REF_PROBEFIRST": 0.31031250000000005,
+    "solve_time_s": 0.0037399830000595102,
+    "belief_states": 283
+  },
+  "tw-0060": {
+    "OPT": 0.3351200000000001,
+    "REF_FIFO": 0.20840000000000003,
+    "REF_PROBEFIRST": 0.217392,
+    "solve_time_s": 0.0017068129998278891,
+    "belief_states": 156
+  },
+  "tw-0061": {
+    "OPT": 1.0777904999999997,
+    "REF_FIFO": 0.2837156250000001,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.08579624699996202,
+    "belief_states": 3127
+  },
+  "tw-0062": {
+    "OPT": 3.4745040000000005,
+    "REF_FIFO": 3.1623,
+    "REF_PROBEFIRST": 3.1623,
+    "solve_time_s": 0.0005841069998950843,
+    "belief_states": 31
+  },
+  "tw-0063": {
+    "OPT": 0.3555499999999999,
+    "REF_FIFO": -0.05593749999999999,
+    "REF_PROBEFIRST": -0.05593749999999997,
+    "solve_time_s": 0.10180569799990735,
+    "belief_states": 3282
+  },
+  "tw-0064": {
+    "OPT": 5.187525,
+    "REF_FIFO": 0.0,
+    "REF_PROBEFIRST": 0.0,
+    "solve_time_s": 0.007674006999877747,
+    "belief_states": 602
+  }
+}

@@ -1,0 +1,1529 @@
+Ten candidate architectures for the research core, each a controller over one interface
+
+Aa
+
+Reading settingsSaved in this browser
+
+Theme
+SystemLightDark
+
+Palette
+NeutralWarmCool
+
+Text
+LegibleInterSystemSerif
+
+Code
+JetBrainsLegibleSystem
+
+Size
+SMLXL
+
+A panel · + − size · T themeReset
+
+In progress1 Dec 2026
+Ten candidate architectures for the research core, each a controller over one interface
+
+Ten controllers are specified, v1 and the two mandatory baselines among them. All 8 sources v1 cites exist, and none is used to claim more than it shows.
+The testbed builder should check the interface list in section 4 against p1d's problem model before any controller is built.
+
+1 waiting · 1 to do
+Waiting for p1d: the controller interface in section 3 is my working assumption. p1d owns the problem model.
+Open for Stage 2: 4 interface needs stress the narrow-waist hypothesis (nested budgets, artifact forks, logged LLM decisions, step-level admission inside one agent).
+
+Ten candidates on the charter's four axes
+
+Each row differs from every other row on at least one axis (charter §2.2). R0 and R1 bound the results and are not contestants.
+
+ | ID
+
+ | Architecture
+
+ | Unit that gets resources
+
+ | State the controller keeps
+
+ | Rule for the next action
+
+ | Who decides
+
+ | C0
+
+ | v1: decision-centred, ordered rules
+
+ | Episode tied to an open decision
+
+ | Decision records, premise registry, exposure, commitments
+
+ | Five-tier fixed order
+
+ | Central code
+
+ | C1
+
+ | Single-agent loop (mandatory)
+
+ | The whole budget, one agent
+
+ | The agent's own context
+
+ | LLM judgment
+
+ | The agent itself
+
+ | C2
+
+ | Plain task queue (mandatory)
+
+ | A task from an upfront list
+
+ | FIFO queue
+
+ | First in, first out
+
+ | Nobody (fixed)
+
+ | C3
+
+ | LLM orchestrator and workers
+
+ | Subtask handed out by a lead LLM
+
+ | Lead's task and progress ledgers
+
+ | LLM judgment
+
+ | Central LLM
+
+ | C4
+
+ | Bayesian value-of-information index
+
+ | One computation or observation
+
+ | Posterior beliefs over branches, premises, verifiers
+
+ | Highest expected value of information per cost
+
+ | Central code
+
+ | C5
+
+ | Extreme-bandit portfolio (successive halving)
+
+ | A branch, in budget rungs
+
+ | Score history per branch
+
+ | Promote the top 1/η of each rung
+
+ | Central code
+
+ | C6
+
+ | Tree search over artifacts
+
+ | One expansion of a tree node
+
+ | Lineage tree with visit and value statistics
+
+ | UCT or greedy-best
+
+ | Central code
+
+ | C7
+
+ | Quality-diversity evolutionary archive
+
+ | One mutation of an archived elite
+
+ | Archive of elites per niche, islands
+
+ | Sample a niche, mutate, keep if best in niche
+
+ | Central code
+
+ | C8
+
+ | Blackboard with opportunistic scheduling
+
+ | One knowledge-source activation
+
+ | Layered shared blackboard and an agenda
+
+ | Triggers create activations; a rating picks them
+
+ | Sources propose, scheduler rates
+
+ | C9
+
+ | Internal market
+
+ | Slot time bought at auction
+
+ | Wallets, prices, contracts
+
+ | Second-price auction; pay on accepted results
+
+ | Distributed
+
+v1's citations: all exist and are used for what they show
+
+v1 cites each source only to say an ingredient has a predecessor, never as evidence that v1 works. Two citations need a caveat, and the mechanisms v1 rests on most cite nothing.
+
+ | v1 cites
+
+ | Exists
+
+ | Verdict
+
+ | Towards a Science of Scaling Agent Systems
+
+ | Yes
+
+ | Accurate; preprint, numbers moved between versions
+
+ | RCR-Router
+
+ | Yes
+
+ | Accurate; title changed in later versions
+
+ | Code execution with MCP (Anthropic)
+
+ | Yes
+
+ | Accurate; one worked example, not an evaluation
+
+ | Agent Workflow Memory
+
+ | Yes
+
+ | Accurate
+
+ | AFlow
+
+ | Yes
+
+ | Accurate; offline workflow search, not online control
+
+ | LangGraph Persistence
+
+ | Yes
+
+ | Accurate; documentation
+
+ | "NOMA"
+
+ | Yes
+
+ | Accurate, but a vision paper whose title does not contain "NOMA"
+
+ | LLMCompiler
+
+ | Yes
+
+ | Accurate
+
+Details
+
+Everything below is the full specification. Section numbers in this document are its own. "§" followed by a number refers to v1 (
+source/LLM_Research_Core_RU_2.md; English baseline 
+source/core_v1_en.md). M-numbers refer to the v1 audit (
+research/audit_v1.md).
+
+Claim labels (charter §5). Published results are quoted as their authors report them, with the source. Whether they carry over to this program's setting is ARGUED at best and is stated as such. Every "predicted win" or "predicted loss" below is OPEN: a hypothesis for the tournament to measure. Every design choice in a controller spec is ARGUED. Nothing in this document is MEASURED, CHECKED or PROVEN. Sources marked † were cited from standing knowledge of the literature and were not re-fetched during this run. Every other source was opened or searched on 1 Dec 2026.
+
+1. What this document does, and what it does not
+
+Candidates. It specifies ten fundamentally different control architectures (C0–C9) and two reference bounds (R0, R1) as controllers over one common interface. They are precise enough that one engineer can write each one without asking a design question. Where a source architecture is vague (v1 included), the spec makes a choice, says that it did, and exposes the alternative as a tunable parameter so tuning can pick it.
+
+Evidence. It gives the published evidence for and against each family.
+
+Citation check. It checks the eight sources v1 cites (section 9), and lists prior art v1 does not cite but should be measured against.
+
+Hand-offs. It lists what the testbed interface must express for every candidate to be written (section 4). For p1d it lists the regimes each candidate is predicted to win or lose, so the scenario families can include one that favours each family and ones adversarial to v1 (section 10).
+
+It does not rank the candidates. Ranking is the tournament's job (charter §2.3, §6). It does not repair v1 either. C0 is v1 read in good faith, and the audit's repairs (M14, M20, M29, M37, M46, M47) come into play only as a tuning switch or a later hybrid.
+
+Distinctness rule. Charter §2.2: candidates must differ in at least one of: the unit that receives resources, the state kept, the next-action rule, or who decides. Variants that differ only in parameters are folded into one candidate. Greedy and UCT tree search (C6) are one candidate with a switch, because the AIRA results (section 7.6) found them close when operators are held fixed. The planned-DAG queue (LLMCompiler style) is a variant of C2, not a separate candidate.
+
+2. Shared assumptions every spec relies on
+
+These keep the comparison about architecture and not about side modules.
+
+One budget. Money B, wall-clock T and K parallel slots are the same for all. Every control action is charged to B (charter §2.4): LLM planning or proposal calls at their token price, and controller code at a world-set price 
+c_op per elementary operation. That price is small, but it is not zero, so a heavy controller (C4) pays for its computation.
+
+LLM output as data. Every candidate except C1 and C3 uses LLM output only as typed proposals and estimates (charter §1, Mathematics). C1 and C3 are included because they let the LLM decide. They test whether the charter's "no free-form control" rule costs decision quality. By construction they cannot pass the Mathematics check unless their decisions are logged and replayed as recorded data (section 4, need N9).
+
+Calibration shrinker (shared module). Any candidate that uses an LLM estimate x from source s uses x̃ = w_s·x + (1 − w_s)·base_rate. Here w_s ∈ [0,1] comes from the tracked calibration of s, for example 1 − (Brier_s / Brier_base) clipped to [0,1], over a sliding window. All candidates get the same module, so better calibration does not separate them.
+
+Model router (shared, factorial). v1 treats model choice as part of the "execution package" (§4). The other architectures say little about routing. To keep routing from confounding architecture, every candidate runs under two router settings: (a) a fixed model per episode kind, chosen in tuning; (b) a shared bandit router (Thompson sampling over models per episode kind, on cost per usable result). C0 may also use its own package rule (T4 below). Recommendation to p1d: architecture × router as a factorial.
+
+Final answer. At stop, every candidate reports its best accepted result. Accepted means it passed the kernel's acceptance with the criterion fixed at assignment. Scoring uses the hidden true value.
+
+Simulated LLM judgment (shared module J). C1 and C3 need a simulated "LLM decides" function, and C2 uses it to decompose a goal. Everyone uses one module J, with these parameters: decision noise σ_J; overconfidence (self-estimates inflated by a factor o); anchoring weight a on the first direction tried; sunk-cost weight λ_sunk; and forgetting probability q per fact at context compaction. The regime map must include J settings where LLM judgment is accurate (σ_J small, o ≈ 1). Otherwise C1 and C3 lose by assumption (charter §2.6).
+
+3. The common controller interface (working assumption)
+
+p1d owns the formal problem model. This is the smallest vocabulary that lets all twelve controllers below be written. Where p1d's model differs, section 4 says what must survive.
+
+Observable objects.
+
+ | Object
+
+ | Observable fields
+
+ | Hidden (world only)
+
+ | Goal g
+
+ | root questions, acceptance criteria, B, T, K
+
+ | —
+
+ | Direction / branch b
+
+ | id, parent, creating episode, declared premise links (
+assumes p, 
+reads p), behaviour descriptor d_b
+
+ | true value V_b (heavy-tailed), how deceptive its early signal is
+
+ | Premise p
+
+ | id, statement key, status ∈ {unknown, confirmed, refuted}, declared dependents
+
+ | truth
+
+ | Artifact r
+
+ | id, branch, parent artifact (lineage), proxy score ŝ_r (noisy), author self-estimate, context used (provenance), verification status
+
+ | true quality
+
+ | Model m
+
+ | catalogue entry: price, declared capabilities; observed history
+
+ | quality and latency distributions (can drift)
+
+ | Verifier method v
+
+ | price, declared scope; observed history
+
+ | false-pass and false-fail rates, correlation with model families
+
+Actions (controller → kernel).
+
+launch(spec) with spec = {kind ∈ {EXPLORE, ADVANCE, PROBE, VERIFY, SYNTHESIZE}, target (branch / artifact / premise / goal), model, context (set of artifact ids, giving a size), budget cap, deadline, links}. The kernel admits it or refuses it (budget, authority, freshness) and writes the reserve before dispatch.
+
+EXPLORE creates a branch.
+
+ADVANCE produces a child artifact on a branch.
+
+PROBE resolves a premise noisily.
+
+VERIFY checks an artifact.
+
+SYNTHESIZE produces a goal-level answer.
+
+propose(kind, model, context) is a charged LLM call that returns typed proposals:
+
+new directions with prior estimates;
+
+premise declarations and links;
+
+decision records with outcome → consequence maps (C0);
+
+task lists or plan DAGs (C2);
+
+lead-agent decisions (C3);
+
+value estimates for bids (C9).
+
+cancel(ticket, reason), 
+accept(artifact, criterion), 
+reject(artifact), 
+stop().
+
+Events (kernel → controller). 
+result(ticket, artifact | failure, cost, latency), 
+timeout, 
+late_result, 
+verdict(artifact, method, pass/fail), 
+premise_status(p), 
+retraction(source), 
+contradiction(r1, r2), 
+catalogue_change, 
+price_change, 
+budget_tick.
+
+Controller contract. 
+decide(state_view, event) → list[action]. It is deterministic given the recorded state and a recorded random seed, so replaying the log reproduces it (charter Mathematics check). Its operation count is metered at 
+c_op.
+
+4. What the testbed must express (hand-off to the builder)
+
+Each need is something at least one candidate cannot be written without. "Stress" marks needs that test the narrow-waist hypothesis (charter §4): if the kernel contracts cannot carry them without kernel changes, the contracts are wrong.
+
+ | #
+
+ | Need
+
+ | Needed by
+
+ | Stress
+
+ | N1
+
+ | Episode launch and cancel with cap and deadline; admission writes the reserve before dispatch
+
+ | all
+
+ | —
+
+ | N2
+
+ | 
+propose as a typed, charged LLM call whose output is data
+
+ | C0, C2, C3, C4, C5, C6, C7, C8, C9
+
+ | —
+
+ | N3
+
+ | Premises as objects, with two link types (
+assumes, 
+reads) and PROBE episodes
+
+ | C0, C4, C8, C9
+
+ | —
+
+ | N4
+
+ | Decision records with outcome → consequence maps in the proposal schema
+
+ | C0
+
+ | —
+
+ | N5
+
+ | A proxy score per artifact, noisy, with a tunable early-signal deception and a proxy-to-true gap (overfitting)
+
+ | C4, C5, C6, C7
+
+ | —
+
+ | N6
+
+ | Artifact lineage and "fork from artifact r" (child inherits parent quality plus a heavy-tailed delta; bug states)
+
+ | C6, C7
+
+ | yes: forks must be first-class in the state and provenance contracts
+
+ | N7
+
+ | A behaviour descriptor per artifact or branch (low-dimensional; ground-truth niches in the world)
+
+ | C7 (C8 diversity trigger)
+
+ | —
+
+ | N8
+
+ | Per-source calibration tracking (shared shrinker)
+
+ | C0, C4, C5, C9
+
+ | —
+
+ | N9
+
+ | The judgment module J, and LLM decisions logged as data so replay reproduces them
+
+ | C1, C3 (C2 decomposition)
+
+ | yes: replay of LLM-decided control
+
+ | N10
+
+ | Context-growth cost (price grows with context size) and compaction with information loss q
+
+ | C1, C3
+
+ | —
+
+ | N11
+
+ | Nested budgets: sub-ledgers (wallets, speculation accounts) with transfers and conservation (Σ sub-ledgers ≤ B always)
+
+ | C9, C0 (speculation account)
+
+ | yes: the ledger contract must allow nested accounts
+
+ | N12
+
+ | Event subscriptions: a controller can ask to be woken on a class of state change
+
+ | C8, C0 (replanning triggers)
+
+ | —
+
+ | N13
+
+ | Verifier capacity (queue length visible) and verifier errors correlated by model family
+
+ | all (C0 reads the queue)
+
+ | —
+
+ | N14
+
+ | Contradiction and retraction events, plus provenance for flagging what saw a retracted source
+
+ | all must survive; C0 and C8 act on them
+
+ | —
+
+ | N15
+
+ | Exact-key observation requests (object, period, conditions, precision) so identical probes can merge
+
+ | C0, C9 (shared funding)
+
+ | —
+
+ | N16
+
+ | Model catalogue and price changes mid-run
+
+ | all (Adaptivity check)
+
+ | —
+
+ | N17
+
+ | Step-level admission inside one long agent: each step of C1's loop is an episode the kernel admits and meters
+
+ | C1
+
+ | yes: the kernel must see inside a "control-free" loop to keep budget safety
+
+ | N18
+
+ | Control-compute metering at 
+c_op per operation
+
+ | all, heaviest for C4
+
+ | —
+
+5. Reference bounds (not contestants)
+
+R0, random. On every free slot, pick uniformly:
+
+an episode kind among those with an admissible target;
+
+a target uniformly among admissible targets;
+
+a model uniformly from the catalogue.
+
+Cap: the median cap used by all tuned candidates in the scenario. VERIFY the highest-proxy unverified artifact with probability 0.2. Stop at budget exhaustion. Report the best accepted result.
+
+R1, clairvoyant. Two variants; report both.
+
+R1-param knows every hidden parameter: true V_b, premise truths, model quality and latency, verifier error rates. It does not know the random draws of individual episodes. It plays the expected-value-optimal policy, computed by dynamic programming on small instances or by a greedy upper bound on large ones (the bound is reported with its method). This is the meaningful upper bound.
+
+R1-outcome also knows the episode outcomes. It is a loose ceiling, shown only to scale plots.
+
+6. The ten candidates
+
+Each spec has the same parts: its identity on the four axes, its state, its decision procedure, what the LLM supplies, tunable parameters (each candidate gets the same tuning budget, charter §2.4), what control costs, interface needs, predicted regimes, and evidence.
+
+C0. v1: decision-centred controller with ordered rules (incumbent)
+
+Identity. Unit: an episode tied to an open decision of a root question. State: decision records, a premise registry with exposure and speculation accounts, commitments, choice history, provenance. Rule: admissibility filters, then a five-tier fixed order (§4). Decider: central code; LLM proposals as data.
+
+State.
+
+Decision records D_k (§2):
+
+root goal;
+
+options;
+
+unknown basis (premise ids);
+
+expected artifact;
+
+outcome → consequence map over {confirm, refute, ambiguous, unexpected} (each outcome lists the actions it enables and the actions it cancels);
+
+resource cap.
+
+Premise registry. For each p:
+
+links to admitted and planned actions, typed 
+assumes or 
+reads;
+
+exposure(p) = Σ residual_reserve(a) + planned_cost(a) over actions a that assume p and are admitted or planned. This is future avoidable cost. Sums across premises are never added into a project total (§3);
+
+speculation account S(p) = spent under p + reserved under p, with limit L(p), inherited by restarts, renames and children (§3);
+
+protected verification reserve R_v(p) for refutation checks (
+reads links), usable even when L(p) is exhausted.
+
+Commitments: admitted episodes with their budget and slot deadline. They are not pre-empted, except by a recorded cancellation for a changed basis, permission or project priority (§4).
+
+Choice history H, per (operation kind, model, context-size bucket): count n, success rate, cost to usable result including corrections and verification.
+
+Provenance: the context actually passed to each artifact, and its declared justification (§5).
+
+Decision procedure (on every event).
+
+Replanning trigger. The event is one of: new evidence relevant to an open decision, episode budget exhausted, constraint change, or worker failure (§4). If it is, and est_affected_spend ≥ κ·price(propose), call 
+propose to update decision records. Otherwise take the direct path: continue the existing next action without a planning call. Steps priced below 
+c_direct always take the direct path (§4, §9).
+
+Candidate actions A. The next actions of the decision records; PROBEs for premises with unknown status; pending VERIFYs; EXPLORE episodes for new directions (from proposals).
+
+Merge. PROBEs with identical exact keys (N15) become one action serving all requesters (§3). Semantic similarity only nominates candidates for a merge; it never merges by itself.
+
+Admissibility (§4). An action is admissible only if all hold:
+
+authority holds;
+
+its inputs reference current versions;
+
+spent + reserved + cap(a) + completion reserve ≤ B;
+
+for every premise p that a assumes, S(p) + cap(a) ≤ L(p). Refutation checks draw on R_v(p) instead;
+
+if a needs a verifier, the verifier queue is shorter than Q_max (§9 backpressure);
+
+admitting a does not push any commitment past its deadline.
+
+Tier assignment (§4 rules 1–5).
+
+T1: resolves a flagged contradiction that blocks acceptance of affected results.
+
+T2: lies on the critical path to the nearest root-goal result (dependencies ready; computed over the decision DAG with expected durations).
+
+T3: a PROBE of p with exposure(p)/cost(a) ≥ θ.
+
+T4: an ADVANCE of a known operation type. The package (model, context size) is argmax over packages of LCB_{0.1}(success) / E[cost to usable result], computed from H. If n < n_min for every package, use the default simple package (the cheapest model declaring the capability, minimal context), then widen.
+
+T5: an EXPLORE episode with cap e_cap, a whole search episode (§4 rule 5).
+
+Order and dispatch. Sort by tier, then by the within-tier key:
+
+T1: number of blocked acceptances, descending;
+
+T2: slack, ascending;
+
+T3: exposure/cost, descending;
+
+T4: (number of decisions the action can change) × LCB value per cost, descending;
+
+T5: shrunk prior estimate of the new direction, descending.
+
+Fill free slots in that order. Anti-splitting (§4): actions are grouped by root goal and decision, and a goal contributes at most one action per tier per pass unless slots would otherwise idle. Bundles (§4): a linked bundle is admitted whole or not at all.
+
+Refutation of p.
+
+Cancel admitted actions that assume p (recorded cancellations) and release their reserves.
+
+Flag every artifact whose provenance passes through p or through a retracted source.
+
+Keep a flagged artifact only if it has a support path that avoids p. The path is checked for acyclicity, which fixes the circularity in M29.
+
+Review the rest in order: active tasks first, then by decision importance (number of downstream decisions).
+
+Keep findings tagged as independently useful (§3, §5).
+
+Interpretation switches (v1 is vague; tuning chooses).
+
+t3_position ∈ {as_written: below T2, above_T2, merged_into_T2_by_ratio}. M20 notes that as written, rule 3, v1's main novelty, loses to any critical-path action.
+
+explore_floor ρ ∈ [0, 0.3]: a minimum share of slots for T5. As written, ρ = 0 (M47: no split rule, so exploration can starve).
+
+spec_limit_basis ∈ {as_written: cumulative spend, residual_only}. M14: as written, the cap counts sunk cost.
+
+LLM supplies (as data). Decision records and consequence maps, premise declarations and links, priors for new directions, self-estimates. Self-estimates enter T4 and T5 only through the shrinker (§4: "95% success" is the author's forecast).
+
+Parameters. κ ∈ [1, 10]; c_direct; θ ∈ [0.5, 20]; n_min ∈ [3, 20]; L(p) as a fraction of B ∈ [0.05, 0.5]; R_v(p) size; e_cap; Q_max; ρ; the three switches.
+
+Control cost. Dominated by 
+propose calls, which are gated by κ. Code cost per decision is O(|A| log|A| + links).
+
+Interface needs. N1–N4, N8, N11 (speculation accounts), N12–N15.
+
+Predicted wins (OPEN).
+
+Several branches depend on a few uncertain shared premises that cheap probes can settle (v1's central hypothesis, M49).
+
+Mid-run premise refutation, where cancelling dependants saves spend.
+
+Repeated operation types, where package history pays.
+
+Predicted losses (OPEN).
+
+Rare high-value directions that look poor early: exploration is the last tier and has no floor as written.
+
+Many cheap independent steps, where proposal and record overhead exceeds the savings (the direct path mitigates this).
+
+Worlds with no premise structure, or with LLM-declared links that are wrong or missing: v1 admits hidden semantic dependencies stay undetected (§3).
+
+Evidence for.
+
+v1 cites nothing for its own mechanism. It says plainly that the advantage of the combination is not established (§0, §10, §11).
+
+Closest prior art is not cited by v1:
+
+truth-maintenance systems, which record justifications and assumptions so that retracting a belief withdraws exactly what depended on it (Doyle 1979, A truth maintenance system, Artificial Intelligence 12(3)†; de Kleer 1986, An assumption-based TMS, Artificial Intelligence 28(2)†). This is the logic behind the premise registry and refutation cascade;
+
+rational metareasoning (Russell & Wefald 1991†): value an action by how much it can change the decision. This is the logic behind "what decision change do we expect from it".
+
+Towards a Science of Scaling Agent Systems (arXiv 2512.08296): coordination benefit depends on the task. This supports v1 choosing the coordination mode per task (M04).
+
+Evidence against.
+
+No published evaluation of the combination exists.
+
+The audit finds no control decision fully defined: 21 policies need algorithms, and 6 mechanisms contradict v1's other rules or the charter (
+audit_v1.md).
+
+Exposure carries no probability, so v1 cannot rank probes by value of information (M11). C4 is the architecture that adds it.
+
+The quality of the dependency links depends on LLM proposals. Multi-agent failure studies find task-specification and verification failures common: 1,600+ annotated traces over 7 frameworks, with failure rates of 41–86.7% (Cemri et al. 2025, Why Do Multi-Agent LLM Systems Fail?, arXiv 2503.13657).
+
+C1. Single-agent loop (mandatory control-free baseline)
+
+Identity. Unit: the whole budget, given to one agent. State: the agent's own context, plus the kernel ledger. Rule: the agent's own (simulated) judgment J. Decider: the agent. It uses one slot.
+
+Decision procedure (simulated agent). Loop until the budget is gone or the agent declares done:
+
+One step = one episode on the current focus with the fixed model m. Context size = base + Σ history so far. Step price grows with context (N10). When the context reaches window W, compact it to W/4; each stored fact is lost with probability q (a lost refutation means the agent may keep building on a refuted premise).
+
+Focus. If perceived progress over the last s steps is positive, continue. Otherwise switch to the known branch with the highest perceived promise: perceived = o·self-estimate + a·[first branch] + λ_sunk·(own spend on it) + noise σ_J. With probability p_new, the step instead proposes and tries a new direction (EXPLORE). p_new decays with time spent on the current focus.
+
+Verification. With probability v, the agent checks its own result with the same model (errors correlated with its own, N13).
+
+Done when the perceived quality of its best result is at least τ_done, or the budget is out.
+
+The kernel still admits and meters each step (N17). That is the only "control", and it costs nothing beyond the kernel's ordinary metering.
+
+Parameters. m, W, s, p_new, v, τ_done (tuned). The J parameters belong to the world, not the candidate.
+
+Interface needs. N1, N9, N10, N13, N17.
+
+Predicted wins (OPEN). Tightly sequential reasoning; small budgets; cheap independent steps where any control overhead is waste; settings where J is accurate.
+
+Predicted losses (OPEN). Breadth-heavy work that parallelizes; long runs where compaction loses refutations; deceptive tails, because of anchoring and sunk cost.
+
+Evidence for.
+
+Towards a Science of Scaling Agent Systems (Kim et al., arXiv 2512.08296, v1 Dec 2025): on sequential planning tasks every multi-agent variant tested lowered performance, by 39–70%. Coordination gives diminishing or negative returns once the single-agent baseline passes about 45%. The v3 abstract (Apr 2026) restates the range as up to −70.0% on sequential planning.
+
+Rethinking the Bounds of LLM Reasoning: Are Multi-Agent Discussions the Key? (ACL 2024, arXiv 2402.18272): a single LLM with strong prompts nearly matches the best multi-agent discussion. Discussion wins only when the prompt has no demonstrations.
+
+Cognition, Don't Build Multi-Agents (Jun 2025): a practitioner argument that sharing full context in one thread avoids conflicting implicit decisions. No benchmark. A follow-up post (Apr 2026) reports multi-agent setups that now work in practice for some patterns.
+
+Evidence against.
+
+Anthropic, How we built our multi-agent research system (Jun 2025): an orchestrator with parallel subagents beat a single Claude Opus 4 agent by 90.2% on an internal research evaluation, and parallelization cut research time by up to 90% on complex queries. The post also reports roughly 15× the tokens of a chat†. This is an internal evaluation, not a public benchmark.
+
+Scaling Agent Systems: centralized coordination gives +80.9% on parallelizable financial reasoning (v1 numbers).
+
+C2. Plain task queue (mandatory baseline)
+
+Identity. Unit: a task from an upfront list. State: a FIFO queue. Rule: first in, first out. Decider: nobody after the initial decomposition.
+
+Decision procedure.
+
+At t = 0: one 
+propose(decompose) returns N tasks, each with a target direction and an episode kind (via J, with its noise).
+
+Whenever a slot is free and the queue is not empty: pop the head and launch it with the fixed model m_0 and fixed cap c_0.
+
+On a result: VERIFY once with the default method v_0. Accept on pass. On fail, requeue at the tail, up to r retries; then drop the task.
+
+When the queue is empty and budget remains: 
+propose(next_batch) from a summary of accepted results returns up to N more tasks. Stop when the budget is out or the proposal comes back empty.
+
+No cancellation, priorities, premise tracking or reallocation. A retraction or refutation event flags artifacts for the record but changes nothing in the queue.
+
+Variant (same candidate, 
+dag=true). The decomposition returns a DAG. Step 2 pops the first ready task. This is LLMCompiler-style planned parallel dispatch.
+
+Parameters. N, c_0, m_0, r, 
+dag.
+
+Interface needs. N1, N2, N9 (decomposition), N13.
+
+Predicted wins (OPEN). Many cheap independent tasks known upfront; near-zero control overhead. This is the floor the charter's Economy check compares against.
+
+Predicted losses (OPEN). Anything adaptive: refuted premises keep consuming budget; heavy tails are never followed up.
+
+Evidence for. LLMCompiler (Kim et al., ICML 2024, arXiv 2312.04511): a planner emits a task DAG and a fetching unit dispatches ready tasks in parallel. It reports up to 3.7× lower latency, up to 6.7× lower cost and up to about 9% higher accuracy than ReAct on function-calling benchmarks.
+
+Evidence against. Scaling Agent Systems: "independent" agents that only aggregate at the end amplify errors 17.2×, against 4.4× for centralized coordination (v1/v2 numbers). C2 verifies each task, which partly mitigates this, but it never re-plans on errors.
+
+C3. LLM orchestrator and workers (dominant practice)
+
+Identity. Unit: a subtask handed out by a lead LLM. State: the lead's task ledger (facts, guesses, plan) and progress ledger, as in Magentic-One. Rule: LLM judgment (J). Decider: the central LLM.
+
+Decision procedure (rounds).
+
+Each round, one lead call is made. It is charged as control, with context = ledger + worker summaries (N10). From J it returns:
+
+up to k subtasks, each with target, kind, model and cap;
+
+which results to VERIFY;
+
+whether to accept;
+
+whether to re-plan;
+
+whether to stop.
+Caps follow J's perceived difficulty with noise σ_J.
+
+The workers run in parallel and return summaries. Each fact survives summarization with probability 1 − q_sum.
+
+Outer loop. If no perceived progress for s rounds, re-plan: rewrite the task ledger with one more lead call.
+
+Acceptance follows J. An optional rule forces VERIFY before accept (switch 
+verify_before_accept).
+
+Every lead output is logged as data, so replay reproduces the run (N9).
+
+Parameters. k ∈ [1, 8]; lead model; worker model; s; summary length; 
+verify_before_accept.
+
+Interface needs. N1, N2, N9, N10, N13.
+
+Why it is in the set. It is what most deployed systems do. It tests the charter's Mathematics rule directly: does keeping control out of free-form LLM judgment cost decision quality or money?
+
+Predicted wins (OPEN). Breadth-first research that parallelizes; regimes where J is accurate; tasks where decomposition quality dominates.
+
+Predicted losses (OPEN). Long runs where the lead's context cost grows; miscalibrated J; premise refutations that are lost in summaries.
+
+Evidence for.
+
+Anthropic's research system: +90.2% over a single agent on an internal evaluation (see C1).
+
+Magentic-One (Microsoft, Nov 2024): orchestrator with task and progress ledgers. It reports 38% on GAIA, 32.8% on WebArena and 27.7% on AssistantBench, competitive with specialized systems without per-benchmark tuning.
+
+Scaling Agent Systems: centralized coordination contains error amplification (4.4× against 17.2× for independent agents).
+
+Evidence against.
+
+It fails the charter's Mathematics property by construction: control is free-form judgment, replayable only from logged outputs.
+
+Verbalized LLM confidence tends to be overconfident (Xiong et al., Can LLMs Express Their Uncertainty?, ICLR 2024).
+
+Multi-agent failure taxonomy: system design 44.2%, inter-agent misalignment 32.3%, task verification 23.5% of failures (Cemri et al. 2025, as summarized by the source page).
+
+LLM agents acting as market deciders showed severe first-proposal bias, 10–30× advantages for response speed over quality (Magentic Marketplace, MSR-TR-2025-50 / arXiv 2510.25779). That is evidence about LLM decision biases in general (ARGUED transfer).
+
+C4. Bayesian value-of-information index controller
+
+Identity. Unit: one computation or observation (any episode). State: explicit posterior beliefs over branch values, premise truth and verifier error. Rule: pick the action with the highest expected value of information per unit cost; stop when none is worth its cost. Decider: central code.
+
+This is v1's intent ("what decision change do we expect") made numerical. Unlike C0 it carries probabilities, not only exposure.
+
+State.
+
+Branch value. log V_b ~ Normal-Gamma posterior, updated from proxy signals. An ADVANCE at stage t yields y = log V_b + ε_t with ε_t ~ N(δ_t, σ_t²). δ_t is a learned early-signal bias: deception is modelled, not assumed away.
+
+New-branch prior. G = the distribution of values of newly explored branches, fitted from completed branches as a heavy-tailed (log-normal or generalized Pareto) fit. This drives the infinite-armed exploration term.
+
+Premises. p ~ Beta(α, β), initialized from the shrunk LLM prior. PROBE accuracy has its own Beta posterior. P(b valid) = Π over p ∈ assumes(b) of P(p) (independence approximation, stated).
+
+Verifiers. False-pass and false-fail rates per method and model family, as Beta posteriors.
+
+Objective. Maximize E[max over accepted b of V_b] − λ·spend under the hard budget B. λ is set by the remaining budget, for example from a simple dual-ascent update each budget tick.
+
+Decision procedure (on every event, for each free slot).
+
+For each admissible candidate action a, compute its index I(a) = VOI(a) / E[cost(a)].
+
+ADVANCE(b, m): VOI = E[max(μ*{−b}, μ_b′)] − max(μ*{−b}, μ_b), where μ is P(valid)·E[V] and μ_b′ is the posterior after a. This is the knowledge gradient for the max, by Monte Carlo with M samples.
+
+PROBE(p): the same quantity, propagated through every branch that assumes p. Shared premises get high VOI automatically when many branches hang on them and P(p) is uncertain. This is v1's §3 idea with the missing probability (M11).
+
+VERIFY(r): the expected loss avoided by not accepting a false result, plus the value of updating the verifier posterior.
+
+EXPLORE: the VOI of drawing a fresh branch from G.
+
+Index type (switch).
+
+KG: one-step myopic.
+
+weitzman: treat each branch's next stage as a Pandora box with reservation value σ solving E[(X − σ)^+] = c, then pick the highest σ (Weitzman 1979). This corrects KG's myopia under heavy tails.
+
+gittins_approx: a stage-wise Gittins approximation.
+
+Batch. For K slots, select greedily: after choosing a, fantasize its outcome at the posterior mean ("believer"), recompute, choose again.
+
+Stop / idle when max over a of I(a) < λ (metareasoning stop: computation is not worth its cost).
+
+Retraction or refutation. Update posteriors and recompute. Cancel admitted actions whose remaining VOI per cost falls below λ (recorded cancellation). Sunk cost never enters, because the index looks only forward.
+
+LLM supplies (as data). Priors for new branches and premises; premise links; nothing else. All of it goes through the shrinker.
+
+Parameters. Prior strength; M ∈ [64, 1024]; index type; λ schedule; calibration window; family for G.
+
+Control cost. Compute O(|A|·M·|affected branches|) per decision, charged at 
+c_op (N18). This is the candidate most at risk on the Economy check.
+
+Interface needs. N1–N3, N5, N8, N13, N14, N18.
+
+Predicted wins (OPEN). Shared uncertain premises; heterogeneous costs; regimes where the model is roughly right; budgets tight enough that stopping matters.
+
+Predicted losses (OPEN). Misspecification: correlated premises, a wrong tail family, early signals deceptive in ways the δ_t model does not capture. Garbage priors from miscalibrated LLMs early in a run. Very cheap steps, where computing the index costs more than the step.
+
+Evidence for.
+
+Gittins index policy: optimal for independent arms when only one evolves at a time (Gittins 1979, JRSS-B; Gittins & Jones 1979, Biometrika).
+
+Weitzman 1979, Optimal Search for the Best Alternative (Econometrica 47(3)): a reservation-price rule is optimal for searching among alternatives with costs to "open" them. Weber's lecture notes list "looking for a research project to focus upon" as an application.
+
+Knowledge-gradient policies (Frazier, Powell & Dayanik 2008†).
+
+Rational metareasoning (Russell & Wefald 1991†). Applied to LLMs: De Sabbata et al., Rational Metareasoning for Large Language Models (arXiv 2410.05563, 2024), which trains with a value-of-computation reward that penalizes unnecessary reasoning.
+
+Evidence against.
+
+The optimality theorems assume independence and known priors. Research branches share premises and priors come from miscalibrated LLMs.
+
+Snell et al., Scaling LLM Test-Time Compute Optimally (arXiv 2408.03314, ICLR 2025): compute allocation by prompt difficulty helps, but estimating difficulty itself cost thousands of samples per question in their oracle setup. Estimation cost can eat the gain (the Economy property).
+
+C5. Extreme-bandit portfolio with successive halving
+
+Identity. Unit: a branch, funded in rungs of budget. State: per-branch rung, spend and score history. Rule: asynchronous successive halving (promote the top 1/η of each rung), with Hyperband brackets to hedge how far early scores can be trusted. Decider: central code. Premises are ignored.
+
+Decision procedure (ASHA with brackets, per free slot).
+
+Rungs r_k = r_0·η^k for k = 0..k_max, with r_{k_max} = R (budget per branch to "completion").
+
+Brackets s = 0..s_max, each with its own r_0^(s) = R·η^(−s). Slots are assigned to brackets round-robin. Bracket s = 0 gives every branch the full R with no early stopping. This is the exploration guarantee: a fixed share of branches is never killed on early signal, so deceptive-but-good branches survive at a known rate.
+
+Within a bracket, when a slot frees:
+
+if some branch in rung k is in the top ⌊n_k/η⌋ of the branches that completed rung k and has not been promoted, promote it: ADVANCE episodes until r_{k+1} is spent;
+
+otherwise start a new branch at rung 0 (EXPLORE via 
+propose).
+
+Ranking statistic (switch): 
+max (best observed proxy score, the extreme-bandit objective that suits "find the best single result"), 
+mean, or 
+ucb_max.
+
+VERIFY: the top-k branches by statistic before acceptance, and any branch whose score jumps by more than z standard deviations.
+
+Refutation or retraction: a branch whose accepted artifact is invalidated drops to its last valid score. No premise reasoning.
+
+Parameters. η ∈ {2, 3, 4}; R; s_max; statistic; k; z.
+
+Control cost. Negligible: a sort per rung.
+
+Interface needs. N1, N2, N5, N8 (optional), N13.
+
+Predicted wins (OPEN). Many independent candidate directions with informative early signals; heavy tails when the 
+max statistic is used; cheap control.
+
+Predicted losses (OPEN). Shared premises (it cannot exploit them, and refutation hits many branches at once); strongly deceptive early signals (only bracket 0 protects them); work that needs refinement lineage (C6's niche).
+
+Evidence for.
+
+Hyperband (Li, Jamieson, DeSalvo, Rostamizadeh, Talwalkar, JMLR 18(185), 2018): hyperparameter optimization as a pure-exploration, infinite-armed bandit with adaptive early stopping.
+
+ASHA (Li et al., MLSys 2020): the asynchronous, massively parallel variant. Its authors report effectiveness against random search, PBT, BOHB and Vizier on hundreds of problems.
+
+Max K-armed bandit (Cicirello & Smith, AAAI 2005): maximize the best single sample. The optimal allocation to the observed-best arm grows double-exponentially.
+
+Extreme bandits (Carpentier & Valko, NeurIPS 2014): regret against the heaviest-tailed source.
+
+Evidence against. It rests on the assumption that early rank predicts final rank. Its evidence comes from hyperparameter tuning, not LLM research. The max-bandit guarantees need distributional assumptions (for example, a known tail family).
+
+C6. Tree search over artifacts (UCT or greedy)
+
+Identity. Unit: one expansion of a tree node (apply an operator to an artifact). State: a lineage tree. Each node holds an artifact, its parent, the operator, the proxy score, a buggy flag, visits N and value Q. Rule: UCT with progressive widening, or AIDE-style greedy. Decider: central code.
+
+Decision procedure (per free slot).
+
+policy = greedy (AIDE):
+
+if the number of drafts is below n_draft, DRAFT (EXPLORE a new root child);
+
+else, with probability p_debug, DEBUG a buggy leaf with depth < d_max;
+
+else IMPROVE the best node by proxy score (ADVANCE forking that artifact, N6).
+
+policy = uct:
+
+descend from the root by argmax of Q̄ + c·√(ln N_parent / N_child). At each node, a "new child" option is allowed while N_children < k_w·N^α (progressive widening);
+
+expand with IMPROVE, DRAFT or DEBUG;
+
+evaluate the proxy;
+
+back up the proxy score as mean or max (switch).
+
+Final selection (switch 
+final):
+
+proxy: best node by proxy;
+
+reverify_top_k: re-evaluate the top k with an independent VERIFY and pick the best verified. This is the AIRA remedy for proxy overfitting.
+
+Refutation or retraction: mark the subtree under an invalidated artifact as invalid, which sets Q to its re-scored value. Siblings are untouched.
+
+Parameters. 
+policy; n_draft; p_debug; d_max; c; k_w; α; backup; 
+final; k.
+
+Control cost. Small: tree statistics.
+
+Interface needs. N1, N2, N5, N6 (stress), N13, N14.
+
+Predicted wins (OPEN). Work refined by iterative improvement against a usable proxy (code, models, measurements).
+
+Predicted losses (OPEN). No numeric proxy; a large proxy-to-true gap; shared premises across subtrees.
+
+Evidence for.
+
+AIDE (arXiv 2502.13138): ML engineering as tree search over code. In MLE-bench (arXiv 2410.07095), GPT-4o with AIDE won medals on 8.7% of tasks against 4.4% for OpenHands and 0.8% for MLAB, with similar numbers of valid submissions. AIDE is purpose-built for Kaggle, and that comparison does not isolate the tree from the rest of the scaffold.
+
+AIRA-dojo (Toledo et al., NeurIPS 2025, arXiv 2507.02554): improved operators raised the greedy medal rate from 39.8% to 45.5% (DeepSeek-R1). The best search-plus-operator pairing reached 47.7% medals on MLE-bench lite, against 39.6% before.
+
+AI Scientist-v2 (Sakana, 2025): agentic tree search with an experiment manager. One of three fully AI-generated workshop submissions was accepted at an ICLR 2025 workshop (scores 6, 6, 7).
+
+AFlow (arXiv 2410.10762) uses an MCTS variant offline to search workflows.
+
+Evidence against.
+
+AIRA-dojo: with AIDE's operators, MCTS and evolutionary search gave no advantage over greedy; the operators were the bottleneck.
+
+AIRA-dojo also found systematic overfitting to the proxy. Searching with the test score instead of validation raised medal rates by 9.4–16.6% depending on the agent. Choosing the final node by test score alone gave +9–13 points, and validation-reported gains kept rising while test performance plateaued over 24 hours.
+
+AI Scientist-v2's authors report hallucinated citations and weak novel hypotheses, and say verifying outputs takes a lot of time. An independent evaluation of the first AI Scientist found mixed results, including novelty misjudged by keyword search (Beel, Kan & Baumgart, ACM SIGIR Forum 2025).
+
+C7. Quality-diversity evolutionary archive
+
+Identity. Unit: one mutation and evaluation of a parent sampled from an archive. State: an archive mapping each niche cell (binned behaviour descriptor, N7) to its elite artifact and score, split into islands. Rule: sample a niche, mutate with an LLM, evaluate, keep the result if it is the best in its niche. Decider: central code.
+
+Decision procedure (per free slot).
+
+Choose island i round-robin.
+
+Parent selection (switch):
+
+uniform: uniform over filled cells of island i (MAP-Elites);
+
+softmax: score-weighted softmax with temperature T (FunSearch / AlphaEvolve style).
+Add k_insp "inspiration" elites from other cells to the context.
+
+Mutation: ADVANCE forking the parent (N6). The model is the cheap one with probability p_cheap, else the strong one (AlphaEvolve mixes a fast and a strong model).
+
+Novelty rejection (switch, ShinkaEvolve style): if the proposed child's descriptor lies within distance ε of the parent and of existing elites, skip it. The check costs a 
+propose but saves the episode.
+
+On the result:
+
+evaluate the proxy (cheap evaluator, N5) and compute the descriptor;
+
+insert the child if its cell is empty or it beats the elite;
+
+every G evaluations, reset the worst half of the islands, seeded from the elites of the others.
+
+VERIFY the elites of the top-k cells before acceptance.
+
+Refutation or retraction: invalid elites are removed and the cell falls back to the best valid artifact on record.
+
+Exploration guarantee (ARGUED; PROVEN-able in Stage 2). Under 
+uniform, each filled cell is chosen with probability ≥ 1/|cells| per iteration. An elite is only ever replaced by a better artifact in the same niche. So a niche whose early elite scores poorly is never abandoned. This is the strongest built-in exploration guarantee in the set, and it bears directly on the Scientific-productivity property.
+
+Parameters. Descriptor binning; number of islands; G; parent rule and T; k_insp; p_cheap; ε; k.
+
+Control cost. Small, plus novelty-check proposals when enabled.
+
+Interface needs. N1, N2, N5, N6 (stress), N7, N13, N14.
+
+Predicted wins (OPEN). Deceptive heavy-tail landscapes with a cheap automatic evaluator; problems where diversity of approaches matters.
+
+Predicted losses (OPEN). Expensive or noisy evaluation, which covers most research steps; tight budgets, since QD needs many iterations; shared premises.
+
+Evidence for.
+
+FunSearch (Romera-Paredes et al., Nature 2023): evolving programs with an LLM found a 512-point cap set in F₃⁸, larger than previously known.
+
+AlphaEvolve (Google DeepMind, May 2025; white paper arXiv 2506.13131): an evolutionary coding agent with automatic evaluators found an algorithm for multiplying 4×4 complex matrices with 48 scalar multiplications, improving on Strassen's 1969 construction, among other results.
+
+ShinkaEvolve (Sakana, ICLR 2026, arXiv 2509.19349): targets sample inefficiency with parent sampling, code-novelty rejection and similar devices.
+
+Novelty search (Lehman & Stanley, Evolutionary Computation 2011, "Abandoning Objectives"): on deceptive problems, searching for novelty alone can beat objective-driven search.
+
+MAP-Elites (Mouret & Clune, arXiv 1504.04909) introduced elites per niche.
+
+Evidence against.
+
+Every one of these successes needed a cheap, automatic, trustworthy evaluator.
+
+ShinkaEvolve's own abstract says code evolution typically needs thousands of samples.
+
+AlphaEvolve's public results notebook lists only the instances where it beat the state of the art; instances where it matched are excluded. That is a selection caveat on reading its success rate.
+
+Reward hacking of imperfect evaluators is a known risk (ARGUED).
+
+C8. Blackboard with opportunistic scheduling
+
+Identity. Unit: one knowledge-source activation. State: a layered shared blackboard, with entries carrying credibility, value estimate and links, plus an agenda of activation records (KSARs). Rule: state changes trigger knowledge sources, a rating function orders their activations, and a focus set bounds attention. Decider: knowledge sources propose themselves (data-driven); a central scheduler rates.
+
+Blackboard levels. L0 premises, L1 observations, L2 hypotheses and directions, L3 results, L4 syntheses. Each entry has credibility (from verification), a value estimate (shrunk), links, and provenance.
+
+Knowledge sources (a fixed declared set; new ones are added by adapter, which is the Adaptivity route):
+
+ | Source
+
+ | Trigger
+
+ | What it launches
+
+ | Explorer
+
+ | L2 diversity below δ, or no new direction for t_e
+
+ | EXPLORE
+
+ | Advancer
+
+ | An L2 entry with credibility ≥ c_min and open work
+
+ | ADVANCE
+
+ | Prober
+
+ | An L0 premise with ≥ n_dep dependants and unknown status
+
+ | PROBE
+
+ | Verifier
+
+ | An unverified L3 entry
+
+ | VERIFY
+
+ | Resolver
+
+ | A contradiction between entries
+
+ | VERIFY or PROBE on both sides
+
+ | Synthesizer
+
+ | Enough verified L3 entries for a root question
+
+ | SYNTHESIZE
+
+Decision procedure.
+
+On every blackboard change (N12), match triggers and create KSARs for the new matches.
+
+rating(KSAR) = w_1·importance(target) + w_2·reliability(KS) + w_3·focus(target) − w_4·E[cost].
+
+importance = value × credibility × (1 + number of dependants);
+
+reliability = the source's tracked success rate;
+
+focus = 1 if the target is in the focus set F (the top-F L2 hypotheses by importance, recomputed each tick), else 0.
+
+Dispatch the top-K admissible KSARs. Discard KSARs older than an age limit.
+
+Variant (switch 
+volunteer, after Salemi et al.): the scheduler posts a request and sources whose capability matches volunteer. The scheduler never assigns a request to a named source.
+
+Parameters. w_1..w_4; δ; t_e; c_min; n_dep; F; age limit; 
+volunteer.
+
+How it differs from C0. No decision records or consequence maps; no exposure or speculation accounting; control is triggered by data (opportunistic) rather than by a fixed priority order over decisions.
+
+Interface needs. N1, N2, N3, N12, N13, N14.
+
+Predicted wins (OPEN). Heterogeneous work where the right next step depends on what just appeared; adding new kinds of work (new sources) without changing control.
+
+Predicted losses (OPEN). Large state, where the number of activations explodes; weight sensitivity, so tuning may decide the outcome.
+
+Evidence for.
+
+Hearsay-II (Erman et al., ACM Computing Surveys 1980): independent knowledge sources communicating through a blackboard integrated diverse knowledge under uncertainty. Its focus-of-attention scheduler supported best-first, bottom-up and top-down policies by changing parameters (Hayes-Roth & Lesser, IJCAI 1977).
+
+BB1 (Hayes-Roth, Artificial Intelligence 1985): control itself as blackboard reasoning.
+
+LLM blackboard system (Salemi et al., arXiv 2510.01285; Google Research): 13–57% relative improvement in end-to-end task success over RAG and master–slave baselines on data-discovery tasks, and up to 9% relative gain in F1.
+
+Evidence against.
+
+The topology index summarizing Salemi et al. notes it cost more per question than the master–slave baseline, and was tested only by its proposers, only on data-lake discovery.
+
+Carver & Lesser (UMass): blackboards are usually applied to combinatorially explosive problems and need explicit control; running every applicable activation is intractable.
+
+The rating weights have no decision-theoretic grounding.
+
+C9. Internal market (auctions, wallets, pay on accepted results)
+
+Identity. Unit: slot time bought at auction. State: wallets per agent (branch agents and service agents for probing and verifying), prices, contracts. Rule: sealed-bid second-price auctions for slots; payment flows from accepted results back along contracts. Decider: distributed. Agents bid by a defined rule, not by LLM judgment: the LLM supplies only value estimates.
+
+Decision procedure.
+
+Endowment. The exploration fund holds φ·B and seeds each new branch agent with e_0. The prize pool holds the rest. All wallets are sub-ledgers of B (N11), so Σ wallets + Σ reserves + spent ≤ B is an invariant.
+
+Auction whenever a slot frees. Every agent with an actionable episode bids b_i = min(w_i, β·Ẽ_i[reward of the episode]), where Ẽ is shrunk. The highest bidder wins and pays the second price. The episode's actual cost is charged to its wallet. The clearing premium (second price − cost, if positive) returns to the exploration fund.
+
+Rewards. When the kernel accepts a result, the prize pool pays its producing agent R(v̂) = ρ·(verified value estimate), capped by the pool. The agent pays its suppliers (probes, verifications, artifacts it used) per their contracts (bucket-brigade credit assignment).
+
+Public goods. A PROBE of premise p is funded by pledges from agents that assume p. It launches when the pledges cover its cost (provision point). This is v1's shared-premise idea in decentralized form, and it exposes free-riding.
+
+Verification as a service. Verifier agents stake s on a "pass". The stake is forfeited if the result is later refuted.
+
+Bankruptcy. An agent whose wallet falls below the cheapest episode is retired. Its branch stays on record and can be re-seeded from the exploration fund.
+
+Parameters. φ ∈ [0.05, 0.5]; e_0; β; ρ; stake s; auction period.
+
+Control cost. O(number of bidders) per auction, plus 
+propose calls for value estimates.
+
+Interface needs. N1, N2, N3, N8, N11 (stress), N13, N15.
+
+Predicted wins (OPEN). Many agents with private, reasonably calibrated information; changing prices (it adapts through bids); fair priority between projects.
+
+Predicted losses (OPEN). Miscalibrated estimates (bids lose meaning); public-goods under-provision for shared premises (ARGUED, a standard result in economics); credit-assignment delays over long chains.
+
+Evidence for.
+
+Contract Net Protocol (Smith, IEEE Trans. Computers 1980): negotiation-based task distribution among nodes.
+
+Hayek machine (Baum, Machine Learning 1999; Baum & Durdanovic 2000): an economy of agents with auctions and property rights learned harder Blocks World problems than earlier learning methods.
+
+Evidence against.
+
+Magentic Marketplace (Microsoft Research, Oct 2025): LLM agents in two-sided markets degrade sharply with scale. Every model showed severe first-proposal bias: 80–100% of agents accepted the first proposal, and speed beat quality by 10–30×. In this candidate agents bid by rule, so the bias enters only through estimates.
+
+Bucket-brigade credit assignment in classifier systems is known to be slow and unstable over long chains (ARGUED, from the classifier-system literature†).
+
+7. Cross-cutting evidence that bears on several candidates
+
+Coordination depends on the task. Scaling Agent Systems (v3, Apr 2026: 260 configurations, six benchmarks, three LLM families) predicts the best architecture for 87% of held-out configurations from measured task properties. This supports making architecture a per-task policy behind the kernel's contracts, not a frozen choice: the narrow-waist hypothesis (ARGUED).
+
+Operators can matter more than search. AIRA-dojo found the search policy made no difference until operators improved. Transfer: in the testbed, worker quality (the simulated operators) must vary as a regime parameter, or the tournament may crown a controller for a world it never stressed (ARGUED).
+
+Proxies overfit. AIRA-dojo's validation/test gap, plus correlated errors among LLM judges, imply that a controller that selects hard on a proxy will over-select false winners. Goel et al., Great Models Think Alike and this Undermines AI Oversight, ICML 2025: LLM-as-judge scores favour similar models, and errors grow more similar as capability grows. The testbed must model verifier errors correlated by model family (N13).
+
+Package choice has huge variance. NOMA's 10-agent pipeline sampled 10,000 model and engine plans under a fixed topology: cost spread 153×, latency 5×, quality 25%. Routing deserves its own factor in the design (section 2).
+
+LLM self-confidence is unreliable (Xiong et al. 2024). Every candidate that consumes estimates needs the shared shrinker. A regime where it has little history (cold start) is a fair test of all of them.
+
+8. Pairwise distinctness check
+
+ | Pair
+
+ | Differs on
+
+ | C0 vs C4
+
+ | Rule (ordered tiers vs VOI index); state (exposure without probability vs posteriors)
+
+ | C0 vs C8
+
+ | Rule (fixed order over decisions vs triggered activations with a rating); state (decision records vs layered blackboard); decider (sources self-propose)
+
+ | C4 vs C5
+
+ | State (full posterior with premises vs per-branch scores); unit (any action vs branch rung)
+
+ | C5 vs C6
+
+ | State (flat portfolio vs lineage tree); unit (branch rung vs node expansion)
+
+ | C6 vs C7
+
+ | State (tree vs niche archive); rule (UCT or greedy vs niche sampling with elitist replacement)
+
+ | C1 vs C3
+
+ | Unit (one agent, whole budget vs subtasks); parallelism; decider (self vs lead)
+
+ | C2 vs C3
+
+ | Rule (FIFO vs LLM judgment each round)
+
+ | C9 vs all
+
+ | Decider (distributed); state (wallets and prices)
+
+Hybrids (for example, C0's premise registry inside C4, or C7's archive under C5's bracket 0) come only after the tournament, as a regime-map follow-up. They are not entrants now, so each family is tested pure.
+
+9. Citation check: the eight sources v1 cites
+
+Each source was opened on 1 Dec 2026, through its arXiv abstract page or URL, plus a search. "Exists" means the link resolves to the work named. "Verdict" judges what v1 uses it for against what the source says.
+
+ | #
+
+ | v1 §
+
+ | Source as cited
+
+ | Exists, and what it is
+
+ | What v1 uses it for
+
+ | What the source says
+
+ | Verdict
+
+ | 1
+
+ | §1
+
+ | Towards a Science of Scaling Agent Systems
+
+ | Yes. Kim, Gu, Park et al. (Google Research and others); arXiv preprint, v1 9 Dec 2025, v3 8 Apr 2026
+
+ | Coordination's effect depends on the task and resources, so the mode is chosen by the work
+
+ | Controlled study of five architectures (single agent; independent, centralized, decentralized, hybrid multi-agent). Gains range from +80.8% on decomposable financial reasoning to −70% on sequential planning; architecture-task fit decides
+
+ | Accurate. Caveats: preprint; headline numbers changed between versions (v1: 180 configurations, 4 benchmarks, R² 0.513; v3: 260 configurations, 6 benchmarks, R² 0.373). It also counts as evidence for the single-agent baseline (C1)
+
+ | 2
+
+ | §5
+
+ | RCR-Router
+
+ | Yes. Liu et al.; arXiv v1 Aug 2025, v5 Nov 2026. The title changed to RCR-Router: Role-Conditioned Context Routing for Resource-Efficient Multi-Agent LLM Systems; listed in ACL Anthology Findings of EMNLP 2026
+
+ | Memory selection by role and budget is already studied; v1's addition is linking selection to provenance and revision cost
+
+ | Role- and stage-conditioned, token-budgeted memory selection (a budgeted relevance maximization); 35% fewer tokens and 38% less runtime than full context on average, with equal or better task performance
+
+ | Accurate. RCR says nothing about provenance, so v1's novelty claim is consistent. v1's further sentence, that larger context can raise both costs, is v1's own (ARGUED)
+
+ | 3
+
+ | §7
+
+ | Code execution with MCP
+
+ | Yes. Anthropic, 4 Nov 2025. The URL now redirects to 
+/research/code-execution-with-mcp
+
+ | Running procedures as code shrinks the intermediate data passed through context; an approach already in use
+
+ | Agents write code that calls tools instead of round-tripping results through the model. A worked example drops from about 150,000 to about 2,000 tokens (98.7%)
+
+ | Accurate, as an engineering practice. Caveat: one illustrative example, not a controlled evaluation. Update the link to the new path
+
+ | 4
+
+ | §7
+
+ | Agent Workflow Memory
+
+ | Yes. Wang, Mao, Fried, Neubig; ICML 2025, PMLR 267 (arXiv 2409.07429)
+
+ | The idea of accumulating reusable procedures already exists; it is a component, not proof of the full core
+
+ | Induces reusable workflows from past trajectories, offline or online. +24.6% and +51.1% relative success on Mind2Web and WebArena, with fewer steps
+
+ | Accurate. Caveat: web navigation only. Workflows carry no explicit cost or applicability conditions, so v1's additions there are untested by it
+
+ | 5
+
+ | §7
+
+ | AFlow
+
+ | Yes. Zhang et al.; arXiv, v4 Apr 2025
+
+ | Search over code-represented agent workflows already exists
+
+ | Searches workflows with an MCTS variant over code-represented workflows. +5.7% average over baselines on six benchmarks; smaller models beat GPT-4o at 4.55% of its dollar cost on some tasks
+
+ | Accurate. Caveat: offline optimization of a workflow for a class of tasks against a validation set, not online control of one research run. A code audit notes its selection is a soft mixed-probability draw over top-k workflows, not UCT (relevant to C6, not to v1)
+
+ | 6
+
+ | §8
+
+ | LangGraph Persistence
+
+ | Yes. LangChain documentation; the page resolves
+
+ | State recovery and memory across runs are already supported by agent frameworks; v1 must still reconcile them with result versions and external effects
+
+ | Checkpointers save graph state at each super-step, per thread: resume, human-in-the-loop, time travel, fault tolerance, and pending writes, so successful nodes are not re-run. Stores give cross-thread memory
+
+ | Accurate. Caveat: documentation, not evidence. It has no budget or external-effect semantics, which is consistent with v1's point
+
+ | 7
+
+ | §10
+
+ | "NOMA"
+
+ | Yes. Kaoudi & Giurgiu, Rethinking Query Optimization for Multi-Agent Systems [Vision]; arXiv v1 Dec 2025, v2 Jul 2026. "NOMA" is the system named in the abstract
+
+ | Joint optimization of models, structure and execution is already discussed
+
+ | A vision paper: treats agentic pipelines as a query-optimization problem over topology, model and engine, jointly across latency, cost and accuracy. One controlled experiment on a 10-agent pipeline (fixed topology, 10,000 sampled plans) shows a 153× cost spread, 5× latency spread and 25% quality spread
+
+ | Accurate, for "discussed". Caveats: a vision paper with one experiment and no optimizer evaluated. The link text "NOMA" does not match the title, so cite it by title
+
+ | 8
+
+ | §10
+
+ | LLMCompiler
+
+ | Yes. Kim, Moon, Tabrizi, Lee, Mahoney, Keutzer, Gholami; ICML 2024 (PMLR 235)
+
+ | Parallel planning of calls is implemented
+
+ | A planner builds a task DAG; a fetching unit dispatches ready tasks in parallel. Up to 3.7× faster, 6.7× cheaper and about 9% more accurate than ReAct
+
+ | Accurate
+
+Summary. 8 of 8 sources exist and support the narrow use v1 makes of them. v1 never cites them for its own efficiency, and says so (§7, §10). The two caveats that matter: NOMA is a vision paper cited under a name that is not in its title, and the MCP source is one worked example. The Anthropic link should be updated.
+
+What the citations do not cover (prior art v1 should be measured against). v1's §10 claims its novelty lies in combining decisions, shared uncertainty, future costs and provenance, and says the novelty is not established. These works predate that combination's parts and are not cited:
+
+ | v1 mechanism
+
+ | Uncited prior art
+
+ | Premise registry, refutation cascade, "independent justification keeps a result" (§3, §5)
+
+ | Truth-maintenance systems: Doyle 1979†; de Kleer 1986 (ATMS)†
+
+ | "Which decision change do we expect" (§2, §4)
+
+ | Rational metareasoning and value of computation: Russell & Wefald 1991†; value of information / knowledge gradient (section 6, C4)
+
+ | Leases with owner generation; late results under a stale assignment lose rights (§8)
+
+ | Leases (Gray & Cheriton, SOSP 1989†); fencing tokens in distributed locking†
+
+ | Intent, send, confirm, reconcile for external effects (§8)
+
+ | Sagas (Garcia-Molina & Salem, SIGMOD 1987†); transactional outbox and idempotency keys (engineering practice)
+
+ | Shared state with opportunistic control (§1, §9)
+
+ | Blackboard systems: Hearsay-II 1980, BB1 1985 (C8)
+
+ | Allocation among uncertain projects
+
+ | Gittins 1979; Weitzman 1979 (C4)
+
+Not checkable. v1's §10 table compares v1 with an "earlier architecture" and refers to math-prover experiments. Neither is in the workspace, so the table's "what was added" claims cannot be verified. They stay ARGUED (audit M50).
+
+10. Hand-off to p1d: regimes each candidate predicts it wins (all OPEN)
+
+Charter §2.3 asks for scenario families that favour each alternative and families adversarial to v1. These are the predictions to build families around.
+
+ | Scenario family (suggested)
+
+ | Predicted to favour
+
+ | Predicted to hurt
+
+ | Shared uncertain premises, cheap probes, mid-run refutation
+
+ | C0, C4 (C9 via pledges)
+
+ | C5, C7, C2
+
+ | Rare high-value directions with deceptive early signals
+
+ | C7, C5 (bracket 0), C4 (
+weitzman)
+
+ | C0 (as written), C1, C6 (greedy)
+
+ | Many cheap independent steps known upfront
+
+ | C2, C1
+
+ | C4 (compute), C0 and C3 (overhead)
+
+ | Tightly sequential reasoning, small budget
+
+ | C1
+
+ | C3, C9, C8
+
+ | Iterative refinement with a good proxy
+
+ | C6, C7
+
+ | C2
+
+ | Large proxy-to-true gap with correlated verifiers
+
+ | candidates that re-verify (C6 
+reverify, C0)
+
+ | C6 
+proxy, C5 
+max
+
+ | Breadth search with accurate LLM judgment
+
+ | C3
+
+ | C2
+
+ | Model catalogue or price change mid-run
+
+ | C4, C9, router-based variants
+
+ | C2 (fixed m_0), C1
+
+ | Adversarial to v1: no premise structure, or wrong or missing declared links, cheap steps, exploration-critical
+
+ | C5, C7, C2
+
+ | C0
+
+ | Faults (crashes, duplicates, late results, ambiguous billing)
+
+ | — (kernel duty; all must hold the invariants)
+
+ | any controller that assumes exactly-once results
+
+11. Limits of this document
+
+The controller interface (section 3) is assumed, not taken from p1d's model, which was running in parallel. Section 4 is the part that must hold whatever form the interface takes.
+
+Sources marked † were not re-fetched this run. Some numbers come from secondary summaries of the primary source, and are marked "as summarized" or "as reported":
+
+the MAST category shares;
+
+the 15× token figure in Anthropic's post;
+
+Magentic Marketplace's 80–100% first-proposal acceptance.
+
+Evidence for every family comes from domains other than "an LLM lab running open research". Every predicted regime is OPEN until the tournament measures it.
+
+Good-faith parity: C0 has the most structure of any spec. A controller with more knobs can win by tuning alone, so equal tuning budgets (charter §2.4) matter more for C0, C4 and C8 than for C2 or C5.
+
+Prepared by Viktor · 1 Dec 2026

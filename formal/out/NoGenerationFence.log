@@ -1,0 +1,28 @@
+TLC2 Version 2026.12.03.193208 (rev: 5073dc5)
+Running breadth-first search Model-Checking with fp 0 and seed -3515253613473197289 with 1 worker on 2 cores with 711MB heap and 64MB offheap memory [pid: 28219] (Linux 4.19.0-gvisor amd64, Ubuntu 17.0.21.1 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file /tmp/hoplite/workspace/formal/KernelLedger.tla
+Parsing file /tmp/tlc-10236375884194986746/Integers.tla (jar:file:/tmp/hoplite/workspace/formal/tools/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /tmp/tlc-10236375884194986746/Sequences.tla (jar:file:/tmp/hoplite/workspace/formal/tools/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /tmp/tlc-10236375884194986746/FiniteSets.tla (jar:file:/tmp/hoplite/workspace/formal/tools/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /tmp/tlc-10236375884194986746/Naturals.tla (jar:file:/tmp/hoplite/workspace/formal/tools/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module KernelLedger
+Linting of module KernelLedger
+Starting... (2026-12-03 20:06:24)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-03 20:06:24.
+Progress(15) at 2026-12-03 20:06:27: 255,698 states generated (255,698 s/min), 56,891 distinct states found (56,891 ds/min), 21,761 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.2E-8
+  based on the actual fingerprints:  val = 7.9E-10
+1406169 states generated, 181684 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 23.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 7 and the 95th percentile is 4).
+Finished in 10s at (2026-12-03 20:06:34)
+Wall time: 10.17 s
+Process exit: 0
