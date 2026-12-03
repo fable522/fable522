@@ -10,7 +10,7 @@ import json
 import numpy as np
 
 from . import env as env_mod, world as world_mod
-from .bounds import arms_from_world, LAMG, MUG, _eval
+from .bounds import arms_from_world, LAMG, MUG, _eval, _bound_verifiers
 from .env import Env
 from .world import World, Direction
 
@@ -121,7 +121,7 @@ def exact_ub(fam):
             w.cls.update(dict(zip(multi, cl)))
             w.S_true = {x.id: x.S for x in dirs}
             arm_list, theta = arms_from_world(fam, w, b"tiny")
-            L = _eval(arm_list, theta, vals, w.lat["verifiers"], fam["fault"], fam["B"], fam["W"] * fam["T"], GL, GM)
+            L = _eval(arm_list, theta, vals, _bound_verifiers(fam, w), fam["fault"], fam["B"], fam["W"] * fam["T"], GL, GM)
             tot += pz * pc * float(L.min())
     return tot
 

@@ -16,7 +16,7 @@ def tree_levels(post, theta, k, K):
     per-path unnormalised, which makes the lattice recursion identical to the tree recursion."""
     w = np.asarray(post, dtype=float)[None, :]
     th_rem = theta[:, k:K]
-    lattice = th_rem.shape[1] > 0 and np.allclose(th_rem, th_rem[:, :1])
+    lattice = th_rem.shape[1] > 0 and bool(np.all(th_rem == th_rem[:, :1]))   # exact equality (v1.0.2; was allclose)
     levels = [w]
     for j in range(k, K):
         th = theta[:, j]
