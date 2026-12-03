@@ -1,0 +1,115 @@
+{
+ "n_items": 42,
+ "models": [
+  "claude-sonnet-5",
+  "deepseek-v4.1-flash",
+  "gemini-4-neon",
+  "kimi-k3"
+ ],
+ "per_model": {
+  "claude-sonnet-5": {
+   "accuracy": 1.0,
+   "p_accept": {
+    "correct": 1.0,
+    "prem_true": 1.0,
+    "flaw": 0.0,
+    "prem_false": 0.0
+   },
+   "missing": 0,
+   "tools": true
+  },
+  "deepseek-v4.1-flash": {
+   "accuracy": 0.8809523809523809,
+   "p_accept": {
+    "correct": 1.0,
+    "prem_true": 0.8,
+    "flaw": 0.3333333333333333,
+    "prem_false": 0.0
+   },
+   "missing": 0,
+   "tools": true
+  },
+  "gemini-4-neon": {
+   "accuracy": 1.0,
+   "p_accept": {
+    "correct": 1.0,
+    "prem_true": 1.0,
+    "flaw": 0.0,
+    "prem_false": 0.0
+   },
+   "missing": 0,
+   "tools": false
+  },
+  "kimi-k3": {
+   "accuracy": 0.8809523809523809,
+   "p_accept": {
+    "correct": 1.0,
+    "prem_true": 1.0,
+    "flaw": 0.4166666666666667,
+    "prem_false": 0.0
+   },
+   "missing": 0,
+   "tools": false
+  }
+ },
+ "pairs": {
+  "claude-sonnet-5|deepseek-v4.1-flash": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "claude-sonnet-5|gemini-4-neon": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "claude-sonnet-5|kimi-k3": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "deepseek-v4.1-flash|gemini-4-neon": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "deepseek-v4.1-flash|kimi-k3": {
+   "both": 0.17391304347826086,
+   "indep": 0.03780718336483932,
+   "phi": 0.8705715001320141
+  },
+  "gemini-4-neon|kimi-k3": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  }
+ },
+ "majority": {
+  "1": {
+   "false_accept": 0.21739130434782608,
+   "false_reject": 0.0,
+   "indep_pred_false_accept": 0.3534971644612477
+  },
+  "2": {
+   "false_accept": 0.17391304347826086,
+   "false_reject": 0.0,
+   "indep_pred_false_accept": 0.03780718336483932
+  },
+  "3": {
+   "false_accept": 0.0,
+   "false_reject": 0.0,
+   "indep_pred_false_accept": 0.0
+  },
+  "4": {
+   "false_accept": 0.0,
+   "false_reject": 0.05263157894736842,
+   "indep_pred_false_accept": 0.0
+  }
+ },
+ "all_accept_by_kind": {
+  "correct": 1.0,
+  "prem_true": 0.8,
+  "flaw": 0.0,
+  "prem_false": 0.0
+ }
+}
