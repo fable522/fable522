@@ -1,0 +1,61 @@
+{
+"RANDOM": {},
+"FIFO": {},
+"GREEDY": {
+"min_density": 0.05
+},
+"STRONG": {},
+"SINGLE_AGENT": {
+"doubt": 0.8,
+"noise": 0.3,
+"switch": 1.2
+},
+"COORDINATOR": {
+"noise": 0.4,
+"probe_q": 0.85,
+"probe_share": 3
+},
+"V1_RULES": {
+"floor": 0,
+"tau": 10.0,
+"track": true
+},
+"VOI_MYOPIC": {},
+"BANDIT_SH": {
+"eta": 3.0,
+"protect": 0.0
+},
+"QD_NICHE": {},
+"BLACKBOARD": {
+"share": 2,
+"weak": 0.9
+},
+"MARKET": {},
+"HYBRID": {},
+"LIX": {
+"eb": true,
+"lookahead": 1,
+"probe_margin": 0.01
+},
+"LIX_FIXVER": {
+"eb": true,
+"lookahead": 1,
+"probe_margin": 0.01
+},
+"LIX_NOPROBE": {
+"eb": true,
+"lookahead": 1,
+"probe_margin": 0.01
+},
+"LIX_NOCOMMIT": {
+"eb": true,
+"lookahead": 1,
+"probe_margin": 0.01
+},
+"LIX_NOPRICE": {
+"eb": true,
+"lookahead": 1,
+"probe_margin": 0.01
+}
+}
+3504 runs, 240s
