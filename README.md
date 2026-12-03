@@ -20,7 +20,10 @@ findings partly open) are unresolved. Frozen benchmark: commit `f76e9f85` (`resu
   break the books / allow duplicate publication [MODEL-CHECKED] (`docs/formal_notes.md`); grounded ATMS-style
   support semantics with retraction/restoration, 1,500 random graphs vs brute force [TESTED]
   (`docs/epistemic_notes.md`). An event-sourced SQLite kernel (`qmp/kernel`) was written by a sub-agent that was
-  still running at wrap-up; **its tests were not verified by me** [OPEN].
+  cancelled before reporting; a 4-minute capped run of its suite passed every test it reached (~85 tests, ~70%
+  of the suite); the rest and a code review are still to do [OPEN].
+
+**Remaining work, with commands and the gate register: `docs/NEXT_STEPS.md`.**
 
 ## 2. Comparative results (pre-registered protocol `docs/02_protocol.md`; 7 of 12 public families completed)
 Competitive ratio CR = mean score / mean proven ceiling, n = 300 paired worlds per family

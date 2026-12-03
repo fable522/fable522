@@ -33,6 +33,12 @@ models caught all 7 flawed modular-exponentiation items. On the 23 invalid items
 0.038 predicted under independence (×4.6), φ = +0.87. Rule "accept if ≥ 2 of 4 accept" false-accepts 17.4%
 of invalid items versus 3.8% predicted by independence.
 
+**Verifier self-reports (added at wrap-up).** kimi-k3 reported that "all factorizations, all 16 floor terms, and
+the full inclusion–exclusion sums verify exactly — all ACCEPT" for the coprime-count items, although 5 of them
+contain a wrong floor term: a confident, specific, false verification report. Most "tools used" flags were for
+reading the item file in pieces, a `wc`, or validating the output JSON, per the models' own notes; none reported
+using code for the arithmetic. These are self-reports and cannot be checked.
+
 ## What this supports and what it does not
 * Supports (`MEASURED-REAL`, n = 23 invalid items, 2 erring models): cross-provider verifier errors can be
   strongly correlated and task-type specific — a shared shortcut (checking consistency instead of recomputing) —
