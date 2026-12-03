@@ -1,0 +1,69 @@
+F02: UB mean 69.18  [3s]
+   MARKET         ratio  0.949  score   65.64 ± 6.95  invalid 0.62  jack 0.88/0.62  cpu  0.00s
+   FIFO           ratio  0.942  score   65.14 ± 6.95  invalid 0.62  jack 0.88/0.62  cpu  0.00s
+   VOI_MYOPIC     ratio  0.868  score   60.03 ± 6.14  invalid 0.69  jack 0.75/0.62  cpu  0.00s
+   LIX            ratio  0.865  score   59.81 ± 6.55  invalid 0.62  jack 0.75/0.62  cpu  0.01s
+   GREEDY         ratio  0.864  score   59.77 ± 6.10  invalid 0.69  jack 0.75/0.62  cpu  0.00s
+   LIX_FIXVER     ratio  0.843  score   58.34 ± 6.58  invalid 0.44  jack 0.75/0.62  cpu  0.01s
+   LIX_NOCOMMIT   ratio  0.788  score   54.52 ± 6.72  invalid 0.44  jack 0.75/0.62  cpu  0.02s
+   COORDINATOR    ratio  0.768  score   53.16 ± 5.88  invalid 0.50  jack 0.62/0.62  cpu  0.00s
+   STRONG         ratio  0.339  score   23.47 ± 4.15  invalid 0.06  jack 0.25/0.62  cpu  0.00s
+F03: UB mean 9.53  [3s]
+   LIX_NOCOMMIT   ratio  0.439  score    4.19 ± 1.74  invalid 0.62  jack 0.06/0.06  cpu  0.05s
+   COORDINATOR    ratio  0.434  score    4.14 ± 1.73  invalid 0.25  jack 0.06/0.06  cpu  0.00s
+   LIX_FIXVER     ratio  0.418  score    3.98 ± 1.69  invalid 0.56  jack 0.06/0.06  cpu  0.05s
+   LIX            ratio  0.418  score    3.98 ± 1.75  invalid 0.50  jack 0.06/0.06  cpu  0.05s
+   MARKET         ratio  0.359  score    3.42 ± 1.79  invalid 0.62  jack 0.06/0.06  cpu  0.00s
+   FIFO           ratio  0.353  score    3.36 ± 1.71  invalid 0.81  jack 0.06/0.06  cpu  0.00s
+   VOI_MYOPIC     ratio  0.341  score    3.25 ± 1.75  invalid 0.75  jack 0.06/0.06  cpu  0.00s
+   GREEDY         ratio  0.226  score    2.16 ± 0.45  invalid 0.62  jack 0.00/0.06  cpu  0.00s
+   STRONG         ratio  0.000  score    0.00 ± 0.00  invalid 0.00  jack 0.00/0.06  cpu  0.00s
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/concurrent/futures/process.py", line 263, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/process.py", line 212, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ^^^^^^^^^
+  File "/tmp/hoplite/workspace/qmp/bench/runner.py", line 103, in _batch
+    out.append(run_one(name, params, fam, stream, i, secret, isolated=iso, ctrl=ctrl))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hoplite/workspace/qmp/bench/runner.py", line 89, in run_one
+    res = env.run(pol)
+          ^^^^^^^^^^^^
+  File "/tmp/hoplite/workspace/qmp/bench/env.py", line 326, in run
+    acts = policy.decide(o)
+           ^^^^^^^^^^^^^^^^
+  File "/tmp/hoplite/workspace/qmp/bench/policy_base.py", line 260, in decide
+    acts = self.final(obs) if obs["final"] else self.act(obs)
+                                                ^^^^^^^^^^^^^
+  File "/tmp/hoplite/workspace/qmp/bench/lix.py", line 299, in act
+    m = int(mod[0])
+            ~~~^^^
+TypeError: 'int' object is not subscriptable
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tmp/hoplite/workspace/scripts/dev_compare.py", line 16, in <module>
+    res = run_many(jobs, procs=2)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hoplite/workspace/qmp/bench/runner.py", line 120, in run_many
+    for r in ex.map(_batch, jobs):
+  File "/usr/lib/python3.12/concurrent/futures/process.py", line 642, in _chain_from_iterable_of_lists
+    for element in iterable:
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+TypeError: 'int' object is not subscriptable
