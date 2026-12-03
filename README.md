@@ -43,8 +43,10 @@ Competitive ratio CR = mean score / mean proven ceiling, n = 300 paired worlds p
   the ceiling. Worst-family shortfall: LIX 0.061 vs 0.075 (CI includes 0). Not the hoped-for large improvement.
 * Against naive designs the differences are large (e.g. F05: LIX 0.546 vs FIFO −0.010; F06: 0.309 vs V1_RULES
   −0.045), but those are not strong baselines.
-* On tiny worlds with the exact optimum (no sampling noise): LIX reaches 86.8% of OPT vs 75.2% for the best
-  competitor, i.e. 47% less regret [TESTED]; the no-probe ablation reaches 95.7%, so LIX's probing hurts there.
+* On tiny worlds with the exact optimum (no sampling noise; corrected after a re-check against the frozen code,
+  `docs/05_validation.md`): LIX reaches 85.7% of OPT vs 75.2% for the best competitor, i.e. 42% less regret
+  [TESTED]. The no-probe ablation reaches 94.7% (79% less regret; exploratory, an ablation, 64 one-slot worlds
+  only) — LIX's probing hurts there, while removing it costs 0.27 CR in F05.
 * Rare results: LIX captures a top-value result in 52.4% of worlds that contain one vs 41.9% for the
   exploration-first reference [MEASURED-SYNTHETIC]. Control spend in F02: 0.21% of budget.
 * Not run (stopped at wrap-up): F08–F12, sealed H1, adversarial H2 evaluation worlds, control-free sensitivity.
@@ -71,6 +73,31 @@ cannot accept passes at the horizon; incomplete registered inference.
 **Next experiment (CONDITIONAL GO):** QMP-BENCH-1.1 with secret-keyed public worlds, completion of F08–F12/H1/H2
 and control-free runs, then a calibration-first allocator evaluated on a *new* adversarial family, and a
 real-model held-out pilot on generated mathematical worlds with program ground truth.
+
+## 6. Invariants, policies, removed mechanisms; what can be frozen (first version, partial evidence)
+* **Necessary invariants (keep in the kernel):** reserve before dispatch plus a finishing reserve for
+  verification (without it a verification deadlock is reachable — model-checked); settle to the actual charge,
+  never clip (clipping loses liabilities — model-checked); generation fencing with an immutable input snapshot
+  (without it two results publish for one task version — model-checked); grounded AND/OR support with retraction
+  and restoration (tested against brute force); acceptance only through an evidence contract; hidden truth
+  structurally isolated from policies; calibration only from independent certificates, never from the
+  controller's own labels (simulation and adversarial family H2).
+* **Replaceable policies:** everything that ranks, probes, routes or chooses verification. LIX is one policy, not
+  the kernel. No policy dominates: the plain queue wins deep chains (F03); the cautious STRONG rule wins when
+  published error rates are wrong (H2 design worlds).
+* **Not retained as defaults:** V1-style probe ranking by cost at risk without probabilities (V1_RULES is below LIX
+  in 6 of 7 families and negative in F06); treating agreement between models as independent evidence (pilot and
+  simulations); V3-style "clairvoyant oracle" normalisation (replaced by a proven ceiling). LIX's own probing rule
+  is not uniformly beneficial (helps F05, hurts tiny worlds) and stays a tunable policy component.
+* **Safe to freeze now:** nothing for production. The invariants above and the interface shape (observations in,
+  proposed actions out, kernel admits and accounts) are suitable as *draft* contracts for the next experiment.
+* **Must stay configurable:** allocation policy and all its parameters, verification strategy, evidence contracts
+  per domain, resource dimensions and limits, model/verifier cards.
+* **Changes that reopen approval:** ledger or fencing semantics, support semantics, acceptance contracts,
+  benchmark version, scoring or ceiling.
+* Caveats recorded after a second cross-check (`docs/NEXT_STEPS.md` §J): the F01–F07 evaluation did not run from a
+  single pinned commit (three logged, non-behavioural patches landed during the run); no literature search was
+  run, prior-art references are from memory.
 
 ## Index
 D01 registers `docs/01_registers.md` · D02 V3 audit (exact source not supplied; analogues) `docs/01_registers.md` ·

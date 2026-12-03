@@ -27,7 +27,8 @@ locality-aware slot choice, and receive identical public information. Code: `qmp
 **Not implemented (OPEN):** a genuine Monte-Carlo tree search / rollout planner (C6), a real-LLM single agent and
 coordinator, procedure compilation and caching beyond shared-subtask reuse.
 
-**Prior art for LIX's ingredients (search limited, novelty not claimed):** Gittins index; Whittle (1988) restless
+**Prior art for LIX's ingredients (NO literature search was run in this study; the references below are cited
+from memory and were not checked against the primary sources; novelty is not claimed):** Gittins index; Whittle (1988) restless
 bandits; Weber & Weiss (1990); Brown & Smith (2020), *Index policies and performance bounds for dynamic selection
 problems* (Lagrangian index policies with information-relaxation bounds); knowledge-gradient policies (Frazier,
 Powell, Dayanik 2008); de Kleer (1986) ATMS for the support layer. The combination with joint premise EVSI over

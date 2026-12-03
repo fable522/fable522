@@ -41,6 +41,16 @@ Residual dev evidence: simpler LIX variants beat the final design in F10 and F12
 * v1.0.1: `PolicyState` ignores rejections/issues for invented ids (found by the hostile-policy test). Affects only
   invalid-id code paths no contestant issues; isolated children spawned after the patch loaded it mid-evaluation.
 * `runner.py`: registry addition of the post-hoc candidate LIX_CAL (does not change any frozen contestant).
+* v1.0.2 (21:44 UTC, during the last chunks of F07): bound repairs in `armdp.py`/`bounds.py` after the independent
+  review. `armdp.py` is also imported by LIX; the change (exact instead of approximate equality when merging the
+  signal tree) cannot alter LIX's decisions in the public families, whose signal tables are exactly constant or
+  clearly non-constant, but it means **the F01–F07 evaluation did not run from one pinned commit**: isolated policy
+  processes import the code on disk when each 50-world chunk starts (v1.0.1 from F03 on, the LIX_CAL registry
+  line from F04 on, v1.0.2 for the end of F07). No contestant's decision rule was edited after the freeze, but a
+  clean re-run from a pinned commit is required before the numbers are treated as final.
+* The exact tiny-world values of the LIX variants in `results/validation/tiny_exact.json` were computed by a
+  process started at ~20:25 UTC, i.e. with the LIX code *before* its last three pre-freeze changes (patches
+  p007–p009); see `docs/05_validation.md` for the re-check against the frozen code.
 
 ## Traceability: mandate V3 targets → evidence in this package
 

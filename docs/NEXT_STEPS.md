@@ -1,7 +1,8 @@
 # Everything still to do (written at wrap-up, 2026-12-03)
 
-Sections A–H were the first wrap-up list; section I (added after a section-by-section check against the
-mandate) lists requirements that were missing from it.
+Sections A–H were the first wrap-up list. Section I (a section-by-section check against the mandate) and section J
+(a second check, including corrections to numbers already in the package) list what the first version missed;
+read I and J as part of the list, not as an appendix.
 
 Status at wrap-up: benchmark frozen (commit `f76e9f85`), 7 of 12 public families evaluated, verdict
 CONDITIONAL GO / NO-GO for a production freeze (see `README.md`). Nothing is running.
@@ -16,6 +17,8 @@ CONDITIONAL GO / NO-GO for a production freeze (see `README.md`). Nothing is run
 | A4 | Full analysis (P1–P8) over all families, then sealed separately | `scripts/analyze.py F01,...,F12` and `scripts/analyze.py H1,H2` | seconds |
 | A5 | Finish kernel test suite (a 4-min capped run passed every test it reached, ~85 tests, ~70% of the suite) | `.venv/bin/python -m pytest tests/kernel -q` (uncapped) | few min |
 | A6 | Full test suite once | `.venv/bin/python -m pytest tests -q` | ~10 min |
+| A7 | Re-compute exact tiny-world values of the other LIX ablations with the frozen code | `scripts/recheck_tiny_lix.py LIX_FIXVER 64` (also `LIX_NOPRICE`, `LIX_NOCOMMIT`) | ~5 min each |
+| A8 | Clean re-run of F01–F07 from one pinned commit (the first run saw three logged patches land on disk) | `scripts/eval.py F01,...,F07 300 1` with no edits during the run | ~55 min |
 
 ## B. Logic fixes required before benchmark v1.1 (from the independent review, `docs/11_independent_review.md`)
 
@@ -151,6 +154,73 @@ These were missing from the first version of this list. They are as important as
     party rather than the author; kernel implementation notes were never delivered (the registers refer to "kernel
     notes" that do not exist yet); open a pull request; the last commit could not be pushed (workspace policy
     blocked pushing this branch), so it exists only locally and in the zip.
+
+## J. Second cross-check (added after the owner asked again whether the list was complete)
+
+### J1. Corrections to the package itself (found by re-checking where each number came from)
+1. **Tiny-world numbers for LIX were from a pre-freeze build.** The exact-validation process started before the
+   last three pre-freeze LIX changes. Re-computed with the frozen code for LIX and LIX_NOPROBE: see
+   `docs/05_validation.md` (corrected table). Still to do: the same re-computation for LIX_FIXVER, LIX_NOPRICE,
+   LIX_NOCOMMIT (`scripts/recheck_tiny_lix.py POLICY 64`, a few minutes each).
+2. **F01–F07 did not run from one pinned commit** (three logged patches landed on disk while the evaluation was
+   running; none edits a contestant's decision rule — details in `docs/01_registers.md`). A clean re-run from a
+   pinned commit, with the code hash recorded in every result line, is required before the numbers are final.
+3. **No literature search was run.** The prior-art references in `docs/04_candidates.md` are from memory and
+   unverified. To do: verify each against the primary source; survey Lagrangian/restless-bandit index policies,
+   metareasoning/VOC, truth maintenance, and LLM-agent orchestration literature; then state novelty limits.
+4. Tiny-world ceilings were computed with the bound before revision 1.0.2 (re-compute: `scripts/validate_tiny.py`).
+
+### J2. Goals and where they stand
+* **Owner's bar: a step change, "70%+", not "2% better".** Not met on the pre-registered measure: 8.2%
+  [5.1%, 11.3%] of the gap to the ceiling closed versus the strongest competitor (7 families).
+* Why a 70% gain in *value* over strong baselines is not available in this benchmark: on tiny worlds, where the
+  true optimum is known, the best competitor already reaches ~75% of it, so at most +33% is possible. A 70% cut
+  in *regret* (distance to the optimum) is possible in principle. On the 64 tiny worlds the frozen LIX cuts
+  regret by 42% versus the best competitor; its no-probe ablation cuts it by 79% (exploratory: an ablation,
+  one-slot worlds only, and removing probing costs 0.27 competitive ratio in F05). It is **not** demonstrated on
+  the large-world evaluation, where the
+  loose ceiling (≈1.57× the optimum on tiny worlds) hides true regret. Large gains exist only against naive
+  designs (plain queue, V1-style rules) in regimes with false shared premises or correlated verifier errors.
+* What would be needed for a credible step-change claim: (i) a tighter ceiling or exact optimum on mid-size
+  worlds so regret is measured, not bounded; (ii) the calibration problem solved (H2); (iii) the same ranking
+  on real model runs. None of these is done.
+
+### J3. Further items missing from sections A–I
+1. **LIX ablations never run:** empirical-Bayes premise calibration, index ordering versus a plain value/cost
+   ordering, margin fill, deferral, lookahead depth, price-grid resolution. Dev evidence that simpler variants
+   beat the frozen LIX in F10 and F12 (families not yet evaluated) must be followed up.
+2. **Theory for LIX:** no performance guarantee was derived. Prove or refute an optimality-gap bound (for example
+   asymptotic optimality as the number of directions grows) and quantify approximation error and overhead (§3.2).
+3. **World-model gaps relative to the mission (§2.1, §11.5):** negative results, refuted premises and
+   well-specified obstructions earn nothing in the score; a false accepted result causes no downstream damage;
+   intermediate results are not credited; novelty/relevance and duplicate/equivalent-statement detection are not
+   modelled; directions are a fixed pool (plus one level of latent children).
+4. **Full data model (§6.1)** for all sixteen object types with identifiers, versions, ownership, visibility,
+   lifecycle and admissible transitions. Only a contract sketch exists (`docs/spec/kernel_contract.md`).
+5. **Acceptance contracts for mathematics (§6.3):** proof-checker integration with checker version, imported
+   axioms, rejection of `sorry`/admitted statements, theorem-identity check against the human question; novelty
+   and relevance as separate checks; exact counterexample checking.
+6. **Information isolation (§6.4):** coalescing identical requests versus keeping independent replications
+   separate, author blinding, summary lineage — specified in the epistemic layer, not tested end to end.
+7. **Ledger scope (§7.2):** multi-resource vectors (tokens, quotas, slots, human attention) and exact-arithmetic
+   accounting are in the contract; the TLA+ model has one scalar budget; the simulator uses floats.
+8. **Provider adapters (§2.4):** API, subscription-authorised and local-model execution behind capability
+   adapters, with quotas, rate limits and full-cost accounting — not started.
+9. **Topology measurements (§4.3):** critical paths, duplicated context, message volume, idle time.
+10. **Baseline strength (§11.2):** SINGLE_AGENT and COORDINATOR are simulated-judgement stand-ins and score low
+    (mean 0.21 and 0.41); a baseline must have a real chance in its own regime. Strengthen or replace them.
+11. **Viktor cascade scenarios C1–C7** (definitions are in `sources/snapshots/viktor_audit-v1-core.txt`) were not
+    run against the kernel; the disposition (retain/modify/replace/reject) of V1's 50 mechanisms was not written.
+    The owner said to disregard the Viktor material, so these are optional.
+12. **Decision package gaps (§16.1):** the lists "necessary invariants / replaceable policies / removed
+    mechanisms" and "safe to freeze now / must stay configurable / changes that reopen approval" are now in
+    `README.md` §6 as a first version; they rest on partial evidence and need revision after A–D.
+13. **Statistics (§11.6):** tails and worst-case worlds, raw score distributions, clustering across families,
+    reference levels beyond the two used (parameter-clairvoyant optimum on mid-size worlds).
+14. **Experiment manifest (§16):** one file listing every run with exact command, code hash, environment and
+    seeds. The pieces exist (scripts, `requirements.txt`, logs) but not the manifest.
+15. **Cost of this study** was not accounted: 18 sub-agent runs (6 engineering/review, 12 pilot verifiers),
+    about 2.5 hours of wall time on 2 CPUs, about 42,000 evaluation runs plus 3,500 tuning runs.
 
 ## H. How to resume
 
