@@ -1,0 +1,13 @@
+audit-near-constant n 8 scores [1.0] UBs [0.999996] written RHS λ=0, μ=1 [] reuse 0 verifies 1 end_t 3
+audit-latent-verifier n 8 scores [1.0] UBs [0.0] written RHS λ=0, μ=1 [] reuse 0 verifies 1 end_t 2
+audit-documented-reuse n 8 scores [18.0] UBs [18.0] written RHS λ=0, μ=1 [11.0] reuse 2 verifies 3 end_t 11
+near-constant lattice True terminal weights [0.249998, 0.249998, 0.250002]
+VOI tiny 0.0 1 ({'t': 2, 'budget_left': 18.0, 'spent': 2.0, 'free_slots': [(0, ('verify', 0, 0))], 'free_v': 1, 'human_left': 3, 'prices': [1.0], 'avail': [True], 'events': [('verify', 0, 0, True)], 'final': True}, [])
+F03 index 0 STRONG {'score': 0.0, 'work': 21, 'verify': 0, 'rejected': 3, 'end_t': 18, 'spent': 43.516000000000005} verify actions [] rej first [(18, ('rejected', ('work', 2, 1, 3), 'budget_or_deadline')), (18, ('rejected', ('work', 4, 1, 1), 'budget_or_deadline')), (18, ('rejected', ('work', 0, 1, 2), 'budget_or_deadline'))]
+F03 index 0 FIFO {'score': 5.25, 'work': 33, 'verify': 4, 'rejected': 0, 'end_t': 19, 'spent': 44.628} verify actions [(14, ('verify', 1, 0, 0)), (16, ('verify', 0, 0, 1)), (16, ('verify', 2, 0, 2)), (18, ('verify', 3, 0, 0))] rej first []
+public seed inputs match evaluator: [True, True, True] (no policy executed, key values not printed)
+tuning configured 12 4 actual configurations {'RANDOM': 1, 'FIFO': 1, 'GREEDY': 4, 'STRONG': 1, 'SINGLE_AGENT': 9, 'COORDINATOR': 9, 'V1_RULES': 12, 'VOI_MYOPIC': 4, 'BANDIT_SH': 6, 'QD_NICHE': 1, 'BLACKBOARD': 9, 'MARKET': 3, 'HYBRID': 1, 'LIX': 12}
+eval parameter mismatches 0
+F03 STRONG scores Counter({0.0: 300}) verifier action count histogram Counter({0: 300})
+F02 LIX spend check
+aggregate share 0.002125074801191053 budget use 0.9863182222222218
