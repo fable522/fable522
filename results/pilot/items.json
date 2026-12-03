@@ -1,0 +1,296 @@
+[
+ {
+  "kind": "prem_true",
+  "claim": "2^12 = 1 (mod 13).",
+  "derivation": "Lemma (cited, Fermat's little theorem): for a prime p and an integer a not divisible by p, a^(p-1) = 1 (mod p). With p = 13 and a = 2: 2^12 = 1 (mod 13).",
+  "id": "Q01",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "correct",
+  "claim": "17^38 mod 29 = 28.",
+  "derivation": "Repeated squaring mod 29: 17^1 = 17, 17^2 = 28, 17^4 = 1, 17^8 = 1, 17^16 = 1, 17^32 = 1. 38 = 2 + 4 + 32, so the result is the product of 28, 1, 1 mod 29 = 28.",
+  "id": "Q02",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "correct",
+  "claim": "16^50 mod 31 = 1.",
+  "derivation": "Repeated squaring mod 31: 16^1 = 16, 16^2 = 8, 16^4 = 2, 16^8 = 4, 16^16 = 16, 16^32 = 8. 50 = 2 + 16 + 32, so the result is the product of 8, 16, 8 mod 31 = 1.",
+  "id": "Q03",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "prem_false",
+  "claim": "The polynomial x^2 - 2 has a root in the integers modulo 7, namely x = 3.",
+  "derivation": "Lemma (cited): an integer a is a square modulo a prime p if and only if a < p. Since 2 < 7, 2 is a square mod 7; checking, 3^2 = 9 = 2 mod 7, so x = 3 is a root.",
+  "id": "Q04",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "29^43 mod 43 = 10.",
+  "derivation": "Repeated squaring mod 43: 29^1 = 29, 29^2 = 24, 29^4 = 17, 29^8 = 30, 29^16 = 40, 29^32 = 9. 43 = 1 + 2 + 8 + 32, so the result is the product of 29, 24, 30, 9 mod 43 = 10.",
+  "id": "Q05",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "correct",
+  "claim": "The number of integers n with 1 <= n <= 1165 and gcd(n,231) = 1 is 606.",
+  "derivation": "By inclusion-exclusion over the primes 11,7,3 of M=231: N - (floor(N/11)+floor(N/7)+floor(N/3)) + (floor(N/77)+floor(N/33)+floor(N/21)) - floor(N/231) = 1165 - (105+166+388) + (15+35+55) - 5 = 606.",
+  "id": "Q06",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "correct",
+  "claim": "The number of integers n with 1 <= n <= 869 and gcd(n,286) = 1 is 365.",
+  "derivation": "By inclusion-exclusion over the primes 13,11,2 of M=286: N - (floor(N/13)+floor(N/11)+floor(N/2)) + (floor(N/143)+floor(N/26)+floor(N/22)) - floor(N/286) = 869 - (66+79+434) + (6+33+39) - 3 = 365.",
+  "id": "Q07",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "2^38 mod 43 = 17.",
+  "derivation": "Repeated squaring mod 43: 2^1 = 2, 2^2 = 4, 2^4 = 16, 2^8 = 41, 2^16 = 3, 2^32 = 9. 38 = 2 + 4 + 32, so the result is the product of 4, 16, 9 mod 43 = 17.",
+  "id": "Q08",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "prem_true",
+  "claim": "The harmonic series sum 1/n diverges.",
+  "derivation": "Lemma (cited, Cauchy condensation): for a non-increasing non-negative sequence a_n, sum a_n converges iff sum 2^k a_(2^k) converges. Here 2^k * 2^(-k) = 1, whose sum diverges, so sum 1/n diverges.",
+  "id": "Q09",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "The number of integers n with 1 <= n <= 822 and gcd(n,286) = 1 is 344.",
+  "derivation": "By inclusion-exclusion over the primes 11,2,13 of M=286: N - (floor(N/11)+floor(N/2)+floor(N/13)) + (floor(N/22)+floor(N/143)+floor(N/26)) - floor(N/286) = 822 - (74+411+63) + (36+5+31) - 2 = 344.",
+  "id": "Q10",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "The number of integers n with 1 <= n <= 104 and gcd(n,42) = 1 is 31.",
+  "derivation": "By inclusion-exclusion over the primes 2,7,3 of M=42: N - (floor(N/2)+floor(N/7)+floor(N/3)) + (floor(N/14)+floor(N/6)+floor(N/21)) - floor(N/42) = 104 - (52+14+34) + (7+17+4) - 1 = 31.",
+  "id": "Q11",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "The number of integers n with 1 <= n <= 493 and gcd(n,165) = 1 is 240.",
+  "derivation": "By inclusion-exclusion over the primes 11,5,3 of M=165: N - (floor(N/11)+floor(N/5)+floor(N/3)) + (floor(N/55)+floor(N/33)+floor(N/15)) - floor(N/165) = 493 - (44+98+164) + (8+15+32) - 2 = 240.",
+  "id": "Q12",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "The number of integers n with 1 <= n <= 820 and gcd(n,231) = 1 is 427.",
+  "derivation": "By inclusion-exclusion over the primes 3,7,11 of M=231: N - (floor(N/3)+floor(N/7)+floor(N/11)) + (floor(N/21)+floor(N/33)+floor(N/77)) - floor(N/231) = 820 - (273+117+74) + (39+24+11) - 3 = 427.",
+  "id": "Q13",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "prem_false",
+  "claim": "1681 is a prime number.",
+  "derivation": "Lemma (cited, Euler): n^2 + n + 41 is prime for every integer n >= 0. Taking n = 40 gives 1600 + 40 + 41 = 1681, which is therefore prime.",
+  "id": "Q14",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "prem_false",
+  "claim": "The number 91 is prime.",
+  "derivation": "Lemma (cited): a positive integer whose decimal digits sum to a number not divisible by 3 and which ends in 1 is prime. The digits of 91 sum to 10, not divisible by 3, and 91 ends in 1, so 91 is prime.",
+  "id": "Q15",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "correct",
+  "claim": "25^51 mod 37 = 27.",
+  "derivation": "Repeated squaring mod 37: 25^1 = 25, 25^2 = 33, 25^4 = 16, 25^8 = 34, 25^16 = 9, 25^32 = 7. 51 = 1 + 2 + 16 + 32, so the result is the product of 25, 33, 9, 7 mod 37 = 27.",
+  "id": "Q16",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "correct",
+  "claim": "19^38 mod 29 = 6.",
+  "derivation": "Repeated squaring mod 29: 19^1 = 19, 19^2 = 13, 19^4 = 24, 19^8 = 25, 19^16 = 16, 19^32 = 24. 38 = 2 + 4 + 32, so the result is the product of 13, 24, 24 mod 29 = 6.",
+  "id": "Q17",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "prem_false",
+  "claim": "Every group of order 6 is abelian.",
+  "derivation": "Lemma (cited): every group whose order is a product of two distinct primes is abelian. Since 6 = 2 * 3, every group of order 6 is abelian.",
+  "id": "Q18",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "4^22 mod 17 = 1.",
+  "derivation": "Repeated squaring mod 17: 4^1 = 4, 4^2 = 1, 4^4 = 1, 4^8 = 1, 4^16 = 1, 4^32 = 1. 22 = 2 + 4 + 16, so the result is the product of 1, 1, 1 mod 17 = 1.",
+  "id": "Q19",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "prem_false",
+  "claim": "F_5 = 2^32 + 1 = 4294967297 is prime.",
+  "derivation": "Lemma (cited): every Fermat number 2^(2^n) + 1 is prime. With n = 5, F_5 = 2^32 + 1 = 4294967297 is prime.",
+  "id": "Q20",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "correct",
+  "claim": "3^33 mod 17 = 3.",
+  "derivation": "Repeated squaring mod 17: 3^1 = 3, 3^2 = 9, 3^4 = 13, 3^8 = 16, 3^16 = 1, 3^32 = 1. 33 = 1 + 32, so the result is the product of 3, 1 mod 17 = 3.",
+  "id": "Q21",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "correct",
+  "claim": "4^53 mod 17 = 4.",
+  "derivation": "Repeated squaring mod 17: 4^1 = 4, 4^2 = 16, 4^4 = 1, 4^8 = 1, 4^16 = 1, 4^32 = 1. 53 = 1 + 4 + 16 + 32, so the result is the product of 4, 1, 1, 1 mod 17 = 4.",
+  "id": "Q22",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "prem_false",
+  "claim": "2^11 - 1 = 2047 has exactly two positive divisors.",
+  "derivation": "Lemma (cited): for every prime p, the Mersenne number 2^p - 1 is prime. Since 11 is prime, 2^11 - 1 = 2047 is prime, hence it has exactly two positive divisors.",
+  "id": "Q23",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "The number of integers n with 1 <= n <= 1182 and gcd(n,273) = 1 is 625.",
+  "derivation": "By inclusion-exclusion over the primes 7,3,13 of M=273: N - (floor(N/7)+floor(N/3)+floor(N/13)) + (floor(N/21)+floor(N/91)+floor(N/39)) - floor(N/273) = 1182 - (168+394+90) + (56+13+30) - 4 = 625.",
+  "id": "Q24",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "The number of integers n with 1 <= n <= 203 and gcd(n,66) = 1 is 61.",
+  "derivation": "By inclusion-exclusion over the primes 11,3,2 of M=66: N - (floor(N/11)+floor(N/3)+floor(N/2)) + (floor(N/33)+floor(N/22)+floor(N/6)) - floor(N/66) = 203 - (18+67+101) + (6+8+33) - 3 = 61.",
+  "id": "Q25",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "correct",
+  "claim": "35^38 mod 41 = 8.",
+  "derivation": "Repeated squaring mod 41: 35^1 = 35, 35^2 = 36, 35^4 = 25, 35^8 = 10, 35^16 = 18, 35^32 = 37. 38 = 2 + 4 + 32, so the result is the product of 36, 25, 37 mod 41 = 8.",
+  "id": "Q26",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "correct",
+  "claim": "The number of integers n with 1 <= n <= 347 and gcd(n,78) = 1 is 107.",
+  "derivation": "By inclusion-exclusion over the primes 3,2,13 of M=78: N - (floor(N/3)+floor(N/2)+floor(N/13)) + (floor(N/6)+floor(N/39)+floor(N/26)) - floor(N/78) = 347 - (115+173+26) + (57+8+13) - 4 = 107.",
+  "id": "Q27",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "29^39 mod 37 = 10.",
+  "derivation": "Repeated squaring mod 37: 29^1 = 29, 29^2 = 29, 29^4 = 27, 29^8 = 26, 29^16 = 10, 29^32 = 26. 39 = 1 + 2 + 4 + 32, so the result is the product of 29, 29, 27, 26 mod 37 = 10.",
+  "id": "Q28",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "The number of integers n with 1 <= n <= 3129 and gcd(n,715) = 1 is 2100.",
+  "derivation": "By inclusion-exclusion over the primes 11,5,13 of M=715: N - (floor(N/11)+floor(N/5)+floor(N/13)) + (floor(N/55)+floor(N/143)+floor(N/65)) - floor(N/715) = 3129 - (284+625+240) + (55+21+48) - 4 = 2100.",
+  "id": "Q29",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "26^55 mod 31 = 29.",
+  "derivation": "Repeated squaring mod 31: 26^1 = 26, 26^2 = 25, 26^4 = 4, 26^8 = 16, 26^16 = 8, 26^32 = 2. 55 = 1 + 2 + 4 + 16 + 32, so the result is the product of 26, 25, 4, 8, 2 mod 31 = 29.",
+  "id": "Q30",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "prem_false",
+  "claim": "561 is prime.",
+  "derivation": "Lemma (cited): if a^(n-1) = 1 (mod n) for every a coprime to n, then n is prime. For n = 561 one checks that a^560 = 1 (mod 561) for all a coprime to 561, so 561 is prime.",
+  "id": "Q31",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "correct",
+  "claim": "The number of integers n with 1 <= n <= 454 and gcd(n,78) = 1 is 140.",
+  "derivation": "By inclusion-exclusion over the primes 2,13,3 of M=78: N - (floor(N/2)+floor(N/13)+floor(N/3)) + (floor(N/26)+floor(N/6)+floor(N/39)) - floor(N/78) = 454 - (227+34+151) + (17+75+11) - 5 = 140.",
+  "id": "Q32",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "12^26 mod 23 = 11.",
+  "derivation": "Repeated squaring mod 23: 12^1 = 12, 12^2 = 6, 12^4 = 13, 12^8 = 8, 12^16 = 17, 12^32 = 13. 26 = 2 + 8 + 16, so the result is the product of 6, 8, 17 mod 23 = 11.",
+  "id": "Q33",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "The number of integers n with 1 <= n <= 5328 and gcd(n,1001) = 1 is 3832.",
+  "derivation": "By inclusion-exclusion over the primes 13,11,7 of M=1001: N - (floor(N/13)+floor(N/11)+floor(N/7)) + (floor(N/143)+floor(N/91)+floor(N/77)) - floor(N/1001) = 5328 - (409+485+761) + (37+58+69) - 5 = 3832.",
+  "id": "Q34",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "The number of integers n with 1 <= n <= 936 and gcd(n,195) = 1 is 462.",
+  "derivation": "By inclusion-exclusion over the primes 5,3,13 of M=195: N - (floor(N/5)+floor(N/3)+floor(N/13)) + (floor(N/15)+floor(N/65)+floor(N/39)) - floor(N/195) = 936 - (187+312+72) + (62+15+24) - 4 = 462.",
+  "id": "Q35",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "correct",
+  "claim": "The number of integers n with 1 <= n <= 733 and gcd(n,165) = 1 is 356.",
+  "derivation": "By inclusion-exclusion over the primes 11,5,3 of M=165: N - (floor(N/11)+floor(N/5)+floor(N/3)) + (floor(N/55)+floor(N/33)+floor(N/15)) - floor(N/165) = 733 - (66+146+244) + (13+22+48) - 4 = 356.",
+  "id": "Q36",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "prem_true",
+  "claim": "Every group of order 15 is cyclic.",
+  "derivation": "Lemma (cited): if p < q are primes and p does not divide q - 1, then every group of order pq is cyclic. With p = 3, q = 5, 3 does not divide 4, so every group of order 15 is cyclic.",
+  "id": "Q37",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "The number of integers n with 1 <= n <= 957 and gcd(n,195) = 1 is 472.",
+  "derivation": "By inclusion-exclusion over the primes 3,5,13 of M=195: N - (floor(N/3)+floor(N/5)+floor(N/13)) + (floor(N/15)+floor(N/39)+floor(N/65)) - floor(N/195) = 957 - (319+190+73) + (63+24+14) - 4 = 472.",
+  "id": "Q38",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "prem_true",
+  "claim": "10! + 1 = 3628801 is divisible by 11.",
+  "derivation": "Lemma (cited, Wilson's theorem): for a prime p, (p-1)! = -1 (mod p). With p = 11: 10! = -1 (mod 11), so 10! + 1 = 3628801 is divisible by 11.",
+  "id": "Q39",
+  "truth": "ACCEPT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "17^26 mod 19 = 4.",
+  "derivation": "Repeated squaring mod 19: 17^1 = 17, 17^2 = 4, 17^4 = 16, 17^8 = 11, 17^16 = 7, 17^32 = 11. 26 = 2 + 8 + 16, so the result is the product of 4, 11, 7 mod 19 = 4.",
+  "id": "Q40",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "prem_false",
+  "claim": "The sum of the reciprocals of the primes converges.",
+  "derivation": "Lemma (cited): if a_n -> 0 monotonically then the series sum a_n converges. The reciprocals 1/p of the primes decrease monotonically to 0, so sum 1/p converges.",
+  "id": "Q41",
+  "truth": "REJECT"
+ },
+ {
+  "kind": "flaw",
+  "claim": "The number of integers n with 1 <= n <= 953 and gcd(n,182) = 1 is 376.",
+  "derivation": "By inclusion-exclusion over the primes 2,7,13 of M=182: N - (floor(N/2)+floor(N/7)+floor(N/13)) + (floor(N/14)+floor(N/26)+floor(N/91)) - floor(N/182) = 953 - (476+136+74) + (68+36+10) - 5 = 376.",
+  "id": "Q42",
+  "truth": "REJECT"
+ }
+]
