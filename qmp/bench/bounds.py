@@ -50,7 +50,7 @@ def arms_from_world(fam, w, key):
     nroutes = {}
     for x in w.dirs:
         nroutes[x.claim] = nroutes.get(x.claim, 0) + 1
-    vmin_dur = min(v["dur"] for v in lat["verifiers"])
+    vmin_dur = min(v["dur"] for v in _bound_verifiers(fam, w))
     out = []
     for x in w.dirs:
         if not prem_ok(w, x.id):
@@ -77,6 +77,15 @@ def arms_from_world(fam, w, key):
     return out, theta
 
 
+def _bound_verifiers(fam, w):
+    """Outcome probabilities from the latent card; charges and durations as low as either card allows (admission
+    uses the public card, so the relaxation must not use a larger latent cost/duration) — v1.0.2 fix."""
+    out = []
+    for pub, lat in zip(fam["verifiers"], w.lat["verifiers"]):
+        out.append(dict(lat, cost=min(pub["cost"], lat["cost"]), dur=min(pub["dur"], lat["dur"])))
+    return out
+
+
 def _eval(arm_list, theta, vals, vers, fault, B, cap, lam, mu):
     tot = lam * B + mu * cap
     for post, K, money, time, rho_f in arm_list:
@@ -90,7 +99,7 @@ def _eval(arm_list, theta, vals, vers, fault, B, cap, lam, mu):
 def upper_bound(fam, key, refine=True):
     w, arm_list, theta = arms(fam, key)
     vals = np.array(fam["classes"]["v"], float)
-    vers = w.lat["verifiers"]
+    vers = _bound_verifiers(fam, w)
     B, cap = fam["B"], fam["W"] * fam["T"]
     GLm = np.repeat(LAMG, len(MUG))
     GMm = np.tile(MUG, len(LAMG))

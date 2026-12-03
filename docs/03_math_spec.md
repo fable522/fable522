@@ -20,7 +20,15 @@ which required expected value > credit cost at an implicit 1:1 exchange rate —
 
 **Assumptions.** A1: keyed draws `H(key,label)` are independent Uniform[0,1) (random-oracle idealisation of
 SHA-256). A2: the simulator implements world_model.md (checked against an independent exact solver on tiny
-worlds, §6). A3: costs, durations ≥ 0, fault < 1, β_v < 1.
+worlds, §6). A3: all costs, durations, values and penalties are non-negative; fault < 1; β_v < 1. A4: the bound is
+stated conditional on the public structure of the world (directions, premises, priors), which is drawn
+independently of the latent variables, and holds exactly in real arithmetic; the floating-point implementation is
+valid up to rounding (observed ≤ 3e-16 on tight cases) and the environment's admission tolerance (1e-9 credits).
+*Revision 1.0.2 (after independent review, docs/11):* stage-1 time of a shared-subtask arm is min(d_min, 1)/(1−f)
+(a copied stage takes one tick); verifier charges/durations in the bound use the minimum of the public and latent
+cards (admission uses the public card); the lattice merge requires exactly constant θ. The review's three
+counterexamples are regression tests (`tests/bench/test_bound_regressions.py`); none is triggered by any
+evaluated family (re-computed bounds of sampled evaluation worlds are bit-identical).
 
 **Revealed information ξ.** z (premise truths), S_true, latent children, the classes of claims with ≥ 2 routes,
 and the shared-subtask flaw uniforms `H(key,('flawsub',s))`.
@@ -31,7 +39,8 @@ price schedule, d_min = min duration, e_min = min over models and over the laten
 H(key,('flawsub',s)) ≥ e_min. A feasible arm passes through K_d stages (stage cost c_min/(1−f), time
 d_min/(1−f); stage 1 of a subtask arm costs min(c_min, reuse_cost)/(1−f)), observes signal o_j ~ Bern(θ[c][j−1])
 after each stage, may stop at any stage boundary, and at completion learns its validity type. A valid result can
-be verified with any verifier until it passes and is then worth v[c]; invalid results are worth 0. With prices
+be verified with any verifier until it passes and is then worth v[c]; invalid results are worth 0. (Stage-1 time
+of a subtask arm: min(d_min, 1)/(1−f).) With prices
 λ, μ ≥ 0 the per-attempt verification charge is (λc_v + μt_v)/(1−f) and the expected charge until a pass is
 κ(λ,μ) = min_v (λc_v + μt_v)/((1−f)(1−β_v)). Let W_d(λ,μ;ξ) be the optimal expected value of
 reward − λ·money − μ·time of this single-arm problem (0 for infeasible arms).
@@ -47,7 +56,10 @@ counting a claim's value once per accepted valid route can only over-count.
 for the model m used (or the subtask uniform for stage 1 of a subtask arm). Since e_min ≤ e_m for every model and
 time, the relaxed flaw indicator 1{H < e_min} is ≤ the real one pathwise, so valid(d) ⇒ valid'(d) (relaxed
 validity) and R_d ≤ R'_d := v[c(d)]·1{d accepted and valid'(d)}. Real charges and durations of arm d are ≥ the
-dominated ones pathwise. Arms that are infeasible have R_d = 0 for every real policy (a false premise makes every
+dominated ones pathwise, except for the fault surcharge: the relaxed per-stage charge c/(1−f) is the *expected*
+charge until success, so the comparison in (iv) is made in expectation (the per-arm problem is stationary after a
+fault, hence the expected cost of completing a stage is exactly c/(1−f) for any policy that keeps retrying, and any
+other behaviour after a fault is available to the relaxed arm as well). Arms that are infeasible have R_d = 0 for every real policy (a false premise makes every
 result invalid; an arm that cannot finish before T cannot be accepted; a flawed shared stage 1 makes every route
 through it invalid).
 (iii) *Lagrangian.* Let C_d, D_d be π's real money and slot-time spent on arm d (work and verification). Almost

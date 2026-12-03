@@ -122,3 +122,7 @@ def run_many(jobs, procs=2):
         for r in ex.map(_batch, jobs):
             res.extend(r)
     return res
+
+# Post-hoc v1.1 candidate (added after the freeze; not a frozen QMP-BENCH-1 contestant)
+from . import lix_cal as _lix_cal  # noqa: E402
+REGISTRY[_lix_cal.LIX_CAL.name] = _lix_cal.LIX_CAL
