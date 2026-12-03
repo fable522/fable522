@@ -1,5 +1,8 @@
 # Everything still to do (written at wrap-up, 2026-12-03)
 
+Sections A–H were the first wrap-up list; section I (added after a section-by-section check against the
+mandate) lists requirements that were missing from it.
+
 Status at wrap-up: benchmark frozen (commit `f76e9f85`), 7 of 12 public families evaluated, verdict
 CONDITIONAL GO / NO-GO for a production freeze (see `README.md`). Nothing is running.
 
@@ -92,6 +95,62 @@ If supplied, audit V3-01…22 against the exact source (currently only defect-cl
 | G8 Adaptivity & evolvability | NOT STARTED | extension/migration cases not run |
 | G9 Real-world bridge | BLOCKED | no model API / no human researchers; small verification pilot only |
 | G10 Independent challenge | IN PROGRESS | one independent review done; findings B1–B5 open |
+
+## I. Mandate requirements not yet addressed or only partly addressed (section-by-section cross-check)
+
+These were missing from the first version of this list. They are as important as A–F; several are larger.
+
+1. **Mathematics-first evaluation (§13.2) — the core of the mission, not started.** Known tasks with verified
+   solutions; generated held-out instances with computed or formally checked ground truth; formalization and
+   proof-repair tasks (Lean or another proof assistant; not installed here, installable via elan); counterexample
+   search and exact computation; multi-step investigations with wrong assumptions; a small open-ended
+   investigation; choosing a quantum-information / coding-theory / combinatorics domain. Everything so far is a
+   synthetic allocation world plus an elementary verification pilot.
+2. **Simulator calibration from real runs (§13.1):** measure real cost, tokens, latency, timeouts, success and
+   error correlation; fit the worker/verifier model; test whether simulator rankings predict held-out real runs.
+3. **Policies run against the simulator, not the kernel (§5.3, G1, G8).** Build the adapter so the same policies
+   drive `qmp/kernel` (admission, leases, ledger, fencing). Then demonstrate nested work, conditional proofs,
+   independent replication, human intervention, long sessions and dynamic model availability through the kernel
+   interface; add a new model, tool, domain, verifier and policy with zero kernel changes; test schema/policy
+   migration and rollback.
+4. **Human–AI collaboration contracts (§8) — not started.** Shared live view of the research state,
+   version-anchored discussions, minimal decision packages for human requests, the intervention mechanism
+   (pause/branch/amend goal/retract/change limits), human attention as a metered resource, attribution and
+   conflict-of-interest rules. Only a cap on human-verifier uses is modelled.
+5. **Model/tool routing, context optimisation, reuse and governance (§9) — mostly not started.** Drift-aware
+   routing (only F07 touches it); the V3 hypothesis "narrow context while premises are uncertain" versus
+   relevance-based retrieval; cache keys, compatibility and invalidation; procedure compilation with an
+   interaction experiment against premise verification; versioned policy changes with rollback.
+6. **Exploration guarantee (§3.4, G7).** Write the exploration contract; prove a liveness/no-starvation statement
+   under explicit feasibility assumptions; test the two named failure modes ("floor reserved but no worker
+   ever allocated" and "ordinary work labelled as exploration") through the kernel.
+7. **Calibration of LIX's own beliefs (§3.3).** Proper scoring rules and reliability diagrams of its premise and
+   validity posteriors against evaluator truth; the reliability-weight test (noise-driven estimates at most one
+   fifth of the weight of sound ones after 200 observations).
+8. **Charter tests not yet run (§14.1).** Economy: reach the best control-free baseline's result on less budget
+   (budget-sweep experiment). Adaptivity: at most 10% loss after a mid-run shift versus a twin notified of it.
+   **Honest control cost:** LIX uses roughly 0.1–0.5 s CPU per run versus ~0.01 s for simple baselines but pays the
+   same flat code-control fee; measure real compute and charge it.
+9. **Missing reports (§11.5, §16).** Pareto frontier of cost versus scientific value; cost per verified result;
+   time to first valid / first high-value result and makespan; wasted work from invalidated dependencies; queue
+   lengths and utilisation. Most raw data are already in `results/eval/*.jsonl`; the analysis is not written.
+   Also: an architecture diagram for the decision package, per-candidate implementation-effort record, and
+   decision records with rollback strategy per architecture decision.
+10. **Extra regimes (§11.3).** Empty or trivial worlds, impossible goals, all or no premises true, no useful
+    discoveries, extreme inputs; regime maps varying each simulator assumption one at a time and jointly.
+11. **Fault and security campaigns (§12).** Full invariant register I01–I12 with a falsifying example each; the
+    mandated stress combinations (popular premise retracted with many workers active; all budget committed while
+    verification waits; timeout → retry → late original after a new lease; procedure replaced mid-flight; goal
+    change or access revocation during a long episode; a malicious policy abusing exploration labels or forging
+    verification; reviewers unavailable while the queue grows) run against the kernel; 100,000 generated
+    sequences and 10× fault rates (asked of the kernel sub-agent, unverified); a written threat model,
+    sandboxed code execution, prompt-injection tests and tenant separation (§12.4).
+12. **Scheduling stability (§7.5):** backpressure, verifier saturation, priority inversion and bounded work in
+    progress experiments.
+13. **Process items.** Independent re-review of the revised bound proof and of all fixes; a seal held by a third
+    party rather than the author; kernel implementation notes were never delivered (the registers refer to "kernel
+    notes" that do not exist yet); open a pull request; the last commit could not be pushed (workspace policy
+    blocked pushing this branch), so it exists only locally and in the zip.
 
 ## H. How to resume
 

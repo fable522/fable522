@@ -49,7 +49,7 @@ Residual dev evidence: simpler LIX variants beat the final design in F10 and F12
 | V3-01 belief double count | OPEN (no source) | `tests/epistemic/test_belief.py` double-count regression (TESTED); posterior 0.9905 vs 0.99999984 |
 | V3-02 correlated evidence / ESS | OPEN | `docs/epistemic_notes.md` correlated-verifier calibration study (MEASURED-SYNTHETIC) |
 | V3-03 self-generated truth labels | OPEN | self-labelling simulation: est. false-accept 0.136 vs true 0.35 (MEASURED-SYNTHETIC); LIX_CAL uses gold labels only |
-| V3-04 settle clipping | OPEN | kernel regression (see kernel notes); TLA+ `ClipOverInvoice` violates NoLostLiability (MODEL-CHECKED) |
+| V3-04 settle clipping | OPEN | kernel regression in `tests/kernel/` (kernel notes not delivered; see NEXT_STEPS I.13); TLA+ `ClipOverInvoice` violates NoLostLiability (MODEL-CHECKED) |
 | V3-05 speculation lost on timeout | OPEN | kernel regression |
 | V3-06 exploration floor abuse | OPEN | kernel regression; floor marking requires an authorised principal |
 | V3-07 fixed 35/65 refund | OPEN | kernel regression; TLA+ ProviderFaults |
@@ -67,7 +67,7 @@ Residual dev evidence: simpler LIX variants beat the final design in F10 and F12
 | V3-19 randomness / inference | OPEN | keyed CRN; ratio of expectations; paired bootstrap; Holm |
 | V3-20 formality / time claims | OPEN | evidence labels used throughout; simulated ticks are not wall clock |
 | V3-21 scope | OPEN | D05 states exactly what ran |
-| V3-22 persistence / authority | OPEN | SQLite event-sourced kernel with crash/concurrency tests (see kernel notes) |
+| V3-22 persistence / authority | OPEN | SQLite event-sourced kernel with crash/concurrency tests in `tests/kernel/` (unreviewed; see NEXT_STEPS D1) |
 
 ## Unresolved-question register (prioritised)
 
