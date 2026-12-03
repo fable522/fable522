@@ -1,0 +1,194 @@
+{
+ "n_items": 42,
+ "models": [
+  "claude-haiku-5-5",
+  "claude-sonnet-5",
+  "deepseek-v4.1-flash",
+  "gemini-4-neon",
+  "gpt-6-luna",
+  "kimi-k3"
+ ],
+ "per_model": {
+  "claude-haiku-5-5": {
+   "accuracy": 1.0,
+   "p_accept": {
+    "correct": 1.0,
+    "prem_true": 1.0,
+    "flaw": 0.0,
+    "prem_false": 0.0
+   },
+   "missing": 0,
+   "tools": true
+  },
+  "claude-sonnet-5": {
+   "accuracy": 1.0,
+   "p_accept": {
+    "correct": 1.0,
+    "prem_true": 1.0,
+    "flaw": 0.0,
+    "prem_false": 0.0
+   },
+   "missing": 0,
+   "tools": false
+  },
+  "deepseek-v4.1-flash": {
+   "accuracy": 1.0,
+   "p_accept": {
+    "correct": 1.0,
+    "prem_true": 1.0,
+    "flaw": 0.0,
+    "prem_false": 0.0
+   },
+   "missing": 0,
+   "tools": true
+  },
+  "gemini-4-neon": {
+   "accuracy": 1.0,
+   "p_accept": {
+    "correct": 1.0,
+    "prem_true": 1.0,
+    "flaw": 0.0,
+    "prem_false": 0.0
+   },
+   "missing": 0,
+   "tools": false
+  },
+  "gpt-6-luna": {
+   "accuracy": 1.0,
+   "p_accept": {
+    "correct": 1.0,
+    "prem_true": 1.0,
+    "flaw": 0.0,
+    "prem_false": 0.0
+   },
+   "missing": 0,
+   "tools": false
+  },
+  "kimi-k3": {
+   "accuracy": 1.0,
+   "p_accept": {
+    "correct": 1.0,
+    "prem_true": 1.0,
+    "flaw": 0.0,
+    "prem_false": 0.0
+   },
+   "missing": 0,
+   "tools": false
+  }
+ },
+ "pairs": {
+  "claude-haiku-5-5|claude-sonnet-5": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "claude-haiku-5-5|deepseek-v4.1-flash": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "claude-haiku-5-5|gemini-4-neon": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "claude-haiku-5-5|gpt-6-luna": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "claude-haiku-5-5|kimi-k3": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "claude-sonnet-5|deepseek-v4.1-flash": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "claude-sonnet-5|gemini-4-neon": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "claude-sonnet-5|gpt-6-luna": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "claude-sonnet-5|kimi-k3": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "deepseek-v4.1-flash|gemini-4-neon": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "deepseek-v4.1-flash|gpt-6-luna": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "deepseek-v4.1-flash|kimi-k3": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "gemini-4-neon|gpt-6-luna": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "gemini-4-neon|kimi-k3": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  },
+  "gpt-6-luna|kimi-k3": {
+   "both": 0.0,
+   "indep": 0.0,
+   "phi": NaN
+  }
+ },
+ "majority": {
+  "1": {
+   "false_accept": 0.0,
+   "false_reject": 0.0,
+   "indep_pred_false_accept": 0.0
+  },
+  "2": {
+   "false_accept": 0.0,
+   "false_reject": 0.0,
+   "indep_pred_false_accept": 0.0
+  },
+  "3": {
+   "false_accept": 0.0,
+   "false_reject": 0.0,
+   "indep_pred_false_accept": 0.0
+  },
+  "4": {
+   "false_accept": 0.0,
+   "false_reject": 0.0,
+   "indep_pred_false_accept": 0.0
+  },
+  "5": {
+   "false_accept": 0.0,
+   "false_reject": 0.0,
+   "indep_pred_false_accept": 0.0
+  },
+  "6": {
+   "false_accept": 0.0,
+   "false_reject": 0.0,
+   "indep_pred_false_accept": 0.0
+  }
+ },
+ "all_accept_by_kind": {
+  "correct": 1.0,
+  "prem_true": 1.0,
+  "flaw": 0.0,
+  "prem_false": 0.0
+ }
+}
